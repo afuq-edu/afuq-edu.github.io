@@ -738,8 +738,11 @@ async function liveAnswer(w,given,kind){
 /* real leaderboard */
 const SCOPES=[['oman','سلطنة عُمان'],['grade','صفّي في عُمان'],['governorate','محافظتي'],['wilaya','ولايتي'],['school','مدرستي']];
 let liveScope='oman';
+const ADULT=()=>!!(ME&&ME.kind&&ME.kind!=='student');
+const KINDS={uni:'طالب جامعي',employee:'موظف',other:'مشارك'};
+const myScopes=()=>ADULT()?SCOPES.filter(s=>!['grade','school'].includes(s[0])):SCOPES;
 async function refreshLB(){
-  if(!LIVE)return;
+  if(!LIVE)return;if(ADULT()&&(liveScope==='grade'||liveScope==='school'))liveScope='oman';
   const k=liveScope+'|'+racePeriod;
   const {data,error}=await sb.rpc('ufuq_leaderboard2',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
   const before=JSON.stringify([LB,GOV]);
@@ -769,10 +772,10 @@ function raceLive(el){
   <div class="card">
     <div class="section-title"><div><h2>🏁 سباق الكلمات في عُمان</h2><p class="sub">ترتيب حقيقي لكل الطلاب المسجّلين. تُحسب الكلمة فور تعلّمها، والمراجعة إلزامية قبل الكلمات الجديدة.</p></div>
     <div class="tabs" id="per"><button data-p="week" class="${racePeriod==='week'?'on':''}">هذا الأسبوع</button><button data-p="all" class="${racePeriod==='all'?'on':''}">كل الأوقات</button></div></div>
-    <div class="tabs" id="scope" style="margin-top:10px;flex-wrap:wrap">${SCOPES.map(([k,l])=>`<button data-s="${k}" class="${liveScope===k?'on':''}">${k==='grade'&&ME&&ME.grade?'الصف '+GR(ME.grade)+' في عُمان':l}</button>`).join('')}</div>
+    <div class="tabs" id="scope" style="margin-top:10px;flex-wrap:wrap">${myScopes().map(([k,l])=>`<button data-s="${k}" class="${liveScope===k?'on':''}">${k==='grade'&&ME&&ME.grade?'الصف '+GR(ME.grade)+' في عُمان':l}</button>`).join('')}</div>
   </div>
   <div class="race">
-    <div class="race-head"><h3>${racePeriod==='week'?'سباق هذا الأسبوع':'السباق الكبير'} · ${SCOPES.find(s=>s[0]===liveScope)[1]}</h3><span class="live">مباشر</span></div>
+    <div class="race-head"><h3>${ADULT()?'سباق الكبار':racePeriod==='week'?'سباق هذا الأسبوع':'السباق الكبير'} · ${SCOPES.find(s=>s[0]===liveScope)[1]}</h3><span class="live">مباشر</span></div>
     ${LB===null?'<p class="sub" style="padding:20px;color:#fff">جارٍ التحميل…</p>':podium(list)+meCard(list)}
     <div class="race-foot"><span>⏱️ يبدأ سباق جديد كل أحد</span><span>🏆 الثلاثة الأوائل يحصلون على وسام الأسبوع</span></div>
   </div>
@@ -783,8 +786,8 @@ function raceLive(el){
         <div class="tile o"><span class="te">📍</span><b>${myPos?ar(myPos):'–'}</b><small>ترتيبك</small></div>
         <div class="tile g"><span class="te">🎯</span><b>${ahead&&me?ar(ahead.words-me.words+1):'👑'}</b><small>${ahead?'كلمات لتتجاوز من أمامك':'أنت المتصدّر'}</small></div>
       </div>
-      <h3>🗺️ تحدي المحافظات</h3><p class="sub">متوسط الكلمات المحفوظة هذا الأسبوع لكل طالب نشِط، حتى لا تفوز المحافظات الكبيرة بعددها فقط</p>
-      <div class="gp">${GOV.map(g=>`<div class="gpr"><span>${g.governorate}</span><div class="bar v"><i style="width:${(+g.avg_week)/govMax*100}%"></i></div><span>${ar(+g.avg_week)}</span></div>`).join('')}</div>
+      ${ADULT()?'':`<h3>🗺️ تحدي المحافظات</h3><p class="sub">متوسط الكلمات المحفوظة هذا الأسبوع لكل طالب نشِط، حتى لا تفوز المحافظات الكبيرة بعددها فقط</p>`}
+      <div class="gp" ${ADULT()?'hidden':''}>${GOV.map(g=>`<div class="gpr"><span>${g.governorate}</span><div class="bar v"><i style="width:${(+g.avg_week)/govMax*100}%"></i></div><span>${ar(+g.avg_week)}</span></div>`).join('')}</div>
       <button class="btn orange" id="rGo">🚀 احفظ كلمات الآن وتقدّم</button>
     </div>
   </div>`;
@@ -827,7 +830,7 @@ function paywall(gate){
 function profileSheet(){
   const d=document.createElement('div');d.className='sheet';
   d.innerHTML=`<div class="sheet-card"><img src="${ME.gender==='f'?IMG.girlP:IMG.boyP}" style="width:84px;height:84px;border-radius:50%;margin:auto">
-  <h2>${ME.display_name}</h2><p class="sub">الصف ${GR(ME.grade)||''} · ${S.me.school||''} · ${S.me.wilaya||''}</p>
+  <h2>${ME.display_name}</h2><p class="sub">${ADULT()?KINDS[ME.kind]||'':'الصف '+(GR(ME.grade)||'')+' · '+(S.me.school||'')} · ${S.me.wilaya||''}</p>
   <p class="sub">${SUB?'✅ مشترك':'غير مشترك بعد'}</p>
   ${SUB?'':'<button class="btn orange" id="psPay">🔓 اشترك</button>'}
   <button class="btn violet" id="psCode">👨‍👩‍👧 رمز ربط ولي الأمر</button><div id="psOut" class="sub"></div>
@@ -856,17 +859,22 @@ async function authView(step){
         <label>كلمة المرور (٦ أحرف أو أرقام على الأقل)<input name="pw" type="password" minlength="6" required dir="ltr" autocomplete="${mode==='signup'?'new-password':'current-password'}"></label>`:''}
         ${mode!=='login'?`
         <label>الاسم الأول (يظهر في السباق)<input name="name" required minlength="2" maxlength="24"></label>
-        <div class="two"><label>الصف<select name="grade" required>${Array.from({length:12},(_,i)=>`<option value="${i+1}">${GR(i+1)}</option>`).join('')}</select></label>
-        <label>أنا<select name="gender"><option value="m">طالب</option><option value="f">طالبة</option></select></label></div>
+        <label>من أنت؟<select name="kind" id="aKind"><option value="student">طالب مدرسة</option><option value="uni">طالب جامعي</option><option value="employee">موظف</option><option value="other">غير ذلك</option></select><small class="sub" id="aKindHint" style="display:block;font-size:12px;margin-top:2px">طلاب المدارس يتسابقون معًا، والجامعيون والموظفون وغيرهم في سباق منفصل.</small></label>
+        <div class="two"><label id="aGrL">الصف<select name="grade" required>${Array.from({length:12},(_,i)=>`<option value="${i+1}">${GR(i+1)}</option>`).join('')}</select></label>
+        <label>أنا<select name="gender" id="aGen"><option value="m">طالب</option><option value="f">طالبة</option></select></label></div>
         <div class="two"><label>المحافظة<select name="gov" id="aGov">${govs.map(g=>`<option value="${g.id}">${g.name_ar}</option>`).join('')}</select></label>
         <label>الولاية<select name="wil" id="aWil"></select></label></div>
-        <label>المدرسة<select id="aSchSel"><option value="">جارٍ تحميل المدارس…</option></select><input name="school" id="aSch" required minlength="3" autocomplete="off" placeholder="اكتب اسم مدرستك كاملًا" style="margin-top:6px"><small class="sub" id="aSchHint" style="display:block;font-size:12px;margin-top:2px"></small></label>
-        <label class="chk"><input type="checkbox" name="consent" required> أنا ولي أمر الطالب/الطالبة، أو أخذت موافقته على إنشاء الحساب وحفظ بيانات التعلّم</label>`:''}
+        <label id="aSchL">المدرسة<select id="aSchSel"><option value="">جارٍ تحميل المدارس…</option></select><input name="school" id="aSch" required minlength="3" autocomplete="off" placeholder="اكتب اسم مدرستك كاملًا" style="margin-top:6px"><small class="sub" id="aSchHint" style="display:block;font-size:12px;margin-top:2px"></small></label>
+        <label class="chk"><input type="checkbox" name="consent" required> <span id="aCons">أنا ولي أمر الطالب/الطالبة، أو أخذت موافقته على إنشاء الحساب وحفظ بيانات التعلّم</span></label>`:''}
         <button class="btn orange" type="submit">${mode==='login'?'دخول':mode==='signup'?'إنشاء الحساب وبدء السباق':'حفظ ومتابعة'}</button>
         <div id="aMsg" class="sub" style="text-align:center"></div>
       </form></div>`;
     a.querySelectorAll('#am button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
     const gs=a.querySelector('#aGov');if(gs){const ws=a.querySelector('#aWil'),sel=a.querySelector('#aSchSel'),inp=a.querySelector('#aSch'),hint=a.querySelector('#aSchHint');const esq=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const pick=()=>{const v=sel.value;if(v==='+'){inp.hidden=false;inp.value='';inp.focus();hint.textContent='اكتب اسم مدرستك كاملًا وستُضاف إلى قائمة ولايتك.'}else{inp.hidden=true;inp.value=v;hint.textContent=''}};sel.onchange=pick;const schools=async()=>{const k=ws.value;sel.hidden=false;sel.innerHTML='<option value="">جارٍ تحميل المدارس…</option>';inp.hidden=true;inp.value='';let data=[];try{const r=await sb.rpc('ufuq_schools',{p_wilaya:+k});data=r.data||[]}catch(e){}if(k!==ws.value)return;if(!data.length){sel.hidden=true;sel.required=false;inp.hidden=false;hint.textContent='لم تُسجَّل مدارس من ولايتك بعد. اكتب اسم مدرستك كاملًا وستُضاف إلى القائمة ليجدها زملاؤك.';return}sel.innerHTML='<option value="">اختر مدرستك ('+data.length+')</option>'+data.map(x=>`<option value="${esq(x.name)}">${esq(x.name)}</option>`).join('')+'<option value="+">➕ مدرستي ليست في القائمة</option>';sel.required=true;hint.textContent='';};const fill=()=>{ws.innerHTML=WIL.filter(w=>w.governorate_id==gs.value).map(w=>`<option value="${w.id}">${w.name_ar}</option>`).join('');schools()};gs.onchange=fill;ws.onchange=schools;fill()}
+    const kd=a.querySelector('#aKind');if(kd){const setK=()=>{const st=kd.value==='student';a.querySelector('#aGrL').hidden=!st;a.querySelector('#aSchL').hidden=!st;
+      const g=a.querySelector('#aGen');g.options[0].text=st?'طالب':'ذكر';g.options[1].text=st?'طالبة':'أنثى';
+      a.querySelector('#aCons').textContent=st?'أنا ولي أمر الطالب/الطالبة، أو أخذت موافقته على إنشاء الحساب وحفظ بيانات التعلّم':'أوافق على إنشاء الحساب وحفظ بيانات التعلّم';
+      const si=a.querySelector('#aSch'),ss=a.querySelector('#aSchSel');if(!st){si.required=false;ss.required=false}else{si.required=true;ss.required=!ss.hidden}};kd.onchange=setK;setK()}
     a.querySelector('#af').onsubmit=async e=>{
       e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const msg=a.querySelector('#aMsg');msg.textContent='لحظة…';
       try{
@@ -877,7 +885,7 @@ async function authView(step){
           const out=await r.json().catch(()=>({error:'network'}));if(!r.ok||out.error)throw new Error(out.error||'signup_failed');
           const {error}=await sb.auth.signInWithPassword({email,password:f.pw});if(error)throw error;
         }
-        const {error:pe}=await sb.rpc('ufuq_save_profile',{p_name:f.name,p_grade:+f.grade,p_gender:f.gender,p_wilaya:+f.wil,p_school:f.school,p_parent_consent:!!f.consent});
+        const st=(f.kind||'student')==='student';const {error:pe}=await sb.rpc('ufuq_save_profile2',{p_name:f.name,p_kind:f.kind||'student',p_grade:st?+f.grade:null,p_gender:f.gender,p_wilaya:+f.wil,p_school:st?f.school:null,p_consent:!!f.consent});
         if(pe)throw pe;localStorage.removeItem('ufuq-pending-profile');boot();
       }catch(err){msg.textContent='⚠️ '+errMsg(err)}
     };
