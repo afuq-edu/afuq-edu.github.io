@@ -658,7 +658,7 @@ const SUPA={url:'https://jcfjicctftvsmtamvtof.supabase.co',key:'sb_publishable_a
 const LIVE=/^https:\/\//.test(SUPA.url)&&!!window.supabase;
 let sb=null,ME=null,SUB=false,LB=null,LBkey='',GOV=[],WIL=[];
 const byRank={};function indexRanks(){WORDS.forEach(w=>byRank[w.rank]=w)}
-const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'هذا المستوى للمشتركين',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (٤٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
+const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'هذا المستوى للمشتركين',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
 const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return m};
 
 async function boot(){
@@ -764,11 +764,29 @@ function paywall(){
   const d=document.createElement('div');d.className='sheet';
   d.innerHTML=`<div class="sheet-card"><div style="font-size:54px">🔓</div><h2>افتح الـ ٥٠٠٠ كلمة كلها</h2>
   <p class="sub">المستوى الأول (١٠٠٠ كلمة) مجاني دائماً. الاشتراك يفتح المستويات من ٢ إلى ٥ (٤٠٠٠ كلمة إضافية)، فتحفظ أكثر وتتقدّم في سباق عُمان.</p>
-  <div class="plans"><div class="plan"><b>شهري</b><span>٢ ر.ع</span></div><div class="plan best"><b>سنوي</b><span>١٥ ر.ع</span><small>الأوفر</small></div><div class="plan"><b>عائلي</b><span>٢٥ ر.ع / سنة</span><small>حتى ٤ أبناء</small></div></div>
-  <button class="btn orange" id="payGo">اشترك الآن</button><button class="btn ghost" id="payX">لاحقاً</button></div>`;
+  <div class="plans"><div class="plan"><b>شهري</b><span>٢ ر.ع</span></div><div class="plan best"><b>سنوي</b><span>١٥ ر.ع</span><small>الأوفر</small></div></div>
+  <p class="sub">اشترِ <b>كود الاشتراك</b> من إدارة أفق، ثم اكتبه هنا:</p>
+  <input id="payCode" dir="ltr" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"
+   style="width:100%;box-sizing:border-box;font:700 22px/1.2 var(--f-en);letter-spacing:3px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);margin:4px 0 8px">
+  <div id="payMsg" class="sub" style="min-height:1.4em"></div>
+  <button class="btn orange" id="payGo">تفعيل الاشتراك</button><button class="btn ghost" id="payX">لاحقاً</button></div>`;
   document.body.appendChild(d);
+  const inp=d.querySelector('#payCode'),msg=d.querySelector('#payMsg'),go=d.querySelector('#payGo');
   d.querySelector('#payX').onclick=()=>d.remove();
-  d.querySelector('#payGo').onclick=()=>toast('الدفع عبر بوابة دفع عُمانية سيُفعّل قريباً');
+  inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^0-9A-F]/g,'').slice(0,12);inp.value=v.replace(/(.{4})(?=.)/g,'$1-')};
+  go.onclick=async()=>{
+    if(!LIVE||!sb){msg.textContent='سجّل الدخول أولاً لتفعيل الكود';return}
+    const code=inp.value.replace(/-/g,'');if(code.length!==12){msg.textContent='الكود ١٢ حرفاً ورقماً';return}
+    go.disabled=true;msg.textContent='جارٍ التفعيل…';
+    const {data,error}=await sb.rpc('ufuq_redeem_code',{p_code:code});
+    go.disabled=false;
+    if(error){msg.textContent=errMsg(error);return}
+    SUB=true;if(ME)ME.subscribed=true;
+    const until=new Date(data.until).toLocaleDateString('ar-OM',{year:'numeric',month:'long',day:'numeric'});
+    msg.textContent='جارٍ فتح المستويات…';await loadPaidWords();d.remove();render();
+    toast('✅ تم تفعيل اشتراكك حتى '+until);
+  };
+  setTimeout(()=>inp.focus(),50);
 }
 
 function profileSheet(){

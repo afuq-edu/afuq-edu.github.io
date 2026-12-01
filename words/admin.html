@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>أفق: أكواد الاشتراك</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0c9a88;--teal-d:#087667;--orange:#ff8a3d;--red:#e5484d;--green:#22b35e;--bg:#eef4f3;--card:#fff;--line:#e1ecea;--ink:#16302c;--ink2:#5f7975;--soft:#f6faf9}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c1a;--card:#162724;--line:#24403b;--ink:#e6f2ef;--ink2:#9db8b3;--soft:#1b302c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;margin:6px 0 2px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+button{font:700 15px Tajawal,sans-serif;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--teal);color:#fff}
+button.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+button.sm{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:1.4em;font-size:14px;margin-top:8px}
+.err{color:var(--red)}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.code{font:600 18px Fredoka,monospace;letter-spacing:2px;direction:ltr;text-align:center;background:var(--soft);border:1px dashed var(--teal);border-radius:12px;padding:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--ink2);font-weight:500}
+td.c small.d{font:500 13px Tajawal,sans-serif;letter-spacing:0;color:var(--ink2)}
+td.c{font:600 14px Fredoka,monospace;letter-spacing:1px;direction:ltr;text-align:left;white-space:nowrap}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.t-free{background:#dcf6e6;color:#16753e}.t-used{background:#e3ebf9;color:#2c4f8f}.t-off{background:#fde4e4;color:#a12a2e}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px}
+.tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔑 أكواد اشتراك أفق</h1>
+  <p class="sub">ولّد أكوادًا وبِعها. الطالب يكتب الكود في التطبيق (زر «اشترك») فيُفتح له المستويات ٢ إلى ٥ للمدة المحددة، ويُضاف إلى اشتراكه إن كان ساريًا.</p>
+
+  <section class="card" id="login">
+    <h2>مفتاح الإدارة</h2>
+    <label for="key">اكتب مفتاح الإدارة (يُحفظ في هذا المتصفح فقط)</label>
+    <input id="key" type="password" dir="ltr" autocomplete="off">
+    <div class="actions"><button id="enter">دخول</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>توليد أكواد جديدة</h2>
+      <div class="row">
+        <div><label for="days">المدة</label>
+          <select id="days"><option value="30">شهر (٣٠ يومًا)</option><option value="365">سنة (٣٦٥ يومًا)</option><option value="7">أسبوع تجربة (٧ أيام)</option></select></div>
+        <div><label for="count">العدد (حتى ٢٠٠)</label><input id="count" type="number" min="1" max="200" value="10"></div>
+        <div><label for="label">وسم للتذكّر (اختياري)</label><input id="label" placeholder="مثلًا: مدرسة الأمل، واتساب"></div>
+      </div>
+      <div class="actions"><button id="make">توليد</button></div>
+      <div class="msg" id="makeMsg"></div>
+      <div id="newBox" hidden>
+        <div class="codes" id="newCodes"></div>
+        <div class="actions"><button class="ghost" id="copyNew">📋 نسخ الكل</button><button class="ghost" id="csvNew">⬇️ تنزيل ملف</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>كل الأكواد</h2>
+      <div class="stats" id="stats"></div>
+      <div class="actions"><button class="ghost sm" id="reload">🔄 تحديث</button><button class="ghost sm" id="csvAll">⬇️ تنزيل الكل</button><button class="ghost sm" id="logout">خروج</button></div>
+      <div class="tbl"><table><thead><tr><th>الكود</th><th>الوسم</th><th>الحالة</th></tr></thead><tbody id="list"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<script src="supabase.js"></script>
+<script>
+const sb=window.supabase.createClient('https://jcfjicctftvsmtamvtof.supabase.co','sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY',{auth:{persistSession:false}});
+const $=s=>document.querySelector(s);
+const LS='ufuq-admin-key';
+let KEY='',ALL=[],NEW=[];
+const fmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+const daysTxt=d=>d==30?'شهر':d==365?'سنة':d==7?'أسبوع':d+' يومًا';
+const dt=t=>t?new Date(t).toLocaleDateString('ar-OM',{day:'numeric',month:'short',year:'numeric'}):'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const em=e=>{const m=(e&&e.message)||String(e);return m.includes('admin_denied')?'المفتاح غير صحيح':m};
+function save(n,text){const b=new Blob(['﻿'+text],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='✓ نُسخ';setTimeout(()=>btn.textContent=o,1500)}catch(e){prompt('انسخ:',t)}}
+
+async function enter(k){
+  $('#loginMsg').textContent='جارٍ التحقق…';
+  const {data,error}=await sb.rpc('ufuq_admin_list_codes',{p_key:k,p_limit:2000});
+  if(error){$('#loginMsg').innerHTML='<span class="err">'+esc(em(error))+'</span>';try{localStorage.removeItem(LS)}catch(e){}return}
+  KEY=k;try{localStorage.setItem(LS,k)}catch(e){}
+  $('#login').hidden=true;$('#app').hidden=false;ALL=data||[];draw();
+}
+async function reload(){const {data,error}=await sb.rpc('ufuq_admin_list_codes',{p_key:KEY,p_limit:2000});if(!error){ALL=data||[];draw()}}
+function draw(){
+  const used=ALL.filter(r=>r.redeemed_at).length,off=ALL.filter(r=>r.disabled&&!r.redeemed_at).length,free=ALL.length-used-off;
+  $('#stats').innerHTML=`<div class="stat"><b>${ALL.length}</b>كل الأكواد</div><div class="stat"><b>${free}</b>متاحة للبيع</div><div class="stat"><b>${used}</b>مستعملة</div><div class="stat"><b>${off}</b>موقوفة</div>`;
+  $('#list').innerHTML=ALL.map(r=>{
+    const st=r.redeemed_at?`<span class="tag t-used">مستعمل</span><br><small>${esc(r.student||'')}${r.school?' · '+esc(r.school):''}<br>${dt(r.redeemed_at)}</small>`
+      :r.disabled?'<span class="tag t-off">موقوف</span>':'<span class="tag t-free">متاح</span>';
+    const act=r.redeemed_at?'':`<button class="ghost sm" data-c="${r.code}" data-d="${r.disabled?0:1}">${r.disabled?'تفعيل':'إيقاف'}</button>`;
+    return `<tr><td class="c">${fmt(r.code)}<br><small class="d">${daysTxt(r.days)}</small></td><td>${esc(r.label||'')}<br><small>${dt(r.created_at)}</small></td><td>${st} ${act}</td></tr>`}).join('')||'<tr><td colspan="3">لا توجد أكواد بعد</td></tr>';
+  document.querySelectorAll('#list button').forEach(b=>b.onclick=async()=>{b.disabled=true;await sb.rpc('ufuq_admin_set_code',{p_key:KEY,p_code:b.dataset.c,p_disabled:b.dataset.d==='1'});reload()});
+}
+const csv=rows=>'الكود,المدة,الوسم,الحالة,الطالب\n'+rows.map(r=>[fmt(r.code),daysTxt(r.days),r.label||'',r.redeemed_at?'مستعمل':r.disabled?'موقوف':'متاح',r.student||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+
+$('#enter').onclick=()=>enter($('#key').value.trim());
+$('#key').onkeydown=e=>{if(e.key==='Enter')$('#enter').click()};
+$('#make').onclick=async()=>{
+  const b=$('#make');b.disabled=true;$('#makeMsg').textContent='جارٍ التوليد…';
+  const {data,error}=await sb.rpc('ufuq_admin_make_codes',{p_key:KEY,p_days:+$('#days').value,p_count:+$('#count').value,p_label:$('#label').value});
+  b.disabled=false;
+  if(error){$('#makeMsg').innerHTML='<span class="err">'+esc(em(error))+'</span>';return}
+  NEW=data;$('#makeMsg').textContent=`✅ تم توليد ${data.length} كود (${daysTxt(data[0].days)})`;
+  $('#newCodes').innerHTML=data.map(r=>`<div class="code">${fmt(r.code)}</div>`).join('');$('#newBox').hidden=false;reload();
+};
+$('#copyNew').onclick=e=>copy(NEW.map(r=>fmt(r.code)).join('\n'),e.target);
+$('#csvNew').onclick=()=>save('ufuq-codes-new.csv',csv(NEW));
+$('#csvAll').onclick=()=>save('ufuq-codes-all.csv',csv(ALL));
+$('#reload').onclick=reload;
+$('#logout').onclick=()=>{try{localStorage.removeItem(LS)}catch(e){}location.reload()};
+try{const k=localStorage.getItem(LS);if(k){$('#key').value=k;enter(k)}}catch(e){}
+</script>
+</body>
+</html>
