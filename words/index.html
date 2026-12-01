@@ -5,6 +5,8 @@
 <meta name="theme-color" content="#0c9a88">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أفق">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -145,6 +147,23 @@ img{max-width:100%;display:block}
 .runner .tag{background:rgba(255,255,255,.95);color:#16302c;border-radius:10px;padding:2px 8px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 4px 10px -6px #000}
 .runner .tag b{color:var(--violet-deep)}
 .lane .pos{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:800 16px var(--f-display);color:#fff;text-shadow:0 2px 6px #0008;width:22px;text-align:center}
+html{background:var(--bg,#eef4f3)}body{padding-top:env(safe-area-inset-top,0px)}
+.podium{position:relative;display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:8px;margin-top:14px}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;min-width:0}
+.pd .md{font-size:22px;line-height:1}
+.pd img{width:58px;height:58px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#e6f6f2;box-shadow:0 8px 16px -6px #0008;margin-top:2px}
+.pd.p1 img{width:76px;height:76px;border-color:#ffd65a}
+.pd.me img{border-color:#ffd65a;outline:3px solid #ff8a3d}
+.pd b{font-size:14px;margin-top:4px;text-shadow:0 2px 6px #000a;overflow-wrap:anywhere;line-height:1.3}
+.pd small{background:rgba(255,255,255,.95);color:#16302c;border-radius:99px;padding:1px 10px;font-weight:800;font-size:12px;margin-top:3px}
+.pd .stand{align-self:stretch;margin-top:6px;border-radius:12px 12px 0 0;color:#16302c;font:800 22px var(--f-display);display:grid;place-items:center;box-shadow:inset 0 -6px 0 #0001}
+.pd.p1 .stand{height:72px;background:linear-gradient(#ffe98f,#f2bf3a)}.pd.p2 .stand{height:52px;background:linear-gradient(#f4f7fa,#c3cfd9)}.pd.p3 .stand{height:38px;background:linear-gradient(#f7d6b4,#d6955b)}
+.mec{position:relative;margin-top:12px;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.96);color:#16302c;border:2px solid #ffd65a;border-radius:18px;padding:10px 12px}
+.mec img{width:50px;height:50px;border-radius:50%;object-fit:cover;flex:none;background:#e6f6f2}
+.mec .mr{font:800 20px var(--f-display);color:#b7791f;flex:none;min-width:40px;text-align:center;line-height:1.1}.mec .mr small{display:block;font:700 11px var(--f-body,inherit);color:#8a6d2a}
+.mec .mi{flex:1;min-width:0}.mec b{display:block;font-size:15px}.mec .mi>small{display:block;font-size:12.5px;color:#4b625e}
+.mbar{display:flex;direction:rtl;height:9px;border-radius:99px;background:#e6efed;margin:6px 0 4px;overflow:hidden}.mbar i{display:block;height:100%;min-width:4%;background:linear-gradient(90deg,#ff8a3d,#ffd65a);border-radius:99px}
+.lnote{margin-top:6px;font-size:12px;line-height:1.5;color:#6b4e0e;background:#fff4cf;border-radius:10px;padding:5px 9px}
 .race-foot{position:relative;margin-top:10px;color:#fff;font-weight:700;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;text-shadow:0 1px 4px #0008}
 
 .tabs{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);padding:4px;border-radius:16px;width:max-content;max-width:100%;overflow-x:auto}
@@ -374,7 +393,7 @@ function render(quiet){chips();const m=$('#main');const y=window.scrollY;if(quie
 
 /* ===== Home ===== */
 function standings(){
-  if(LIVE)return (LB||[]).map(r=>({n:r.name,img:'boyP',words:r.words,me:r.is_me,s:r.school||''})).concat(LB&&LB.some(r=>r.is_me)?[]:[{n:S.me.name,img:'boyP',words:weekMine(),me:true,s:S.me.school}]);
+  if(LIVE)return (LB||[]).map(r=>({n:r.name,img:r.gender==='f'?'girlP':'boyP',words:r.words,me:r.is_me,s:r.school||''})).concat(LB&&LB.some(r=>r.is_me)?[]:[{n:S.me.name,img:(ME&&ME.gender==='f')?'girlP':'boyP',words:weekMine(),me:true,s:S.me.school}]);
   const me={n:S.me.name,img:'boyP',words:weekMine(),me:true,s:S.me.school};
   return [...RIVALS,me].sort((a,b)=>b.words-a.words);
 }
@@ -720,15 +739,25 @@ let liveScope='oman';
 async function refreshLB(){
   if(!LIVE)return;
   const k=liveScope+'|'+racePeriod;
-  const {data,error}=await sb.rpc('ufuq_leaderboard',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
+  const {data,error}=await sb.rpc('ufuq_leaderboard2',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
   const before=JSON.stringify([LB,GOV]);
   if(k!==liveScope+'|'+racePeriod)return;
   if(!error){LB=data;LBkey=k}
   const g=await sb.rpc('ufuq_governorate_board');if(!g.error)GOV=g.data;
   if((view==='race'||view==='home')&&JSON.stringify([LB,GOV])!==before)render(true);
 }
+const first=n=>String(n||'').split(' ')[0];
+function podium(list){const t=list.slice(0,3);if(!t.length)return '<p class="sub" style="padding:20px;color:#fff">لا يوجد طلاب في هذا النطاق بعد.</p>';
+  return '<div class="podium">'+[1,0,2].map(i=>t[i]?`<div class="pd p${i+1} ${t[i].me?'me':''}"><span class="md">${['🥇','🥈','🥉'][i]}</span><img src="${IMG[t[i].img]}" alt=""><b>${first(t[i].n)}${t[i].me?' (أنت)':''}</b><small>${ar(t[i].words)} كلمة</small><div class="stand">${ar(i+1)}</div></div>`:'<div></div>').join('')+'</div>'}
+function meCard(list){const me=list.find(x=>x.me);if(!me)return '';
+  const lead=list[0]?list[0].words:0,ab=list.find(x=>x.pos===me.pos-1),last=list.filter(x=>!x.me).slice(-1)[0];
+  let goal='👑 أنت المتصدّر! حافظ على مكانك';
+  if(ab)goal=`🎯 ${ar(ab.words-me.words+1)} كلمة وتتجاوز ${first(ab.n)}`;
+  else if(me.pos>1&&last)goal=`🎯 ${ar(Math.max(1,last.words-me.words+1))} كلمة وتدخل أفضل ${ar(list.filter(x=>!x.me).length)}`;
+  const note=me.learning?`<div class="lnote">⏳ عندك ${ar(me.learning)} ${me.learning>10?'كلمة':'كلمات'} قيد الحفظ. تدخل الكلمة السباق بعد أن تراجعها صحيحة ٣ مرات: بعد يوم، ثم بعد ٣ أيام، ثم بعد ٧ أيام. ادخل كل يوم وراجع!</div>`:'';
+  return `<div class="mec"><div class="mr">${ar(me.pos)}<small>ترتيبك</small></div><img src="${IMG[me.img]}" alt=""><div class="mi"><b>أنت · ${ar(me.words)} كلمة محفوظة</b><div class="mbar"><i style="width:${Math.min(100,lead?me.words/lead*100:0)}%"></i></div><small>${goal}</small>${note}</div></div>`}
 function raceLive(el){
-  const list=(LB||[]).map(r=>({n:r.name,img:'boyP',words:r.words,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
+  const list=(LB||[]).map(r=>({n:r.name,img:r.gender==='f'?'girlP':'boyP',words:r.words,learning:r.learning||0,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
   const me=list.find(x=>x.me);const myPos=me?me.pos:0;
   const top=list.slice(0,5);if(me&&!top.includes(me))top[4]=me;
   const max=Math.max(1,...list.map(x=>x.words))*1.08;
@@ -742,7 +771,7 @@ function raceLive(el){
   </div>
   <div class="race">
     <div class="race-head"><h3>${racePeriod==='week'?'سباق هذا الأسبوع':'السباق الكبير'} · ${SCOPES.find(s=>s[0]===liveScope)[1]}</h3><span class="live">مباشر</span></div>
-    <div class="lanes">${LB===null?'<p class="sub" style="padding:20px">جارٍ التحميل…</p>':top.map(r=>`<div class="lane ${r.me?'me':''}"><span class="pos">${ar(r.pos)}</span><span class="finish"></span><div class="runner" style="right:${6+(r.words/max)*82}%"><img src="${IMG[r.img]}" alt=""><span class="tag">${r.n.split(' ')[0]} · <b>${ar(r.words)}</b></span></div></div>`).join('')}</div>
+    ${LB===null?'<p class="sub" style="padding:20px;color:#fff">جارٍ التحميل…</p>':podium(list)+meCard(list)}
     <div class="race-foot"><span>⏱️ يبدأ سباق جديد كل أحد</span><span>🏆 الثلاثة الأوائل يحصلون على وسام الأسبوع</span></div>
   </div>
   <div class="grid2">
