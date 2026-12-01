@@ -370,7 +370,7 @@ const GR=g=>['','الأول','الثاني','الثالث','الرابع','ال�
 let view='home';let timer=null;
 function go(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));clearInterval(timer);render();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-function render(){chips();const m=$('#main');m.innerHTML='';const s=document.createElement('section');s.className='view';m.appendChild(s);({home,learn:learnHome,race,bank,stats})[view](s)}
+function render(quiet){chips();const m=$('#main');const y=window.scrollY;if(quiet)m.style.minHeight=m.offsetHeight+'px';m.innerHTML='';const s=document.createElement('section');s.className='view';if(quiet)s.style.animation='none';m.appendChild(s);({home,learn:learnHome,race,bank,stats})[view](s);if(quiet){m.style.minHeight='';window.scrollTo(0,y)}}
 
 /* ===== Home ===== */
 function standings(){
@@ -593,7 +593,7 @@ function race(el){
   };
   draw();
   let oman=48215,on=3742;
-  timer=setInterval(()=>{
+  clearInterval(timer);timer=setInterval(()=>{
     if(view!=='race')return;
     oman+=1+(Math.random()*6|0);on+=(Math.random()*7|0)-3;
     const a=$('#lvOman'),b=$('#lvOn');if(a)a.textContent=fmt(oman).replace(/٬/g,',');if(b)b.textContent=on.toLocaleString('en-US');
@@ -658,7 +658,7 @@ const SUPA={url:'https://jcfjicctftvsmtamvtof.supabase.co',key:'sb_publishable_a
 const LIVE=/^https:\/\//.test(SUPA.url)&&!!window.supabase;
 let sb=null,ME=null,SUB=false,LB=null,LBkey='',GOV=[],WIL=[];
 const byRank={};function indexRanks(){WORDS.forEach(w=>byRank[w.rank]=w)}
-const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'اكتب كود الاشتراك أولاً',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
+const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'اكتب كود الاشتراك أولاً',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',username_taken:'اسم المستخدم مأخوذ، اختر اسماً آخر',bad_username:'اسم المستخدم من ٣ إلى ٢٠ حرفاً إنجليزياً أو رقماً',bad_password:'كلمة المرور ٦ أحرف على الأقل',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'اسم المستخدم أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
 const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return m};
 
 async function boot(){
@@ -721,9 +721,11 @@ async function refreshLB(){
   if(!LIVE)return;
   const k=liveScope+'|'+racePeriod;
   const {data,error}=await sb.rpc('ufuq_leaderboard',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
+  const before=JSON.stringify([LB,GOV]);
+  if(k!==liveScope+'|'+racePeriod)return;
   if(!error){LB=data;LBkey=k}
   const g=await sb.rpc('ufuq_governorate_board');if(!g.error)GOV=g.data;
-  if(view==='race'||view==='home')render();
+  if((view==='race'||view==='home')&&JSON.stringify([LB,GOV])!==before)render(true);
 }
 function raceLive(el){
   const list=(LB||[]).map(r=>({n:r.name,img:'boyP',words:r.words,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
@@ -736,7 +738,7 @@ function raceLive(el){
   <div class="card">
     <div class="section-title"><div><h2>🏁 سباق الكلمات في عُمان</h2><p class="sub">ترتيب حقيقي لكل الطلاب المسجّلين. لا تُحسب الكلمة إلا بعد أن يتحقق الخادم من ٣ مراجعات متباعدة.</p></div>
     <div class="tabs" id="per"><button data-p="week" class="${racePeriod==='week'?'on':''}">هذا الأسبوع</button><button data-p="all" class="${racePeriod==='all'?'on':''}">كل الأوقات</button></div></div>
-    <div class="tabs" id="scope" style="margin-top:10px;flex-wrap:wrap">${SCOPES.map(([k,l])=>`<button data-s="${k}" class="${liveScope===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="tabs" id="scope" style="margin-top:10px;flex-wrap:wrap">${SCOPES.map(([k,l])=>`<button data-s="${k}" class="${liveScope===k?'on':''}">${k==='grade'&&ME&&ME.grade?'الصف '+GR(ME.grade)+' في عُمان':l}</button>`).join('')}</div>
   </div>
   <div class="race">
     <div class="race-head"><h3>${racePeriod==='week'?'سباق هذا الأسبوع':'السباق الكبير'} · ${SCOPES.find(s=>s[0]===liveScope)[1]}</h3><span class="live">مباشر</span></div>
@@ -758,7 +760,7 @@ function raceLive(el){
   el.querySelectorAll('#per button').forEach(b=>b.onclick=()=>{racePeriod=b.dataset.p;LB=null;render();refreshLB()});
   el.querySelectorAll('#scope button').forEach(b=>b.onclick=()=>{liveScope=b.dataset.s;LB=null;render();refreshLB()});
   $('#rGo').onclick=()=>dueList().length?startReview():startLearn();
-  timer=setInterval(()=>{if(view==='race')refreshLB()},30000);
+  clearInterval(timer);timer=setInterval(()=>{if(view==='race')refreshLB()},30000);
 }
 
 function paywall(gate){
@@ -819,8 +821,8 @@ async function authView(step){
       <div style="display:flex;justify-content:center;gap:4px"><img src="${IMG.boy}" class="auth-hero" alt=""><img src="${IMG.girl}" class="auth-hero" alt=""></div>
       ${mode==='profile'?'':`<div class="tabs" id="am"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل الدخول</button><button data-m="signup" class="${mode==='signup'?'on':''}">حساب جديد</button></div>`}
       <form id="af" class="aform">
-        ${mode!=='profile'?`<label>البريد الإلكتروني (للطالب أو ولي الأمر)<input name="email" type="email" required dir="ltr"></label>
-        <label>كلمة المرور<input name="pw" type="password" minlength="6" required dir="ltr"></label>`:''}
+        ${mode!=='profile'?`<label>اسم المستخدم (بالإنجليزية)<input name="user" required dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" ${mode==='signup'?'pattern="[A-Za-z0-9_.]{3,20}" title="من ٣ إلى ٢٠ حرفاً إنجليزياً أو رقماً"':''} placeholder="${mode==='signup'?'salem2015':''}"></label>
+        <label>كلمة المرور (٦ أحرف أو أرقام على الأقل)<input name="pw" type="password" minlength="6" required dir="ltr" autocomplete="${mode==='signup'?'new-password':'current-password'}"></label>`:''}
         ${mode!=='login'?`
         <label>الاسم الأول (يظهر في السباق)<input name="name" required minlength="2" maxlength="24"></label>
         <div class="two"><label>الصف<select name="grade" required>${Array.from({length:12},(_,i)=>`<option value="${i+1}">${GR(i+1)}</option>`).join('')}</select></label>
@@ -837,10 +839,12 @@ async function authView(step){
     a.querySelector('#af').onsubmit=async e=>{
       e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const msg=a.querySelector('#aMsg');msg.textContent='لحظة…';
       try{
-        if(mode==='login'){const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.pw});if(error)throw error;return boot()}
+        const u=String(f.user||'').trim();const email=u.includes('@')?u:u.toLowerCase()+'@users.ufuq.invalid';
+        if(mode==='login'){const {error}=await sb.auth.signInWithPassword({email,password:f.pw});if(error)throw error;return boot()}
         if(mode==='signup'){
-          const {data,error}=await sb.auth.signUp({email:f.email,password:f.pw,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:f.name,school:f.school,app:'ufuq'}}});if(error)throw error;
-          if(!data.session){localStorage.setItem('ufuq-pending-profile',JSON.stringify(f));msg.innerHTML='📧 أرسلنا رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.';return}
+          const r=await fetch(SUPA.url+'/functions/v1/ufuq-signup',{method:'POST',headers:{'content-type':'application/json',apikey:SUPA.key},body:JSON.stringify({username:u,password:f.pw})});
+          const out=await r.json().catch(()=>({error:'network'}));if(!r.ok||out.error)throw new Error(out.error||'signup_failed');
+          const {error}=await sb.auth.signInWithPassword({email,password:f.pw});if(error)throw error;
         }
         const {error:pe}=await sb.rpc('ufuq_save_profile',{p_name:f.name,p_grade:+f.grade,p_gender:f.gender,p_wilaya:+f.wil,p_school:f.school,p_parent_consent:!!f.consent});
         if(pe)throw pe;localStorage.removeItem('ufuq-pending-profile');boot();
