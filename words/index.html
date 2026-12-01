@@ -797,6 +797,7 @@ function raceLive(el){
   clearInterval(timer);timer=setInterval(()=>{if(view==='race')refreshLB()},30000);
 }
 
+const CONTACT='96876506037'; // رقم واتساب منصة أفق بصيغة 968XXXXXXXX
 function paywall(gate){
   if(document.getElementById('payGate'))return;
   const d=document.createElement('div');d.className='sheet';if(gate)d.id='payGate';
@@ -806,7 +807,7 @@ function paywall(gate){
   <p class="sub">اشترِ <b>كود الاشتراك</b> من إدارة أفق، ثم اكتبه هنا:</p>
   <input id="payCode" dir="ltr" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"
    style="width:100%;box-sizing:border-box;font:700 22px/1.2 var(--f-en);letter-spacing:3px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);margin:4px 0 8px">
-  <div id="payMsg" class="sub" style="min-height:1.4em"></div>
+  <div id="payMsg" class="sub" style="min-height:1.4em"></div>${CONTACT?`<a class="btn ghost" id="payWa" target="_blank" rel="noopener" href="https://wa.me/${CONTACT}?text=${encodeURIComponent('السلام عليكم، أريد شراء كود اشتراك أفق (سنة بـ ٢ ر.ع)'+(ME&&ME.display_name?' · الاسم: '+ME.display_name:''))}" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">💬 تواصل مع منصة أفق لشراء الكود<br><small dir="ltr">+${CONTACT}</small></a>`:''}
   <button class="btn orange" id="payGo">تفعيل الاشتراك</button>${gate?'<button class="btn ghost" id="payOut">تسجيل الخروج</button>':'<button class="btn ghost" id="payX">لاحقاً</button>'}</div>`;
   document.body.appendChild(d);
   const inp=d.querySelector('#payCode'),msg=d.querySelector('#payMsg'),go=d.querySelector('#payGo');
