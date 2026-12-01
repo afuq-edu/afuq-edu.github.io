@@ -387,7 +387,7 @@ function home(el){
     <div class="hero-chars"><img src="${IMG.girl}" alt="طالبة عمانية"><img src="${IMG.boy}" alt="طالب عماني"></div>
     <div class="hero-body">
       <div class="hello">صباح الخير يا ${S.me.name.split(' ')[0]} 👋</div>
-      <h1>حفظتَ <b>${ar(memCount())}</b> كلمة إنجليزية<br>وأنت في المركز <b>${ar(myRank)}</b> في سباق صفّك</h1>
+      <h1>حفظتَ <b>${ar(memCount())}</b> كلمة إنجليزية<br>وأنت في المركز <b>${ar(myRank)}</b> في ${LIVE?'سباق عُمان هذا الأسبوع':'سباق صفّك'}</h1>
       <p>${ahead?`تفصلك <b>${ar(ahead.words-st[myRank-1].words+1)}</b> كلمة فقط عن ${ahead.n}. احفظها اليوم وتقدّم!`:'أنت في الصدارة! حافظ على مكانك.'}</p>
       <div class="hero-actions"><button class="btn orange" id="hStart">🚀 ابدأ جلسة اليوم</button><button class="btn ghost" id="hRace">🏁 شاهد السباق</button></div>
     </div>
@@ -714,8 +714,8 @@ async function liveAnswer(w,given,kind){
 }
 
 /* real leaderboard */
-const SCOPES=[['school','مدرستي'],['wilaya','ولايتي'],['governorate','محافظتي'],['oman','سلطنة عُمان'],['grade','صفّي في عُمان']];
-let liveScope='school';
+const SCOPES=[['oman','سلطنة عُمان'],['grade','صفّي في عُمان'],['governorate','محافظتي'],['wilaya','ولايتي'],['school','مدرستي']];
+let liveScope='oman';
 async function refreshLB(){
   if(!LIVE)return;
   const k=liveScope+'|'+racePeriod;
