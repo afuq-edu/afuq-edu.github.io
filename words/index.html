@@ -768,7 +768,7 @@ function paywall(gate){
   const d=document.createElement('div');d.className='sheet';if(gate)d.id='payGate';
   d.innerHTML=`<div class="sheet-card"><div style="font-size:54px">🔓</div><h2>افتح الـ ٥٠٠٠ كلمة كلها</h2>
   <p class="sub">${gate?'مرحباً بك في أفق! ':''}الاشتراك يفتح لك الـ ٥٠٠٠ كلمة كلها بمستوياتها الخمسة، ويُدخلك سباق عُمان الأسبوعي.</p>
-  <div class="plans"><div class="plan"><b>شهري</b><span>٢ ر.ع</span></div><div class="plan best"><b>سنوي</b><span>١٥ ر.ع</span><small>الأوفر</small></div></div>
+  <div class="plans" style="grid-template-columns:1fr"><div class="plan best"><b>اشتراك سنوي</b><span>٢ ر.ع فقط</span><small>سنة كاملة · كل المستويات والسباق</small></div></div>
   <p class="sub">اشترِ <b>كود الاشتراك</b> من إدارة أفق، ثم اكتبه هنا:</p>
   <input id="payCode" dir="ltr" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"
    style="width:100%;box-sizing:border-box;font:700 22px/1.2 var(--f-en);letter-spacing:3px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);margin:4px 0 8px">
@@ -829,13 +829,13 @@ async function authView(step){
         <label>أنا<select name="gender"><option value="m">طالب</option><option value="f">طالبة</option></select></label></div>
         <div class="two"><label>المحافظة<select name="gov" id="aGov">${govs.map(g=>`<option value="${g.id}">${g.name_ar}</option>`).join('')}</select></label>
         <label>الولاية<select name="wil" id="aWil"></select></label></div>
-        <label>المدرسة<input name="school" id="aSch" list="aSchList" required minlength="3" autocomplete="off" placeholder="اختر مدرستك أو اكتب اسمها"><datalist id="aSchList"></datalist><small class="sub" id="aSchHint" style="display:block;font-size:12px;margin-top:2px">اختر من قائمة مدارس ولايتك، وإن لم تجد مدرستك فاكتب اسمها كاملًا وستُضاف.</small></label>
+        <label>المدرسة<select id="aSchSel"><option value="">جارٍ تحميل المدارس…</option></select><input name="school" id="aSch" required minlength="3" autocomplete="off" placeholder="اكتب اسم مدرستك كاملًا" style="margin-top:6px"><small class="sub" id="aSchHint" style="display:block;font-size:12px;margin-top:2px"></small></label>
         <label class="chk"><input type="checkbox" name="consent" required> أنا ولي أمر الطالب/الطالبة، أو أخذت موافقته على إنشاء الحساب وحفظ بيانات التعلّم</label>`:''}
         <button class="btn orange" type="submit">${mode==='login'?'دخول':mode==='signup'?'إنشاء الحساب وبدء السباق':'حفظ ومتابعة'}</button>
         <div id="aMsg" class="sub" style="text-align:center"></div>
       </form></div>`;
     a.querySelectorAll('#am button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
-    const gs=a.querySelector('#aGov');if(gs){const ws=a.querySelector('#aWil'),dl=a.querySelector('#aSchList');const schools=async()=>{dl.innerHTML='';const {data}=await sb.rpc('ufuq_schools',{p_wilaya:+ws.value});dl.innerHTML=(data||[]).map(x=>`<option value="${String(x.name).replace(/"/g,'&quot;')}">`).join('')};const fill=()=>{ws.innerHTML=WIL.filter(w=>w.governorate_id==gs.value).map(w=>`<option value="${w.id}">${w.name_ar}</option>`).join('');schools()};gs.onchange=fill;ws.onchange=schools;fill()}
+    const gs=a.querySelector('#aGov');if(gs){const ws=a.querySelector('#aWil'),sel=a.querySelector('#aSchSel'),inp=a.querySelector('#aSch'),hint=a.querySelector('#aSchHint');const esq=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const pick=()=>{const v=sel.value;if(v==='+'){inp.hidden=false;inp.value='';inp.focus();hint.textContent='اكتب اسم مدرستك كاملًا وستُضاف إلى قائمة ولايتك.'}else{inp.hidden=true;inp.value=v;hint.textContent=''}};sel.onchange=pick;const schools=async()=>{const k=ws.value;sel.hidden=false;sel.innerHTML='<option value="">جارٍ تحميل المدارس…</option>';inp.hidden=true;inp.value='';let data=[];try{const r=await sb.rpc('ufuq_schools',{p_wilaya:+k});data=r.data||[]}catch(e){}if(k!==ws.value)return;if(!data.length){sel.hidden=true;sel.required=false;inp.hidden=false;hint.textContent='لم تُسجَّل مدارس من ولايتك بعد. اكتب اسم مدرستك كاملًا وستُضاف إلى القائمة ليجدها زملاؤك.';return}sel.innerHTML='<option value="">اختر مدرستك ('+data.length+')</option>'+data.map(x=>`<option value="${esq(x.name)}">${esq(x.name)}</option>`).join('')+'<option value="+">➕ مدرستي ليست في القائمة</option>';sel.required=true;hint.textContent='';};const fill=()=>{ws.innerHTML=WIL.filter(w=>w.governorate_id==gs.value).map(w=>`<option value="${w.id}">${w.name_ar}</option>`).join('');schools()};gs.onchange=fill;ws.onchange=schools;fill()}
     a.querySelector('#af').onsubmit=async e=>{
       e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const msg=a.querySelector('#aMsg');msg.textContent='لحظة…';
       try{
