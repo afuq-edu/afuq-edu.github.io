@@ -386,7 +386,11 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]
   return VOICE=vs.find(v=>/en[-_]us/i.test(v.lang))||vs.find(v=>/en[-_]gb/i.test(v.lang))||vs[0]}catch(e){return null}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 function speak(t,queue){try{if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-US';u.rate=.88;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function sayFull(w){speak(w.en);speak(w.ex,true)}
+const AUD='https://afuq-edu.github.io/more/ufuq-audio/';let AUDIO=null;
+function playSeq(urls,fallback){try{speechSynthesis.cancel()}catch(e){}if(AUDIO){AUDIO.onended=AUDIO.onerror=null;AUDIO.pause()}
+  let i=0,failed=false;const next=()=>{if(i>=urls.length)return;const a=new Audio(urls[i++]);AUDIO=a;a.onended=next;a.onerror=()=>{if(!failed){failed=true;fallback()}};a.play().catch(()=>{if(!failed){failed=true;fallback()}})};next()}
+function sayWord(w){if(!w||!w.rank)return speak(w&&w.en||'');playSeq([AUD+'w/'+w.rank+'.mp3'],()=>speak(w.en))}
+function sayFull(w){if(!w||!w.rank){speak(w.en);speak(w.ex,true);return}playSeq([AUD+'w/'+w.rank+'.mp3',AUD+'s/'+w.rank+'.mp3'],()=>{speak(w.en);speak(w.ex,true)})}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#7b4ddc','#0c9a88','#ff8a3d','#f5b324','#e5484d','#3fe0c6'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.8+'s';p.style.animationDuration=2+Math.random()*1.5+'s';c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
 function chips(){$('#cWords').textContent=ar(memCount());$('#cStreak').textContent=ar(S.streak);$('#cXp').textContent=ar(S.xp)}
@@ -526,7 +530,7 @@ function sessionView(){
     else if(st.t==='mcqR'){q=`اختر الكلمة الإنجليزية التي تعني «${w.ar}»`;opts=shuffle([w,...others]).map(x=>x.en);correct=w.en;isEn=true;body=`<div class="body"><div class="q">${q}</div><div class="opts">${opts.map(o=>`<button class="opt en">${o}</button>`).join('')}</div><div id="fb"></div></div>`}
     else{q='استمع ثم اختر الكلمة التي سمعتها';opts=shuffle([w,...others]).map(x=>x.en);correct=w.en;isEn=true;body=`<div class="body"><div class="q">${q}</div><button class="say" id="say" style="font-size:20px;padding:16px 28px">🔊 استمع</button><div class="opts">${opts.map(o=>`<button class="opt en">${o}</button>`).join('')}</div><div id="fb"></div></div>`}
     el.innerHTML=head+`<div class="wcard">${body}</div><div class="s-actions"><button class="btn" id="next" hidden>متابعة ←</button></div>`;
-    const sb=$('#say');if(sb){sb.onclick=()=>speak(w.en);setTimeout(()=>speak(w.en),300)}
+    const sb=$('#say');if(sb){sb.onclick=()=>sayWord(w);setTimeout(()=>sayWord(w),300)}
     el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       if(el.querySelector('.opt.right'))return;
       const ok=b.textContent===correct;
@@ -538,10 +542,10 @@ function sessionView(){
     const letters=shuffle(w.en.split(''));let typed=[];
     el.innerHTML=head+`<div class="wcard">${art}<div class="body"><div class="q">اكتب الكلمة التي تعني «${w.ar}»</div><button class="say" id="say">🔊 تلميح صوتي</button><div class="slots" id="slots"></div><div class="letters" id="letters">${letters.map((l,i)=>`<button class="letter" data-i="${i}">${l}</button>`).join('')}</div><div id="fb"></div></div></div><div class="s-actions"><button class="btn ghost" id="undo">⌫ تراجع</button><button class="btn ghost" id="hint" ${SES.hints>0?'':'disabled'}>💡 تلميح (${ar(SES.hints)})</button><button class="btn" id="next" hidden>متابعة ←</button></div>`;
     const draw=()=>{$('#slots').innerHTML=w.en.split('').map((c,i)=>`<span class="slot ${typed[i]!=null?'f':''}">${typed[i]!=null?letters[typed[i]]:''}</span>`).join('')};draw();
-    $('#say').onclick=()=>speak(w.en);
+    $('#say').onclick=()=>sayWord(w);
     el.querySelectorAll('.letter').forEach(b=>b.onclick=()=>{
       if(typed.length>=w.en.length)return;typed.push(+b.dataset.i);b.classList.add('used');draw();
-      if(typed.length===w.en.length){const given=typed.map(i=>letters[i]).join('');const ok=given.toLowerCase()===w.en.toLowerCase();answer(w,ok,given);$('#next').hidden=false;$('#undo').hidden=true;$('#hint').hidden=true;speak(w.en)}
+      if(typed.length===w.en.length){const given=typed.map(i=>letters[i]).join('');const ok=given.toLowerCase()===w.en.toLowerCase();answer(w,ok,given);$('#next').hidden=false;$('#undo').hidden=true;$('#hint').hidden=true;sayWord(w)}
     });
     $('#undo').onclick=()=>{const i=typed.pop();if(i!=null){el.querySelector(`.letter[data-i="${i}"]`).classList.remove('used');draw()}};
     $('#hint').onclick=()=>{
@@ -658,12 +662,12 @@ function bank(el){
     <div class="gchips" style="margin-top:12px">${Array.from({length:5},(_,i)=>i+1).map(g=>{const t=WORDS.filter(w=>w.g===g),m=t.filter(w=>isMem(w.id)).length;return `<button data-g="${g}" class="${g===bankG?'on':''}">${LV(g)} · ${ar(m)}/${ar(t.length||1000)}</button>`}).join('')}</div>
     <p class="sub" style="margin-top:8px">${RAW[bankG].name} · ${RAW[bankG].range} · ${RAW[bankG].full?'المستوى كامل: '+ar(all.length||1000)+' كلمة':'عيّنة (المحتوى الكامل قيد الإعداد)'}</p>
     ${!all.length&&LIVE&&!SUB?`<div class="note" style="text-align:center">🔒 هذا المستوى للمشتركين. <button class="btn orange" id="bPay" style="margin-top:10px">اشترك لفتح ${ar(1000)} كلمة</button></div>`:''}<div class="wl">${list.map(w=>{const r=ws(w.id);const b=r?r.box:0;const cls=!r?'new':b>=MEM_BOX?'mem':'learn';const lab=!r?'جديدة':b>=MEM_BOX?'محفوظة':'قيد الحفظ';
-      return `<div class="wi"><span class="e">${w.emo}</span><div><b>${w.en}</b><small>${w.ar} · #${ar(w.rank)}</small><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${b>=i?'f':''}"></i>`).join('')}</div></div><span class="st ${cls}">${lab}</span><button class="sp" data-w="${w.en}" aria-label="نطق">🔊</button></div>`}).join('')}</div>
+      return `<div class="wi"><span class="e">${w.emo}</span><div><b>${w.en}</b><small>${w.ar} · #${ar(w.rank)}</small><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${b>=i?'f':''}"></i>`).join('')}</div></div><span class="st ${cls}">${lab}</span><button class="sp" data-w="${w.en}" data-id="${w.id}" aria-label="نطق">🔊</button></div>`}).join('')}</div>
     ${all.length>list.length?`<div style="text-align:center;margin-top:14px"><button class="btn ghost" id="more">عرض المزيد (${ar(all.length-list.length)} كلمة)</button></div>`:''}
   </div>`;
   el.querySelectorAll('.gchips button').forEach(b=>b.onclick=()=>{bankG=+b.dataset.g;bankN=60;render()});
   const mb=el.querySelector('#more');if(mb)mb.onclick=()=>{bankN+=120;render()};
-  el.querySelectorAll('.sp').forEach(b=>b.onclick=()=>speak(b.dataset.w));
+  el.querySelectorAll('.sp').forEach(b=>b.onclick=()=>byId[b.dataset.id]?sayFull(byId[b.dataset.id]):speak(b.dataset.w));
   const bp=el.querySelector('#bPay');if(bp)bp.onclick=paywall;
 }
 
