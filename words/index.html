@@ -825,13 +825,13 @@ async function authView(step){
         <label>أنا<select name="gender"><option value="m">طالب</option><option value="f">طالبة</option></select></label></div>
         <div class="two"><label>المحافظة<select name="gov" id="aGov">${govs.map(g=>`<option value="${g.id}">${g.name_ar}</option>`).join('')}</select></label>
         <label>الولاية<select name="wil" id="aWil"></select></label></div>
-        <label>اسم المدرسة<input name="school" required minlength="3" placeholder="مثال: مدرسة نزوى للتعليم الأساسي"></label>
+        <label>المدرسة<input name="school" id="aSch" list="aSchList" required minlength="3" autocomplete="off" placeholder="اختر مدرستك أو اكتب اسمها"><datalist id="aSchList"></datalist><small class="sub" id="aSchHint" style="display:block;font-size:12px;margin-top:2px">اختر من قائمة مدارس ولايتك، وإن لم تجد مدرستك فاكتب اسمها كاملًا وستُضاف.</small></label>
         <label class="chk"><input type="checkbox" name="consent" required> أنا ولي أمر الطالب/الطالبة، أو أخذت موافقته على إنشاء الحساب وحفظ بيانات التعلّم</label>`:''}
         <button class="btn orange" type="submit">${mode==='login'?'دخول':mode==='signup'?'إنشاء الحساب وبدء السباق':'حفظ ومتابعة'}</button>
         <div id="aMsg" class="sub" style="text-align:center"></div>
       </form></div>`;
     a.querySelectorAll('#am button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
-    const gs=a.querySelector('#aGov');if(gs){const fill=()=>{a.querySelector('#aWil').innerHTML=WIL.filter(w=>w.governorate_id==gs.value).map(w=>`<option value="${w.id}">${w.name_ar}</option>`).join('')};gs.onchange=fill;fill()}
+    const gs=a.querySelector('#aGov');if(gs){const ws=a.querySelector('#aWil'),dl=a.querySelector('#aSchList');const schools=async()=>{dl.innerHTML='';const {data}=await sb.rpc('ufuq_schools',{p_wilaya:+ws.value});dl.innerHTML=(data||[]).map(x=>`<option value="${String(x.name).replace(/"/g,'&quot;')}">`).join('')};const fill=()=>{ws.innerHTML=WIL.filter(w=>w.governorate_id==gs.value).map(w=>`<option value="${w.id}">${w.name_ar}</option>`).join('');schools()};gs.onchange=fill;ws.onchange=schools;fill()}
     a.querySelector('#af').onsubmit=async e=>{
       e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const msg=a.querySelector('#aMsg');msg.textContent='لحظة…';
       try{
