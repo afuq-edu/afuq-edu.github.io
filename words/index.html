@@ -164,6 +164,7 @@ html{background:var(--bg,#eef4f3)}body{padding-top:env(safe-area-inset-top,0px)}
 .mec .mi{flex:1;min-width:0}.mec b{display:block;font-size:15px}.mec .mi>small{display:block;font-size:12.5px;color:#4b625e}
 .mbar{display:flex;direction:rtl;height:9px;border-radius:99px;background:#e6efed;margin:6px 0 4px;overflow:hidden}.mbar i{display:block;height:100%;min-width:4%;background:linear-gradient(90deg,#ff8a3d,#ffd65a);border-radius:99px}
 .lnote{margin-top:6px;font-size:12px;line-height:1.5;color:#6b4e0e;background:#fff4cf;border-radius:10px;padding:5px 9px}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:56vh;overflow:auto;padding:4px;margin:8px 0}.avgrid button{border:3px solid transparent;border-radius:50%;padding:0;background:none;cursor:pointer;aspect-ratio:1;transition:transform .15s}.avgrid button img{width:100%;height:100%;border-radius:50%;display:block}.avgrid button.on{border-color:var(--orange,#ff8a3d);transform:scale(1.06)}.avgrid button:active{transform:scale(.94)}
 .race-foot{position:relative;margin-top:10px;color:#fff;font-weight:700;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;text-shadow:0 1px 4px #0008}
 
 .tabs{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);padding:4px;border-radius:16px;width:max-content;max-width:100%;overflow-x:auto}
@@ -393,7 +394,7 @@ function render(quiet){chips();const m=$('#main');const y=window.scrollY;if(quie
 
 /* ===== Home ===== */
 function standings(){
-  if(LIVE)return (LB||[]).map(r=>({n:r.name,img:r.gender==='f'?'girlP':'boyP',words:r.words,me:r.is_me,s:r.school||''})).concat(LB&&LB.some(r=>r.is_me)?[]:[{n:S.me.name,img:(ME&&ME.gender==='f')?'girlP':'boyP',words:weekMine(),me:true,s:S.me.school}]);
+  if(LIVE)return (LB||[]).map(r=>({n:r.name,img:avImg(r.avatar,r.gender),words:r.words,me:r.is_me,s:r.school||''})).concat(LB&&LB.some(r=>r.is_me)?[]:[{n:S.me.name,img:myImg(),words:weekMine(),me:true,s:S.me.school}]);
   const me={n:S.me.name,img:'boyP',words:weekMine(),me:true,s:S.me.school};
   return [...RIVALS,me].sort((a,b)=>b.words-a.words);
 }
@@ -444,7 +445,7 @@ function home(el){
   ${ruleCard()}`;
   $('#hStart').onclick=()=>startLearn();$('#hRace').onclick=()=>go('race');const r=$('#hRev');if(r)r.onclick=()=>startReview();
 }
-function row(r,i){return `<div class="br ${r.me?'me':''}"><span class="rk ${i<3?'m1':''}">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><img src="${IMG[r.img]}" alt=""><div class="nm"><b>${r.n}${r.me?' (أنت)':''}</b><small>${r.s||r.w||''}</small></div><div class="sc"><b>${ar(r.words)}</b><small>كلمة</small></div></div>`}
+function row(r,i){return `<div class="br ${r.me?'me':''}"><span class="rk ${i<3?'m1':''}">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><img src="${IM(r.img)}" alt=""><div class="nm"><b>${r.n}${r.me?' (أنت)':''}</b><small>${r.s||r.w||''}</small></div><div class="sc"><b>${ar(r.words)}</b><small>كلمة</small></div></div>`}
 function retention(){let s=0,r=0;Object.values(S.words).forEach(x=>{s+=x.seen||0;r+=x.right||0});return s?r/s*100:0}
 function ruleCard(){return `<div class="rule"><span class="re">⚖️</span><div><b>متى تُحسب الكلمة في السباق؟</b><p>تُحسب فور أن تجيبها صحيحة أول مرة. لكن لا تُفتح لك كلمات جديدة قبل أن تراجع الكلمات المستحقة: بعد يوم، ثم ٣ أيام، ثم أسبوع، ثم أسبوعين، ثم شهر. المراجعة أولاً ثم الجديد، هكذا تثبت كل كلماتك القديمة.</p>
 <div class="steps"><div class="step done"><b>١</b>تعلّم</div><div class="step done"><b>٢</b>بعد يوم</div><div class="step done"><b>٣</b>بعد ٣ أيام</div><div class="step"><b>٤</b>بعد أسبوع ✓ محفوظة</div><div class="step"><b>٥</b>بعد أسبوعين تثبيت</div></div></div></div>`}
@@ -590,7 +591,7 @@ function race(el){
     </div>
     <div class="race">
       <div class="race-head"><h3>${racePeriod==='week'?'سباق هذا الأسبوع':'السباق الكبير'} · ${raceScope==='class'?'صفّك':raceScope==='wilaya'?'ولاية '+S.me.wilaya:'سلطنة عُمان'}</h3><span class="live">مباشر</span></div>
-      <div class="lanes">${top.map((r,i)=>`<div class="lane ${r.me?'me':''}"><span class="pos">${ar(list.indexOf(r)+1)}</span><span class="finish"></span><div class="runner" style="right:${6+ (r.words/max)*82}%"><img src="${IMG[r.img]}" alt=""><span class="tag">${r.n.split(' ')[0]} · <b>${ar(r.words)}</b></span></div></div>`).join('')}</div>
+      <div class="lanes">${top.map((r,i)=>`<div class="lane ${r.me?'me':''}"><span class="pos">${ar(list.indexOf(r)+1)}</span><span class="finish"></span><div class="runner" style="right:${6+ (r.words/max)*82}%"><img src="${IM(r.img)}" alt=""><span class="tag">${r.n.split(' ')[0]} · <b>${ar(r.words)}</b></span></div></div>`).join('')}</div>
       <div class="race-foot"><span>⏱️ ينتهي السباق بعد ٣ أيام و٧ ساعات</span><span>🏆 الثلاثة الأوائل يحصلون على وسام الأسبوع</span></div>
     </div>
     <div class="ticker"><span class="live">الآن</span><div class="tk" id="tk">مريم البلوشية حفظت كلمة <b class="en">environment</b> 🌍</div></div>
@@ -709,11 +710,11 @@ async function enterLive(prof){
      me:{name:prof.display_name,school:prof.school||'',wilaya:prof.wilaya||''}};
   prog.forEach(p=>{const w=byRank[p.rank];if(w)S.words[w.id]={box:p.box,due:Date.parse(p.due_at),seen:1,right:1}});
   S.serverMem=prof.mem_count;save();
-  document.querySelector('.avatar-btn img').src=prof.gender==='f'?IMG.girlP:IMG.boyP;S.me.gender=prof.gender;
+  document.querySelector('.avatar-btn img').src=IM(myImg());S.me.gender=prof.gender;
   document.querySelector('.avatar-btn').onclick=profileSheet;
   document.querySelector('.app').hidden=false;const a=document.getElementById('auth');if(a)a.remove();
   render();refreshLB();
-  if(!SUB)paywall(true);
+  if(!prof.avatar)avatarPicker(true);else if(!SUB)paywall(true);
 }
 function weekStartStr(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Muscat'}));d.setDate(d.getDate()-d.getDay());return d.toISOString().slice(0,10)}
 
@@ -744,7 +745,7 @@ const myScopes=()=>ADULT()?SCOPES.filter(s=>!['grade','school'].includes(s[0])):
 async function refreshLB(){
   if(!LIVE)return;if(ADULT()&&(liveScope==='grade'||liveScope==='school'))liveScope='oman';
   const k=liveScope+'|'+racePeriod;
-  const {data,error}=await sb.rpc('ufuq_leaderboard2',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
+  const {data,error}=await sb.rpc('ufuq_leaderboard3',{p_scope:liveScope,p_period:racePeriod,p_limit:50});
   const before=JSON.stringify([LB,GOV]);
   if(k!==liveScope+'|'+racePeriod)return;
   if(!error){LB=data;LBkey=k}
@@ -753,16 +754,16 @@ async function refreshLB(){
 }
 const first=n=>String(n||'').split(' ')[0];
 function podium(list){const t=list.slice(0,3);if(!t.length)return '<p class="sub" style="padding:20px;color:#fff">لا يوجد طلاب في هذا النطاق بعد.</p>';
-  return '<div class="podium">'+[1,0,2].map(i=>t[i]?`<div class="pd p${i+1} ${t[i].me?'me':''}"><span class="md">${['🥇','🥈','🥉'][i]}</span><img src="${IMG[t[i].img]}" alt=""><b>${first(t[i].n)}${t[i].me?' (أنت)':''}</b><small>${ar(t[i].words)} كلمة</small><div class="stand">${ar(i+1)}</div></div>`:'<div></div>').join('')+'</div>'}
+  return '<div class="podium">'+[1,0,2].map(i=>t[i]?`<div class="pd p${i+1} ${t[i].me?'me':''}"><span class="md">${['🥇','🥈','🥉'][i]}</span><img src="${IM(t[i].img)}" alt=""><b>${first(t[i].n)}${t[i].me?' (أنت)':''}</b><small>${ar(t[i].words)} كلمة</small><div class="stand">${ar(i+1)}</div></div>`:'<div></div>').join('')+'</div>'}
 function meCard(list){const me=list.find(x=>x.me);if(!me)return '';
   const lead=list[0]?list[0].words:0,ab=list.find(x=>x.pos===me.pos-1),last=list.filter(x=>!x.me).slice(-1)[0];
   let goal='👑 أنت المتصدّر! حافظ على مكانك';
   if(ab)goal=`🎯 ${ar(ab.words-me.words+1)} كلمة وتتجاوز ${first(ab.n)}`;
   else if(me.pos>1&&last)goal=`🎯 ${ar(Math.max(1,last.words-me.words+1))} كلمة وتدخل أفضل ${ar(list.filter(x=>!x.me).length)}`;
   const note=me.learning?`<div class="lnote">⏳ ${ar(me.learning)} ${me.learning>10?'كلمة':'كلمات'} لم تُجبها صحيحة بعد. أجبها صحيحة في المراجعة لتدخل السباق.</div>`:'';
-  return `<div class="mec"><div class="mr">${ar(me.pos)}<small>ترتيبك</small></div><img src="${IMG[me.img]}" alt=""><div class="mi"><b>أنت · ${ar(me.words)} كلمة محفوظة</b><div class="mbar"><i style="width:${Math.min(100,lead?me.words/lead*100:0)}%"></i></div><small>${goal}</small>${note}</div></div>`}
+  return `<div class="mec"><div class="mr">${ar(me.pos)}<small>ترتيبك</small></div><img src="${IM(me.img)}" alt=""><div class="mi"><b>أنت · ${ar(me.words)} كلمة محفوظة</b><div class="mbar"><i style="width:${Math.min(100,lead?me.words/lead*100:0)}%"></i></div><small>${goal}</small>${note}</div></div>`}
 function raceLive(el){
-  const list=(LB||[]).map(r=>({n:r.name,img:r.gender==='f'?'girlP':'boyP',words:r.words,learning:r.learning||0,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
+  const list=(LB||[]).map(r=>({n:r.name,img:avImg(r.avatar,r.gender),words:r.words,learning:r.learning||0,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
   const me=list.find(x=>x.me);const myPos=me?me.pos:0;
   const top=list.slice(0,5);if(me&&!top.includes(me))top[4]=me;
   const max=Math.max(1,...list.map(x=>x.words))*1.08;
@@ -828,16 +829,37 @@ function paywall(gate){
   setTimeout(()=>inp.focus(),50);
 }
 
+const IM=k=>IMG[k]||k;
+const avImg=(n,g)=>n?'av/'+n+'.webp':(g==='f'?'girlP':'boyP');
+const myImg=()=>avImg(ME&&ME.avatar,ME&&ME.gender);
+function avatarPicker(first){
+  if(document.getElementById('avPick'))return;
+  const adult=ME&&ME.kind&&ME.kind!=='student',girl=ME&&ME.gender==='f';
+  const ids=[];for(let n=adult?41:1;n<=(adult?60:40);n++)if((n%2===0)===girl)ids.push(n);
+  const d=document.createElement('div');d.className='sheet';d.id='avPick';
+  d.innerHTML=`<div class="sheet-card"><h2>${first?'اختر شكلك في السباق 🎨':'غيّر صورتك'}</h2><p class="sub">تظهر صورتك بجانب اسمك في السباق. يمكنك تغييرها لاحقاً من ملفك.</p>
+  <div class="avgrid">${ids.map(n=>`<button data-n="${n}" class="${ME&&ME.avatar==n?'on':''}"><img src="av/${n}.webp" alt="" loading="lazy"></button>`).join('')}</div>
+  <div id="avMsg" class="sub" style="min-height:1.2em"></div>${first?'':'<button class="btn ghost" id="avX">إغلاق</button>'}</div>`;
+  document.body.appendChild(d);
+  if(!first)d.querySelector('#avX').onclick=()=>d.remove();
+  d.querySelectorAll('.avgrid button').forEach(b=>b.onclick=async()=>{
+    const n=+b.dataset.n;d.querySelectorAll('.avgrid button').forEach(x=>x.classList.toggle('on',x===b));
+    const {error}=await sb.rpc('ufuq_set_avatar',{p_avatar:n});
+    if(error){d.querySelector('#avMsg').textContent=errMsg(error);return}
+    ME.avatar=n;document.querySelector('.avatar-btn img').src=IM(myImg());d.remove();render(true);refreshLB();
+    if(first){toast('✨ صورتك جاهزة!');if(!SUB)paywall(true)}
+  });
+}
 function profileSheet(){
   const d=document.createElement('div');d.className='sheet';
-  d.innerHTML=`<div class="sheet-card"><img src="${ME.gender==='f'?IMG.girlP:IMG.boyP}" style="width:84px;height:84px;border-radius:50%;margin:auto">
+  d.innerHTML=`<div class="sheet-card"><img src="${IM(myImg())}" style="width:84px;height:84px;border-radius:50%;margin:auto"><button class="btn ghost" id="psAv">🎨 غيّر صورتي</button>
   <h2>${ME.display_name}</h2><p class="sub">${ADULT()?KINDS[ME.kind]||'':'الصف '+(GR(ME.grade)||'')+' · '+(S.me.school||'')} · ${S.me.wilaya||''}</p>
   <p class="sub">${SUB?'✅ مشترك':'غير مشترك بعد'}</p>
   ${SUB?'':'<button class="btn orange" id="psPay">🔓 اشترك</button>'}
   <button class="btn violet" id="psCode">👨‍👩‍👧 رمز ربط ولي الأمر</button><div id="psOut" class="sub"></div>
   <button class="btn ghost" id="psOut2">تسجيل الخروج</button><button class="btn ghost" id="psX">إغلاق</button></div>`;
   document.body.appendChild(d);
-  d.querySelector('#psX').onclick=()=>d.remove();
+  d.querySelector('#psX').onclick=()=>d.remove();d.querySelector('#psAv').onclick=()=>{d.remove();avatarPicker()};
   const p=d.querySelector('#psPay');if(p)p.onclick=()=>{d.remove();paywall()};
   d.querySelector('#psCode').onclick=async()=>{const {data,error}=await sb.rpc('ufuq_make_parent_code');d.querySelector('#psOut').innerHTML=error?errMsg(error):`أعطِ هذا الرمز لولي أمرك (صالح ٣٠ دقيقة): <b style="font-size:26px;letter-spacing:4px">${data}</b>`};
   d.querySelector('#psOut2').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
