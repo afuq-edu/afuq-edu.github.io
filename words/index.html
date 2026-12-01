@@ -412,7 +412,7 @@ function home(el){
       </div>
     </div>
     <div class="card">
-      <div class="section-title"><div><h2>السباق الأسبوعي</h2><p class="sub">طلاب صفّك · ينتهي بعد ٣ أيام</p></div><span class="live">مباشر</span></div>
+      <div class="section-title"><div><h2>السباق الأسبوعي</h2><p class="sub">${LIVE?'كل طلاب سلطنة عُمان':'طلاب صفّك'} · ${(()=>{const n=7-new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Muscat'})).getDay();return n<=1?'ينتهي الليلة':n===2?'ينتهي بعد يومين':'ينتهي بعد '+ar(n)+' أيام'})()}</p></div><span class="live">مباشر</span></div>
       <div class="board">${st.slice(0,4).map((r,i)=>row(r,i)).join('')}${myRank>4?row(st[myRank-1],myRank-1):''}</div>
     </div>
   </div>
@@ -436,7 +436,7 @@ function learnHome(el){
   el.innerHTML=`
   <div class="card">
     <div class="section-title"><div><h2>المستويات الخمسة</h2><p class="sub">٥٠٠٠ كلمة مرتّبة حسب شيوعها في الاستخدام الحقيقي للإنجليزية. تبدأ بالأسهل والأكثر استعمالاً، وكل مستوى ١٠٠٠ كلمة.</p></div></div>
-    <div class="gchips" style="margin-top:10px">${Array.from({length:5},(_,i)=>i+1).map(g=>`<button data-g="${g}" class="${g===S.grade?'on':''}">${LIVE&&g>1&&!SUB?'🔒 ':''}${LV(g)} · ${RAW[g].name}</button>`).join('')}</div>
+    <div class="gchips" style="margin-top:10px">${Array.from({length:5},(_,i)=>i+1).map(g=>`<button data-g="${g}" class="${g===S.grade?'on':''}">${LIVE&&!SUB?'🔒 ':''}${LV(g)} · ${RAW[g].name}</button>`).join('')}</div>
   </div>
   <div class="grid2">
     <div class="card" style="display:grid;gap:12px">
@@ -658,7 +658,7 @@ const SUPA={url:'https://jcfjicctftvsmtamvtof.supabase.co',key:'sb_publishable_a
 const LIVE=/^https:\/\//.test(SUPA.url)&&!!window.supabase;
 let sb=null,ME=null,SUB=false,LB=null,LBkey='',GOV=[],WIL=[];
 const byRank={};function indexRanks(){WORDS.forEach(w=>byRank[w.rank]=w)}
-const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'هذا المستوى للمشتركين',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
+const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'اكتب كود الاشتراك أولاً',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
 const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return m};
 
 async function boot(){
@@ -692,6 +692,7 @@ async function enterLive(prof){
   document.querySelector('.avatar-btn').onclick=profileSheet;
   document.querySelector('.app').hidden=false;const a=document.getElementById('auth');if(a)a.remove();
   render();refreshLB();
+  if(!SUB)paywall(true);
 }
 function weekStartStr(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Muscat'}));d.setDate(d.getDate()-d.getDay());return d.toISOString().slice(0,10)}
 
@@ -760,19 +761,20 @@ function raceLive(el){
   timer=setInterval(()=>{if(view==='race')refreshLB()},30000);
 }
 
-function paywall(){
-  const d=document.createElement('div');d.className='sheet';
+function paywall(gate){
+  if(document.getElementById('payGate'))return;
+  const d=document.createElement('div');d.className='sheet';if(gate)d.id='payGate';
   d.innerHTML=`<div class="sheet-card"><div style="font-size:54px">🔓</div><h2>افتح الـ ٥٠٠٠ كلمة كلها</h2>
-  <p class="sub">المستوى الأول (١٠٠٠ كلمة) مجاني دائماً. الاشتراك يفتح المستويات من ٢ إلى ٥ (٤٠٠٠ كلمة إضافية)، فتحفظ أكثر وتتقدّم في سباق عُمان.</p>
+  <p class="sub">${gate?'مرحباً بك في أفق! ':''}الاشتراك يفتح لك الـ ٥٠٠٠ كلمة كلها بمستوياتها الخمسة، ويُدخلك سباق عُمان الأسبوعي.</p>
   <div class="plans"><div class="plan"><b>شهري</b><span>٢ ر.ع</span></div><div class="plan best"><b>سنوي</b><span>١٥ ر.ع</span><small>الأوفر</small></div></div>
   <p class="sub">اشترِ <b>كود الاشتراك</b> من إدارة أفق، ثم اكتبه هنا:</p>
   <input id="payCode" dir="ltr" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"
    style="width:100%;box-sizing:border-box;font:700 22px/1.2 var(--f-en);letter-spacing:3px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);margin:4px 0 8px">
   <div id="payMsg" class="sub" style="min-height:1.4em"></div>
-  <button class="btn orange" id="payGo">تفعيل الاشتراك</button><button class="btn ghost" id="payX">لاحقاً</button></div>`;
+  <button class="btn orange" id="payGo">تفعيل الاشتراك</button>${gate?'<button class="btn ghost" id="payOut">تسجيل الخروج</button>':'<button class="btn ghost" id="payX">لاحقاً</button>'}</div>`;
   document.body.appendChild(d);
   const inp=d.querySelector('#payCode'),msg=d.querySelector('#payMsg'),go=d.querySelector('#payGo');
-  d.querySelector('#payX').onclick=()=>d.remove();
+  if(gate)d.querySelector('#payOut').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};else d.querySelector('#payX').onclick=()=>d.remove();
   inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^0-9A-F]/g,'').slice(0,12);inp.value=v.replace(/(.{4})(?=.)/g,'$1-')};
   go.onclick=async()=>{
     if(!LIVE||!sb){msg.textContent='سجّل الدخول أولاً لتفعيل الكود';return}
@@ -793,7 +795,7 @@ function profileSheet(){
   const d=document.createElement('div');d.className='sheet';
   d.innerHTML=`<div class="sheet-card"><img src="${ME.gender==='f'?IMG.girlP:IMG.boyP}" style="width:84px;height:84px;border-radius:50%;margin:auto">
   <h2>${ME.display_name}</h2><p class="sub">الصف ${GR(ME.grade)||''} · ${S.me.school||''} · ${S.me.wilaya||''}</p>
-  <p class="sub">${SUB?'✅ مشترك':'الخطة المجانية (المستوى الأول)'}</p>
+  <p class="sub">${SUB?'✅ مشترك':'غير مشترك بعد'}</p>
   ${SUB?'':'<button class="btn orange" id="psPay">🔓 اشترك</button>'}
   <button class="btn violet" id="psCode">👨‍👩‍👧 رمز ربط ولي الأمر</button><div id="psOut" class="sub"></div>
   <button class="btn ghost" id="psOut2">تسجيل الخروج</button><button class="btn ghost" id="psX">إغلاق</button></div>`;
