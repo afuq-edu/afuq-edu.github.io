@@ -332,7 +332,7 @@ const byId=Object.fromEntries(WORDS.map(w=>[w.id,w]));
 
 /* ===== Spaced repetition: 5 boxes. A word counts in the race only after box 4 (recalled after 1, 3 and 7 days) ===== */
 const INTERVALS=[0,1,3,7,14,30]; // days until next review for box index
-const MEM_BOX=4;
+const MEM_BOX=1;
 const DAY=864e5;
 const KEY='ufuq-words-v20';
 let S=load();
@@ -446,7 +446,7 @@ function home(el){
 }
 function row(r,i){return `<div class="br ${r.me?'me':''}"><span class="rk ${i<3?'m1':''}">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><img src="${IMG[r.img]}" alt=""><div class="nm"><b>${r.n}${r.me?' (أنت)':''}</b><small>${r.s||r.w||''}</small></div><div class="sc"><b>${ar(r.words)}</b><small>كلمة</small></div></div>`}
 function retention(){let s=0,r=0;Object.values(S.words).forEach(x=>{s+=x.seen||0;r+=x.right||0});return s?r/s*100:0}
-function ruleCard(){return `<div class="rule"><span class="re">⚖️</span><div><b>متى تُحسب الكلمة في السباق؟</b><p>الكلمة لا تُحسب بمجرد رؤيتها. تُحسب «محفوظة» عندما تتذكّرها صحيحاً في ٣ مراجعات متباعدة: بعد يوم، ثم ٣ أيام، ثم أسبوع. هكذا يفوز من يحفظ فعلاً، لا من يضغط أسرع.</p>
+function ruleCard(){return `<div class="rule"><span class="re">⚖️</span><div><b>متى تُحسب الكلمة في السباق؟</b><p>تُحسب فور أن تجيبها صحيحة أول مرة. لكن لا تُفتح لك كلمات جديدة قبل أن تراجع الكلمات المستحقة: بعد يوم، ثم ٣ أيام، ثم أسبوع، ثم أسبوعين، ثم شهر. المراجعة أولاً ثم الجديد، هكذا تثبت كل كلماتك القديمة.</p>
 <div class="steps"><div class="step done"><b>١</b>تعلّم</div><div class="step done"><b>٢</b>بعد يوم</div><div class="step done"><b>٣</b>بعد ٣ أيام</div><div class="step"><b>٤</b>بعد أسبوع ✓ محفوظة</div><div class="step"><b>٥</b>بعد أسبوعين تثبيت</div></div></div></div>`}
 
 /* ===== Learn hub ===== */
@@ -480,15 +480,16 @@ function learnHome(el){
 let SES=null;
 function startLearn(){
   if(LIVE&&S.grade>1&&!SUB)return paywall();
+  if(dueList().length){toast('🔁 راجع كلماتك القديمة أولاً، ثم تُفتح الكلمات الجديدة');return startReview('learn')}
   const pool=newList(S.grade).slice(0,5);if(!pool.length){toast('أنهيت كلمات هذا المستوى! انتقل للمستوى التالي');go('learn');return}
   const steps=[];pool.forEach(w=>steps.push({t:'intro',w:w.id}));
   shuffle(pool).forEach(w=>steps.push({t:'mcq',w:w.id}));shuffle(pool).forEach(w=>steps.push({t:'listen',w:w.id}));shuffle(pool).forEach(w=>steps.push({t:'spell',w:w.id}));
   SES={kind:'learn',steps,i:0,xp:0,ids:pool.map(w=>w.id),wrong:{},mem:[]};view='session';clearInterval(timer);sessionView();
 }
-function startReview(){
-  const ids=shuffle(dueList()).slice(0,12);if(!ids.length){toast('لا توجد مراجعات الآن');return}
+function startReview(then){
+  const ids=shuffle(dueList()).slice(0,20);if(!ids.length){toast('لا توجد مراجعات الآن');return}
   const types=['mcq','listen','spell','mcqR'];
-  SES={kind:'review',steps:ids.map((id,i)=>({t:types[i%4],w:id})),i:0,xp:0,ids,wrong:{},mem:[]};view='session';clearInterval(timer);sessionView();
+  SES={kind:'review',then:then||'learn',steps:ids.map((id,i)=>({t:types[i%4],w:id})),i:0,xp:0,ids,wrong:{},mem:[]};view='session';clearInterval(timer);sessionView();
 }
 function sessionView(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));chips();
@@ -556,17 +557,18 @@ function answer(w,ok,given){
   save();chips();
 }
 function finish(el){
-  const k=SES.kind;const ids=SES.ids;
+  const k=SES.kind;const ids=SES.ids;const nx=k==='review'&&SES.then==='learn';
   el.innerHTML=`<div class="wcard celebrate">
     <img src="${Math.random()<.5?IMG.boy:IMG.girl}" alt="">
     <h2>${k==='learn'?'أحسنت! تعلّمت كلمات جديدة':'رائع! أنهيت المراجعة'}</h2>
-    ${k==='learn'?`<p class="sub">بدأت حفظ ${ar(ids.length)} كلمات. ستعود إليك غداً لأول مراجعة، وبعد ٣ مراجعات ناجحة تُضاف إلى رصيدك في السباق.</p>`:
-      `<div class="big-num">+${ar(SES.mem.length)}</div><p class="sub">كلمة انتقلت إلى «محفوظة» وأُضيفت إلى رصيدك في السباق</p>`}
+    ${k==='learn'?`<p class="sub">أُضيفت كلماتك إلى رصيدك في السباق الآن! ستعود إليك غداً للمراجعة، ولن تُفتح كلمات جديدة قبل مراجعتها.</p>`:
+      `<div class="big-num">+${ar(SES.mem.length)}</div><p class="sub">كلمة أُضيفت إلى رصيدك في السباق، وراجعت ${ar(ids.length)} كلمة قديمة</p>`}
     <div class="mem-list">${ids.map(i=>`<span>${byId[i].en}</span>`).join('')}</div>
     <div class="row" style="justify-content:center;gap:16px"><span class="chip coin">⭐ +${ar(SES.xp)} نقطة</span><span class="chip words">🧠 ${ar(memCount())} كلمة محفوظة</span></div>
+    ${nx?`<button class="btn orange" id="fn" style="margin-top:10px">${dueList().length?'🔁 أكمل مراجعة الباقي ('+ar(dueList().length)+')':'✨ الآن الكلمات الجديدة ←'}</button>`:''}
     <div class="s-actions"><button class="btn ghost" id="fh">الرئيسية</button><button class="btn violet" id="fr">🏁 ترتيبي في السباق</button></div>
   </div>`;
-  confetti();$('#fh').onclick=()=>go('home');$('#fr').onclick=()=>go('race');SES=null;
+  confetti();$('#fh').onclick=()=>go('home');$('#fr').onclick=()=>go('race');SES=null;if(nx)$('#fn').onclick=()=>startLearn();
 }
 
 /* ===== Race ===== */
@@ -677,7 +679,7 @@ const SUPA={url:'https://jcfjicctftvsmtamvtof.supabase.co',key:'sb_publishable_a
 const LIVE=/^https:\/\//.test(SUPA.url)&&!!window.supabase;
 let sb=null,ME=null,SUB=false,LB=null,LBkey='',GOV=[],WIL=[];
 const byRank={};function indexRanks(){WORDS.forEach(w=>byRank[w.rank]=w)}
-const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'اكتب كود الاشتراك أولاً',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',username_taken:'اسم المستخدم مأخوذ، اختر اسماً آخر',bad_username:'اسم المستخدم من ٣ إلى ٢٠ حرفاً إنجليزياً أو رقماً',bad_password:'كلمة المرور ٦ أحرف على الأقل',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'اسم المستخدم أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
+const ERR={parent_consent_required:'يجب موافقة ولي الأمر قبل إنشاء الحساب',subscription_required:'اكتب كود الاشتراك أولاً',review_first:'راجع كلماتك القديمة المستحقة أولاً، ثم تُفتح الكلمات الجديدة',daily_new_limit:'وصلت إلى حد الكلمات الجديدة اليوم (١٠٠ كلمة). راجع ما تعلّمته وعد غداً',too_fast:'تمهّل قليلاً 🙂',username_taken:'اسم المستخدم مأخوذ، اختر اسماً آخر',bad_username:'اسم المستخدم من ٣ إلى ٢٠ حرفاً إنجليزياً أو رقماً',bad_password:'كلمة المرور ٦ أحرف على الأقل',code_invalid:'الكود غير صحيح، تأكد من كتابته',code_used:'هذا الكود استُعمل من قبل',profile_required:'أكمل بيانات حسابك أولاً','Invalid login credentials':'اسم المستخدم أو كلمة المرور غير صحيحة','User already registered':'هذا البريد مسجّل من قبل، سجّل الدخول'};
 const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return m};
 
 async function boot(){
@@ -729,7 +731,7 @@ async function liveAnswer(w,given,kind){
   if(error){toast(errMsg(error));return}
   const r=S.words[w.id]||(S.words[w.id]={box:0,due:0,seen:0,right:0});
   r.box=data.box;r.due=Date.parse(data.due_at);S.serverMem=data.mem_count;
-  if(data.gained===1)S.weekBase=(S.weekBase||0)+1;
+  if(data.gained===1){S.weekBase=(S.weekBase||0)+1;if(SES&&!SES.mem.includes(w.id))SES.mem.push(w.id);toast('🧠 +١ كلمة في السباق!')}
   save();chips();
 }
 
@@ -754,7 +756,7 @@ function meCard(list){const me=list.find(x=>x.me);if(!me)return '';
   let goal='👑 أنت المتصدّر! حافظ على مكانك';
   if(ab)goal=`🎯 ${ar(ab.words-me.words+1)} كلمة وتتجاوز ${first(ab.n)}`;
   else if(me.pos>1&&last)goal=`🎯 ${ar(Math.max(1,last.words-me.words+1))} كلمة وتدخل أفضل ${ar(list.filter(x=>!x.me).length)}`;
-  const note=me.learning?`<div class="lnote">⏳ عندك ${ar(me.learning)} ${me.learning>10?'كلمة':'كلمات'} قيد الحفظ. تدخل الكلمة السباق بعد أن تراجعها صحيحة ٣ مرات: بعد يوم، ثم بعد ٣ أيام، ثم بعد ٧ أيام. ادخل كل يوم وراجع!</div>`:'';
+  const note=me.learning?`<div class="lnote">⏳ ${ar(me.learning)} ${me.learning>10?'كلمة':'كلمات'} لم تُجبها صحيحة بعد. أجبها صحيحة في المراجعة لتدخل السباق.</div>`:'';
   return `<div class="mec"><div class="mr">${ar(me.pos)}<small>ترتيبك</small></div><img src="${IMG[me.img]}" alt=""><div class="mi"><b>أنت · ${ar(me.words)} كلمة محفوظة</b><div class="mbar"><i style="width:${Math.min(100,lead?me.words/lead*100:0)}%"></i></div><small>${goal}</small>${note}</div></div>`}
 function raceLive(el){
   const list=(LB||[]).map(r=>({n:r.name,img:r.gender==='f'?'girlP':'boyP',words:r.words,learning:r.learning||0,me:r.is_me,s:r.school||('ولاية '+(r.wilaya||'')),pos:r.pos}));
@@ -765,7 +767,7 @@ function raceLive(el){
   const govMax=Math.max(1,...GOV.map(g=>+g.avg_week));
   el.innerHTML=`
   <div class="card">
-    <div class="section-title"><div><h2>🏁 سباق الكلمات في عُمان</h2><p class="sub">ترتيب حقيقي لكل الطلاب المسجّلين. لا تُحسب الكلمة إلا بعد أن يتحقق الخادم من ٣ مراجعات متباعدة.</p></div>
+    <div class="section-title"><div><h2>🏁 سباق الكلمات في عُمان</h2><p class="sub">ترتيب حقيقي لكل الطلاب المسجّلين. تُحسب الكلمة فور تعلّمها، والمراجعة إلزامية قبل الكلمات الجديدة.</p></div>
     <div class="tabs" id="per"><button data-p="week" class="${racePeriod==='week'?'on':''}">هذا الأسبوع</button><button data-p="all" class="${racePeriod==='all'?'on':''}">كل الأوقات</button></div></div>
     <div class="tabs" id="scope" style="margin-top:10px;flex-wrap:wrap">${SCOPES.map(([k,l])=>`<button data-s="${k}" class="${liveScope===k?'on':''}">${k==='grade'&&ME&&ME.grade?'الصف '+GR(ME.grade)+' في عُمان':l}</button>`).join('')}</div>
   </div>
