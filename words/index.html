@@ -387,10 +387,16 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 function speak(t,queue){try{if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-US';u.rate=.88;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const AUD='https://afuq-edu.github.io/more/ufuq-audio/';let AUDIO=null;
-function playSeq(urls,fallback){try{speechSynthesis.cancel()}catch(e){}if(AUDIO){AUDIO.onended=AUDIO.onerror=null;AUDIO.pause()}
-  let i=0,failed=false;const next=()=>{if(i>=urls.length)return;const a=new Audio(urls[i++]);AUDIO=a;a.onended=next;a.onerror=()=>{if(!failed){failed=true;fallback()}};a.play().catch(()=>{if(!failed){failed=true;fallback()}})};next()}
+let SEQ=0;
+function playSeq(urls,fallback){try{speechSynthesis.cancel()}catch(e){}
+  if(!AUDIO){AUDIO=new Audio();AUDIO.preload='auto'}const a=AUDIO,my=++SEQ;let i=0,done=false;
+  const fail=k=>{if(done||my!==SEQ)return;done=true;fallback(k)};
+  const next=()=>{if(my!==SEQ)return;if(i>=urls.length){done=true;return}const k=i++;a.onended=()=>setTimeout(next,k===0?250:0);a.onerror=()=>fail(k);a.src=urls[k];const p=a.play();if(p&&p.catch)p.catch(()=>fail(k))};
+  a.pause();next()}
+function unlockAudio(){if(!AUDIO){AUDIO=new Audio();AUDIO.preload='auto'}}
+document.addEventListener('touchstart',unlockAudio,{once:true,passive:true});document.addEventListener('click',unlockAudio,{once:true});
 function sayWord(w){if(!w||!w.rank)return speak(w&&w.en||'');playSeq([AUD+'w/'+w.rank+'.mp3'],()=>speak(w.en))}
-function sayFull(w){if(!w||!w.rank){speak(w.en);speak(w.ex,true);return}playSeq([AUD+'w/'+w.rank+'.mp3',AUD+'s/'+w.rank+'.mp3'],()=>{speak(w.en);speak(w.ex,true)})}
+function sayFull(w){if(!w||!w.rank){speak(w.en);speak(w.ex,true);return}playSeq([AUD+'w/'+w.rank+'.mp3',AUD+'s/'+w.rank+'.mp3'],k=>{if(k===0)speak(w.en);speak(w.ex,k===0)})}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#7b4ddc','#0c9a88','#ff8a3d','#f5b324','#e5484d','#3fe0c6'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.8+'s';p.style.animationDuration=2+Math.random()*1.5+'s';c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
 function chips(){$('#cWords').textContent=ar(memCount());$('#cStreak').textContent=ar(S.streak);$('#cXp').textContent=ar(S.xp)}
