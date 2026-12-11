@@ -9,16 +9,16 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="أفق">
 <meta property="og:title" content="أفق: امتحانات الفصل الأول">
-<meta property="og:description" content="امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقطة لكل إجابة صحيحة، والأول على السلطنة يفوز بآيفون">
+<meta property="og:description" content="امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقطة لكل إجابة صحيحة، وجوائز قيّمة للمتفوقين">
 <meta property="og:url" content="https://afuq-edu.github.io/exams/">
-<meta property="og:image" content="https://afuq-edu.github.io/exams/og.jpg?v=2">
-<meta property="og:image:secure_url" content="https://afuq-edu.github.io/exams/og.jpg?v=2">
+<meta property="og:image" content="https://afuq-edu.github.io/exams/og.jpg?v=3">
+<meta property="og:image:secure_url" content="https://afuq-edu.github.io/exams/og.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_OM">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://afuq-edu.github.io/exams/og.jpg?v=2">
+<meta name="twitter:image" content="https://afuq-edu.github.io/exams/og.jpg?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -203,7 +203,7 @@ let ME=null, INDEX=null, TAB='home', CACHE={}, POLL=null;
 const AR_D=d=>new Date(d).toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Muscat'});
 function left(d){let ms=new Date(d)-Date.now();if(ms<=0)return null;const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return dd?`${ar(dd)} يوم و${ar(hh)} ساعة`:hh?`${ar(hh)} ساعة و${ar(mm)} دقيقة`:`${ar(mm)} دقيقة`}
 function contestCard(){const c=ME&&ME.contest;if(!c)return '';const l=left(c.ends_at);
- return `<div class="prize"><div class="ph">📱</div><div><b>${l?'مسابقة الآيفون: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'يُعلن الفائز بعد نهايتها، '+AR_D(c.ends_at)+'. كل إجابة صحيحة = نقطة، وعند التساوي يتقدّم الأدقّ.':'يُعلن الفائز قريبًا. تابع حسابك.'}</span></div></div>`}
+ return `<div class="prize"><div class="ph">🎁</div><div><b>${l?'مسابقة المتفوقين: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'جوائز قيّمة للمتفوقين، تُعلن بعد نهايتها '+AR_D(c.ends_at)+'. كل إجابة صحيحة = نقطة، وعند التساوي يتقدّم الأدقّ.':'تُعلن أسماء المتفوقين الفائزين بالجوائز قريبًا.'}</span></div></div>`}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -257,7 +257,7 @@ function showInstall(){
   const d=full(`<div class="install-art"><img class="icn" src="icon-192.png" alt=""></div>
   <div class="wrap" style="margin-top:56px">
    <h2 class="center" style="font-size:27px">ثبّت تطبيق أفق على جهازك</h2>
-   <p class="center muted" style="font-size:16.5px;line-height:1.7">امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، وسباق نقاط مع طلاب السلطنة على هاتف آيفون</p>
+   <p class="center muted" style="font-size:16.5px;line-height:1.7">امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، وسباق نقاط مع طلاب السلطنة على جوائز قيّمة للمتفوقين</p>
    ${isIOS?`<div class="steps">١. اضغط زر المشاركة <b>⬆️</b> في أسفل سفاري<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣. افتح أفق من أيقونته على الشاشة</div>`:
    `<button class="btn gold" id="instBtn" ${deferredPrompt?'':'disabled'}>📲 تثبيت التطبيق</button>
     <p class="center muted" style="font-size:13.5px" id="instHint">إن لم يعمل الزر: افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</p>`}
@@ -275,7 +275,7 @@ const TOUR=[
  {bg:'img/hero.webp',big:'📚',t:'بنك أسئلة الكتاب',p:'آلاف الأسئلة من دروس كتبك، درسًا درسًا، لتراجع كل وحدة قبل الامتحان.'},
  {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ السؤال بصوت حمدان العربي، والأسئلة الإنجليزية بصوت إنجليزي.'},
  {bg:'img/hero.webp',big:'✅',t:'ملخص أخطائك',p:'بعد كل امتحان ترى أخطاءك والإجابة الصحيحة حتى لا تكرر الخطأ مرة أخرى.'},
- {bg:'img/map.webp',ch:'girlFull',t:'مسابقة الآيفون 🏆',p:'كل إجابة صحيحة = نقطة، وكل تكرار للامتحانات والبنك يزيد نقاطك. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، ويُعلن الفائز بالآيفون بعد نهايتها.'}
+ {bg:'img/map.webp',ch:'girlFull',t:'جوائز قيّمة للمتفوقين 🏆',p:'كل إجابة صحيحة = نقطة، وكل تكرار للامتحانات والبنك يزيد نقاطك. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، وتُعلن أسماء المتفوقين الفائزين بالجوائز بعد نهايتها.'}
 ];
 function showTour(i=0){
   const s=TOUR[i], last=i===TOUR.length-1;
@@ -356,7 +356,7 @@ function showPay(fromMe){
    <div class="card">
     <div class="row"><img src="${avatar(ME&&ME.gender)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
     ${ME&&ME.paid_until&&!ME.active&&!rej?`<div class="err" style="margin:10px 0">انتهت مدة اشتراكك (١٦ يومًا). ارفع إيصالًا جديدًا لتكمل.</div>`:''}
-    <div class="pay"><div class="amt">حوّل ${PRICE}: اشتراك ١٦ يومًا في امتحانات الفصل الدراسي الأول ومسابقة الآيفون، إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
+    <div class="pay"><div class="amt">حوّل ${PRICE}: اشتراك ١٦ يومًا في امتحانات الفصل الدراسي الأول ومسابقة المتفوقين، إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
     <label class="upl" id="upl">📷 ارفع صورة إيصال التحويل ويُفتح البرنامج فورًا<input type="file" accept="image/*" id="fi" hidden><img id="pv" hidden alt=""></label>
     <div class="err" id="er"></div>
     <button class="btn gold" id="go" disabled>تفعيل وابدأ التدريب 🚀</button>
