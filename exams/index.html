@@ -190,6 +190,7 @@ audio{width:100%;margin-top:8px}
 .fb.bad{background:#fff1f1;border:2px solid #f5c2c2}.fb.good{background:#ebf8ee;border:2px solid #bfe6c8;color:var(--ok);text-align:center;font-size:18px}
 .fb .h{color:var(--bad);font-weight:900;font-size:17px;margin-bottom:4px}.fb .r{color:var(--ok);font-weight:900}.fb .e{color:var(--ink);font-weight:600;font-size:15px;margin-top:6px;background:#fff;border-radius:10px;padding:8px 10px}
 .rep{display:inline-block;background:#fff4d6;color:#a46b00;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:8px}
+.avg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}.avg button{padding:0;border-radius:50%;background:#fff;border:3px solid transparent;aspect-ratio:1;overflow:hidden}.avg button img{width:100%;height:100%;object-fit:cover;display:block}.avg button.on{border-color:var(--teal);box-shadow:0 0 0 3px #bfe6e2}
 </style>
 </head>
 <body>
@@ -212,7 +213,9 @@ const AR='٠١٢٣٤٥٦٧٨٩', ar=n=>String(n).replace(/\d/g,d=>AR[d]);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GR={5:'الخامس',6:'السادس',7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر',11:'الحادي عشر',12:'الثاني عشر'};
 const COLORS=['#ffd7a8','#cfe8ff','#d8f5d0','#ffd3dc','#e5dbff','#fff0b3','#c9f1ec','#ffe0cc','#dfe7ff','#f3d9ff','#d1f7e0','#ffe6b8','#d7ecff','#fde2e4','#e6f7c9','#e2e2ff'];
-const avatar=g=>g==='f'?'img/girlPortrait.webp':'img/boyPortrait.webp';
+const avatar=(g,a)=>a?`/words/av/${a}.webp`:(g==='f'?'img/girlPortrait.webp':'img/boyPortrait.webp');
+const AVS=g=>Array.from({length:20},(_,i)=>g==='f'?2*i+2:2*i+1);
+const avGrid=(g,sel)=>`<div class="avg">${AVS(g).map(a=>`<button type="button" data-av="${a}" class="${+sel===a?'on':''}"><img src="/words/av/${a}.webp" alt="" loading="lazy"></button>`).join('')}</div>`;
 let ME=null, INDEX=null, TAB='home', CACHE={}, POLL=null;
 const AR_D=d=>new Date(d).toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Muscat'});
 function left(d){let ms=new Date(d)-Date.now();if(ms<=0)return null;const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return dd?`${ar(dd)} يوم و${ar(hh)} ساعة`:hh?`${ar(hh)} ساعة و${ar(mm)} دقيقة`:`${ar(mm)} دقيقة`}
@@ -311,7 +314,7 @@ function showTour(i=0){
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(10));for(const x of r)s+=a[x%a.length];return s}
 const normPhone=p=>String(p||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/\D/g,'').replace(/^(00968|968)/,'');
 function showJoin(mode){
-  let gender=LS.get('gender','m'), grade=LS.get('grade','');
+  let gender=LS.get('gender','m'), grade=LS.get('grade',''), av=LS.get('av',null);
   const login=mode==='login';
   full(`<div class="hero" style="height:170px;border-radius:0 0 28px 28px"></div><div class="wrap" style="margin-top:-40px;position:relative">
    <div class="card">
@@ -325,10 +328,12 @@ function showJoin(mode){
      <div class="fld"><label>رقم الهاتف</label><input id="ph" inputmode="numeric" maxlength="12" placeholder="9xxxxxxx" dir="ltr" value="${esc(LS.get('phone',''))}"></div>
      <div class="fld"><label>الصف <small style="color:var(--bad);font-weight:700">(لا يمكن تغييره بعد التسجيل)</small></label><select id="gr"><option value="">اختر صفك</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${+grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div>
      <div class="fld"><label>أنا</label><div class="seg"><button data-g="m" class="${gender==='m'?'on':''}">👦 طالب</button><button data-g="f" class="${gender==='f'?'on':''}">👧 طالبة</button></div></div>
+     <div class="fld"><label>اختر صورتك</label><div id="avbox">${avGrid(gender,av)}</div></div>
      <div class="err" id="er"></div><button class="btn" id="go">متابعة</button>
      ${mode==='profile'?'':'<div class="center"><button class="lnk" id="sw">لدي حساب بالفعل</button></div>'}`}
    </div></div>`);
-  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))});
+  const bindAv=()=>document.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=()=>{av=+b.dataset.av;document.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));if(av&&(av%2===1)!==(gender==='m'))av=null;$('#avbox').innerHTML=avGrid(gender,av);bindAv()});bindAv();
   const sw=$('#sw'); if(sw) sw.onclick=()=>showJoin(login?null:'login');
   const er=$('#er'), go=$('#go');
   go.onclick=async()=>{
@@ -364,7 +369,7 @@ function showJoin(mode){
         if(error){er.textContent='تعذّر الدخول، حاول مرة أخرى';go.disabled=false;return}
         LS.set('code',code);
       }
-      ME=await rpc('ufuq_ex_register',{p_name:name,p_phone:phone,p_grade:g,p_gender:gender});
+      LS.set('av',av);ME=await rpc('ufuq_ex_register',{p_name:name,p_phone:phone,p_grade:g,p_gender:gender,p_avatar:av});
       closeFull();boot();
     }catch(e){console.error(e);er.textContent='حدث خطأ في الاتصال، حاول مرة أخرى';go.disabled=false}
   };
@@ -378,7 +383,7 @@ function showPay(fromMe){
   full(`<div class="top"><h3>🔑 تفعيل الاشتراك</h3>${fromMe?'<button class="bk" id="cl">✕</button>':''}</div><div class="wrap">
    ${rej?`<div class="card" style="border:2px solid var(--bad)"><b style="color:var(--bad)">لم يُقبل الإيصال السابق</b>${ME.note?`<div class="muted" style="margin-top:4px">${esc(ME.note)}</div>`:''}<div class="muted">ارفع إيصالًا صحيحًا ليعود حسابك.</div></div>`:''}
    <div class="card">
-    <div class="row"><img src="${avatar(ME&&ME.gender)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
+    <div class="row"><img src="${avatar(ME&&ME.gender,ME&&ME.avatar)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
     ${ME&&ME.paid_until&&!ME.active&&!rej?`<div class="err" style="margin:10px 0">انتهت مدة اشتراكك (١٦ يومًا). ارفع إيصالًا جديدًا لتكمل.</div>`:''}
     <div class="pay"><div class="amt">حوّل ${PRICE}: اشتراك ١٦ يومًا في امتحانات الفصل الدراسي الأول ومسابقة المتفوقين، إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
     <label class="upl" id="upl">📷 ارفع صورة إيصال التحويل ويُفتح البرنامج فورًا<input type="file" accept="image/*" id="fi" hidden><img id="pv" hidden alt=""></label>
@@ -410,7 +415,7 @@ function startMain(){$('#nav').hidden=false;go(TAB||'home')}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function go(t){TAB=t;stopPoll();stopSpeak();stopVid();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
   ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,me:viewMe})[t]()}
-function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
+function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender,ME.avatar)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
  <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>`}
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
@@ -664,9 +669,9 @@ async function drawBoard(){
   const top=b.top||[], t3=top.slice(0,3), m=b.me;
   const pod=[t3[1],t3[0],t3[2]];
   const H=[86,120,64], C=['#b8c4cc','#f5b72e','#d38b53'];
-  el.innerHTML=`${m?`<div class="mycard"><div><div style="font-size:13px;opacity:.9">مركزك</div><b>${ar(m.rank)}</b></div><div style="flex:1;font-size:14px;line-height:1.6">${ar(m.points)} نقطة${m.acc!=null?' · دقّة '+ar(m.acc)+'٪':''}${m.ahead!=null&&m.rank>1?`<br>ينقصك ${ar(m.ahead-m.points+1)} نقطة لتتقدّم مركزًا`:m.rank===1?'<br>أنت في الصدارة! حافظ عليها 🔥':''}</div><img src="${avatar(ME.gender)}" style="width:52px;height:52px;border-radius:50%;border:3px solid #fff" alt=""></div>`:''}
-   <div class="pod">${pod.map((p,k)=>p?`<div><img src="${avatar(p.gender)}" alt=""><div class="nm">${esc(p.name)}</div><div class="p">${ar(p.points)} نقطة${p.acc!=null?'<br>'+ar(p.acc)+'٪':''}</div><div class="bar" style="height:${H[k]}px;background:${C[k]}">${ar(p.rank)}</div></div>`:'<div></div>').join('')}</div>
-   ${top.slice(3).map(p=>`<div class="lb ${p.me?'me':''}"><span class="r">${ar(p.rank)}</span><img src="${avatar(p.gender)}" alt=""><span class="nm">${esc(p.name)}<small>الصف ${GR[p.grade]}</small></span><span class="p">${ar(p.points)}<small style="display:block;font-size:11px;color:var(--mute)">${p.acc!=null?ar(p.acc)+'٪':''}</small></span></div>`).join('')}
+  el.innerHTML=`${m?`<div class="mycard"><div><div style="font-size:13px;opacity:.9">مركزك</div><b>${ar(m.rank)}</b></div><div style="flex:1;font-size:14px;line-height:1.6">${ar(m.points)} نقطة${m.acc!=null?' · دقّة '+ar(m.acc)+'٪':''}${m.ahead!=null&&m.rank>1?`<br>ينقصك ${ar(m.ahead-m.points+1)} نقطة لتتقدّم مركزًا`:m.rank===1?'<br>أنت في الصدارة! حافظ عليها 🔥':''}</div><img src="${avatar(ME.gender,ME.avatar)}" style="width:52px;height:52px;border-radius:50%;border:3px solid #fff" alt=""></div>`:''}
+   <div class="pod">${pod.map((p,k)=>p?`<div><img src="${avatar(p.gender,p.avatar)}" alt=""><div class="nm">${esc(p.name)}</div><div class="p">${ar(p.points)} نقطة${p.acc!=null?'<br>'+ar(p.acc)+'٪':''}</div><div class="bar" style="height:${H[k]}px;background:${C[k]}">${ar(p.rank)}</div></div>`:'<div></div>').join('')}</div>
+   ${top.slice(3).map(p=>`<div class="lb ${p.me?'me':''}"><span class="r">${ar(p.rank)}</span><img src="${avatar(p.gender,p.avatar)}" alt=""><span class="nm">${esc(p.name)}<small>الصف ${GR[p.grade]}</small></span><span class="p">${ar(p.points)}<small style="display:block;font-size:11px;color:var(--mute)">${p.acc!=null?ar(p.acc)+'٪':''}</small></span></div>`).join('')}
    <p class="muted center" style="font-size:13px">${ar(b.count)} متسابق · الترتيب بعدد الإجابات الصحيحة في كل المحاولات، وعند التساوي يتقدّم الأدقّ · يتحدّث تلقائيًا</p>`;
 }
 
@@ -683,6 +688,7 @@ async function viewMe(){
     ${ME.status!=='approved'||!ME.active?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
    <div class="card"><b>🔐 رمز حسابي</b><p class="muted" style="font-size:14px;margin:6px 0">احفظه لتدخل من جهاز آخر برقم هاتفك وهذا الرمز.</p>
     ${code?`<div class="row"><code style="font-size:20px;direction:ltr;background:#f3f8f7;padding:8px 12px;border-radius:10px;flex:1;text-align:center;letter-spacing:1px">${esc(code)}</code><button class="btn sm" style="width:auto" id="cp">نسخ</button></div>`:'<p class="muted">الرمز محفوظ على الجهاز الذي سجّلت منه.</p>'}</div>
+   <div class="card"><b>🙂 صورتي</b><div class="muted" style="font-size:13px">اختر الصورة التي تظهر لك في السباق</div><div id="avbox">${avGrid(ME.gender,ME.avatar)}</div></div>
    <div class="card"><div class="row" style="justify-content:space-between;font-weight:800"><span>🎓 صفك: الصف ${GR[ME.grade]}</span><span class="muted" style="font-size:12.5px">ثابت للاشتراك</span></div><div class="muted" style="font-size:13px;margin-top:6px">إن سجّلت الصف خطأ، تواصل معنا على واتساب ${PAY_NUM} لتصحيحه.</div></div>
    <button class="btn ghost" id="tour" style="margin-bottom:10px">🧭 جولة في الأقسام</button>
    ${!isStandalone()?'<button class="btn ghost" id="inst" style="margin-bottom:10px">📲 تثبيت التطبيق</button>':''}
@@ -690,6 +696,8 @@ async function viewMe(){
    <div class="center"><button class="lnk" id="out" style="color:var(--bad)">تسجيل الخروج</button></div>
   </div></div>`;
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
+  app.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=async()=>{const a=+b.dataset.av;app.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b));
+    try{ME=await rpc('ufuq_ex_register',{p_name:ME.name,p_phone:ME.phone,p_grade:ME.grade,p_gender:ME.gender,p_avatar:a});LS.set('av',a);toast('تم تغيير صورتك');const h=app.querySelector('.hero img');if(h)h.src=avatar(ME.gender,a)}catch(e){toast('تعذّر الحفظ')}});
   const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code);toast('تم نسخ الرمز')};
   $('#tour').onclick=()=>showTour(0);
   const ins=$('#inst'); if(ins) ins.onclick=()=>{LS.set('skipInstall',false);showInstall()};
