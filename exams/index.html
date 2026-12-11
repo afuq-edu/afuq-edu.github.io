@@ -585,11 +585,13 @@ function explain(q,c){
 function drawB(){
   const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q);
   const done=bq.slice(0,bi).length, tot=bq.length;
+  let ord=q.o.map((_,j)=>j);
+  if(cur.rep){for(let t=0;t<12;t++){const o=ord.slice().sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i)&&(o.join()!==(cur.prev||''))){ord=o;break}}cur.prev=ord.join()}
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3><span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span></div>
    <div class="qbar"><i style="width:${done/tot*100}%"></i></div><div class="wrap">
-   <div class="qcard">${cur.rep?'<span class="rep">🔁 سؤال تكرّر لتثبيته</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><button class="spk" id="spk" title="استمع">🔊</button></div>
+   <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><button class="spk" id="spk" title="استمع">🔊</button></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
-    <div class="${qen?'ltr':''}">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[j]:KEYS_AR[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div>
     <div id="fb"></div>
    </div></div></div>`;
   let lock=false;
@@ -602,11 +604,11 @@ function drawB(){
     app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
     const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length)submitQ();else{drawB();scrollTo(0,0)}};
     if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q&&Q.bi===bi)next()},800);return}
-    if(!cur.rep){const pos=Math.min(Q.bq.length,bi+4);Q.bq.splice(pos,0,{k:cur.k,rep:true})}
+    const nrep=(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
       <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${esc(q.o[c])}</div><div class="e">💡 ${esc(explain(q,c))}</div>
-      ${cur.rep?'':`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'This question will come back once soon.':'سيعود هذا السؤال مرة أخرى بعد قليل لتثبيته.'}</div>`}</div>
-      <button class="btn" id="bnext" style="width:100%">${fen?'Got it, next':'فهمت، التالي'} ←</button>`;
+      ${(cur.n||0)<3?`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'Now answer it again (choices are shuffled).':'الآن أجب عنه مرة أخرى، والخيارات بترتيب جديد.'}</div>`:''}</div>
+      <button class="btn" id="bnext" style="width:100%">${(cur.n||0)<3?(fen?'Try again 🔁':'أعد المحاولة 🔁'):(fen?'Next':'التالي')} ←</button>`;
     if(navigator.vibrate)navigator.vibrate([40,40,40]);
     $('#bnext').onclick=next;fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
