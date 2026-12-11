@@ -200,6 +200,10 @@ const GR={5:'الخامس',6:'السادس',7:'السابع',8:'الثامن',9:
 const COLORS=['#ffd7a8','#cfe8ff','#d8f5d0','#ffd3dc','#e5dbff','#fff0b3','#c9f1ec','#ffe0cc','#dfe7ff','#f3d9ff','#d1f7e0','#ffe6b8','#d7ecff','#fde2e4','#e6f7c9','#e2e2ff'];
 const avatar=g=>g==='f'?'img/girlPortrait.webp':'img/boyPortrait.webp';
 let ME=null, INDEX=null, TAB='home', CACHE={}, POLL=null;
+const AR_D=d=>new Date(d).toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Muscat'});
+function left(d){let ms=new Date(d)-Date.now();if(ms<=0)return null;const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return dd?`${ar(dd)} يوم و${ar(hh)} ساعة`:hh?`${ar(hh)} ساعة و${ar(mm)} دقيقة`:`${ar(mm)} دقيقة`}
+function contestCard(){const c=ME&&ME.contest;if(!c)return '';const l=left(c.ends_at);
+ return `<div class="prize"><div class="ph">📱</div><div><b>${l?'مسابقة الآيفون: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'يُعلن الفائز بعد نهايتها، '+AR_D(c.ends_at)+'. كل إجابة صحيحة = نقطة، وعند التساوي يتقدّم الأدقّ.':'يُعلن الفائز قريبًا. تابع حسابك.'}</span></div></div>`}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -243,7 +247,7 @@ async function boot(){
   if(!session) return showJoin();
   try{await refreshMe()}catch(e){ME=null}
   if(!ME) return showJoin('profile');
-  if(ME.status==='new'||ME.status==='rejected') return showPay();
+  if(!ME.active) return showPay();
   startMain();
 }
 function full(html){document.querySelectorAll('.full').forEach(x=>x.remove());const d=document.createElement('div');d.className='full';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);return d}
@@ -271,7 +275,7 @@ const TOUR=[
  {bg:'img/hero.webp',big:'📚',t:'بنك أسئلة الكتاب',p:'آلاف الأسئلة من دروس كتبك، درسًا درسًا، لتراجع كل وحدة قبل الامتحان.'},
  {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ السؤال بصوت حمدان العربي، والأسئلة الإنجليزية بصوت إنجليزي.'},
  {bg:'img/hero.webp',big:'✅',t:'ملخص أخطائك',p:'بعد كل امتحان ترى أخطاءك والإجابة الصحيحة حتى لا تكرر الخطأ مرة أخرى.'},
- {bg:'img/map.webp',ch:'girlFull',t:'السباق على آيفون 🏆',p:'كل إجابة صحيحة = نقطة. كرّر الامتحانات والبنك لتجمع نقاطك، وتابع مركزك لحظة بلحظة على صفك وعلى السلطنة. صاحب أعلى نقاط يفوز بهاتف آيفون!'}
+ {bg:'img/map.webp',ch:'girlFull',t:'مسابقة الآيفون 🏆',p:'كل إجابة صحيحة = نقطة، وكل تكرار للامتحانات والبنك يزيد نقاطك. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، ويُعلن الفائز بالآيفون بعد نهايتها.'}
 ];
 function showTour(i=0){
   const s=TOUR[i], last=i===TOUR.length-1;
@@ -351,7 +355,8 @@ function showPay(fromMe){
    ${rej?`<div class="card" style="border:2px solid var(--bad)"><b style="color:var(--bad)">لم يُقبل الإيصال السابق</b>${ME.note?`<div class="muted" style="margin-top:4px">${esc(ME.note)}</div>`:''}<div class="muted">ارفع إيصالًا صحيحًا ليعود حسابك.</div></div>`:''}
    <div class="card">
     <div class="row"><img src="${avatar(ME&&ME.gender)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
-    <div class="pay"><div class="amt">حوّل ${PRICE} لامتحانات الفصل الدراسي الأول إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
+    ${ME&&ME.paid_until&&!ME.active&&!rej?`<div class="err" style="margin:10px 0">انتهت مدة اشتراكك (١٦ يومًا). ارفع إيصالًا جديدًا لتكمل.</div>`:''}
+    <div class="pay"><div class="amt">حوّل ${PRICE}: اشتراك ١٦ يومًا في امتحانات الفصل الدراسي الأول ومسابقة الآيفون، إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
     <label class="upl" id="upl">📷 ارفع صورة إيصال التحويل ويُفتح البرنامج فورًا<input type="file" accept="image/*" id="fi" hidden><img id="pv" hidden alt=""></label>
     <div class="err" id="er"></div>
     <button class="btn gold" id="go" disabled>تفعيل وابدأ التدريب 🚀</button>
@@ -382,12 +387,13 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t
 function go(t){TAB=t;stopPoll();stopSpeak();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
   ({home:viewHome,race:viewRace,exams:viewExams,me:viewMe})[t]()}
 function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
- <div class="pts"><b>${ar(ME.points)}</b><small>نقطة</small></div></div></div>`}
+ <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>`}
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
-   <div class="prize"><div class="ph">📱</div><div><b>الأول على السلطنة يفوز بهاتف آيفون</b><span style="font-size:13.5px;opacity:.95">كل إجابة صحيحة = نقطة · كرّر وتقدّم</span></div></div>
+   ${contestCard()}
    <div class="ranks"><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div></div>
+   <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
    <h2>موادّ الصف ${GR[ME.grade]}</h2>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nq)} سؤال${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
   </div></div>`;
@@ -431,7 +437,7 @@ async function startQuiz(d,set,kind){
   app.innerHTML='<div class="spin"></div>';$('#nav').hidden=true;
   try{Q.att=await rpc('ufuq_ex_start',{p_set:set.id})}catch(e){
     $('#nav').hidden=false;
-    if(/not_active/.test(e.message)){showPay();return}
+    if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
     toast('تعذّر بدء الاختبار، تأكد من الاتصال');go(TAB);return}
   drawQ();
 }
@@ -482,8 +488,8 @@ async function submitQ(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>النتيجة</h3></div><div class="wrap">
    <div class="card res"><div class="ring" style="--p:${pct}"><b>${ar(r.correct)}/${ar(r.total)}</b></div>
     <div style="font-weight:800;font-size:18px">${pct>=90?'ممتاز! 🌟':pct>=70?'أحسنت 👏':pct>=50?'جيد، واصل التدريب 💪':'لا تستسلم، راجع أخطاءك وأعد المحاولة 🔁'}</div>
-    ${r.counted?`<div class="plus">+${ar(r.correct)} نقطة</div>`:'<div class="err">أجبت بسرعة كبيرة، فلم تُحتسب نقاط هذه المحاولة</div>'}
-    <div class="muted" style="margin-top:6px">رصيدك ${ar(ME.points)} نقطة · مركزك في صفك ${ar(ME.rank_grade)} · في السلطنة ${ar(ME.rank_oman)}</div>
+    ${r.counted?`<div class="plus">+${ar(r.correct)} نقطة${r.contest?' في المسابقة':''}</div>`:'<div class="err">أجبت بسرعة كبيرة، فلم تُحتسب نقاط هذه المحاولة</div>'}
+    <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME.contest_points)} · دقّتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · مركزك في صفك ${ar(ME.rank_grade)} · في السلطنة ${ar(ME.rank_oman)}</div>
     <div class="qnav"><button class="btn" id="again">🔁 أعد المحاولة</button><button class="btn ghost" id="back">عودة</button></div></div>
    <h2>${wrong.length?`ملخص الأخطاء (${ar(wrong.length)})`:'لا أخطاء 🎉'}</h2>
    ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${esc(w.q.q)}</div>
@@ -499,13 +505,13 @@ async function submitQ(){
 }
 
 /* ---------------- السباق اللحظي ---------------- */
-let RS={scope:'grade',period:'all'};
+let RS={scope:'grade',period:'contest'};
 function stopPoll(){if(POLL){clearInterval(POLL);POLL=null}}
 async function viewRace(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏆 السباق</h3><span class="live"><i></i>مباشر</span></div><div class="wrap">
-   <div class="prize"><div class="ph">📱</div><div><b>جائزة الأول: هاتف آيفون</b><span style="font-size:13.5px">على مستوى سلطنة عُمان</span></div></div>
+   ${contestCard()}
    <div class="tabs"><button data-sc="grade" class="${RS.scope==='grade'?'on':''}">الصف ${GR[ME.grade]}</button><button data-sc="oman" class="${RS.scope==='oman'?'on':''}">كل صفوف السلطنة</button></div>
-   <div class="tabs" style="background:#eaf2f1"><button data-pr="all" class="${RS.period==='all'?'on':''}">المجموع الكلي</button><button data-pr="week" class="${RS.period==='week'?'on':''}">هذا الأسبوع</button></div>
+   <div class="tabs" style="background:#eaf2f1"><button data-pr="contest" class="${RS.period==='contest'?'on':''}">المسابقة الحالية</button><button data-pr="all" class="${RS.period==='all'?'on':''}">المجموع الكلي</button></div>
    <div id="board"><div class="spin"></div></div></div></div>`;
   app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{RS.scope=b.dataset.sc;viewRace()});
   app.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{RS.period=b.dataset.pr;viewRace()});
@@ -517,22 +523,23 @@ async function drawBoard(){
   const top=b.top||[], t3=top.slice(0,3), m=b.me;
   const pod=[t3[1],t3[0],t3[2]];
   const H=[86,120,64], C=['#b8c4cc','#f5b72e','#d38b53'];
-  el.innerHTML=`${m?`<div class="mycard"><div><div style="font-size:13px;opacity:.9">مركزك</div><b>${ar(m.rank)}</b></div><div style="flex:1;font-size:14px;line-height:1.6">${ar(m.points)} نقطة${m.ahead!=null&&m.rank>1?`<br>ينقصك ${ar(m.ahead-m.points+1)} نقطة لتتقدّم مركزًا`:m.rank===1?'<br>أنت في الصدارة! حافظ عليها 🔥':''}</div><img src="${avatar(ME.gender)}" style="width:52px;height:52px;border-radius:50%;border:3px solid #fff" alt=""></div>`:''}
-   <div class="pod">${pod.map((p,k)=>p?`<div><img src="${avatar(p.gender)}" alt=""><div class="nm">${esc(p.name)}</div><div class="p">${ar(p.points)} نقطة</div><div class="bar" style="height:${H[k]}px;background:${C[k]}">${ar(p.rank)}</div></div>`:'<div></div>').join('')}</div>
-   ${top.slice(3).map(p=>`<div class="lb ${p.me?'me':''}"><span class="r">${ar(p.rank)}</span><img src="${avatar(p.gender)}" alt=""><span class="nm">${esc(p.name)}<small>الصف ${GR[p.grade]}</small></span><span class="p">${ar(p.points)}</span></div>`).join('')}
-   <p class="muted center" style="font-size:13px">${ar(b.count)} متسابق · يتحدّث الترتيب تلقائيًا</p>`;
+  el.innerHTML=`${m?`<div class="mycard"><div><div style="font-size:13px;opacity:.9">مركزك</div><b>${ar(m.rank)}</b></div><div style="flex:1;font-size:14px;line-height:1.6">${ar(m.points)} نقطة${m.acc!=null?' · دقّة '+ar(m.acc)+'٪':''}${m.ahead!=null&&m.rank>1?`<br>ينقصك ${ar(m.ahead-m.points+1)} نقطة لتتقدّم مركزًا`:m.rank===1?'<br>أنت في الصدارة! حافظ عليها 🔥':''}</div><img src="${avatar(ME.gender)}" style="width:52px;height:52px;border-radius:50%;border:3px solid #fff" alt=""></div>`:''}
+   <div class="pod">${pod.map((p,k)=>p?`<div><img src="${avatar(p.gender)}" alt=""><div class="nm">${esc(p.name)}</div><div class="p">${ar(p.points)} نقطة${p.acc!=null?'<br>'+ar(p.acc)+'٪':''}</div><div class="bar" style="height:${H[k]}px;background:${C[k]}">${ar(p.rank)}</div></div>`:'<div></div>').join('')}</div>
+   ${top.slice(3).map(p=>`<div class="lb ${p.me?'me':''}"><span class="r">${ar(p.rank)}</span><img src="${avatar(p.gender)}" alt=""><span class="nm">${esc(p.name)}<small>الصف ${GR[p.grade]}</small></span><span class="p">${ar(p.points)}<small style="display:block;font-size:11px;color:var(--mute)">${p.acc!=null?ar(p.acc)+'٪':''}</small></span></div>`).join('')}
+   <p class="muted center" style="font-size:13px">${ar(b.count)} متسابق · الترتيب بعدد الإجابات الصحيحة في كل المحاولات، وعند التساوي يتقدّم الأدقّ · يتحدّث تلقائيًا</p>`;
 }
 
 /* ---------------- حسابي ---------------- */
 async function viewMe(){
   try{await refreshMe()}catch(e){}
-  const st={approved:['ok','مفعّل ✓'],pending:['wait','مفعّل – الإيصال قيد المراجعة'],rejected:['no','الإيصال مرفوض'],new:['no','غير مفعّل']}[ME.status];
+  const st=!ME.active&&ME.status!=='rejected'&&ME.paid_until?['no','انتهى الاشتراك']:{approved:['ok','مفعّل ✓'],pending:['wait','مفعّل – الإيصال قيد المراجعة'],rejected:['no','الإيصال مرفوض'],new:['no','غير مفعّل']}[ME.status];
   const code=LS.get('code','');
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>الاشتراك</b><span class="chip ${st[0]}">${st[1]}</span></div>
     <div class="muted" style="margin-top:6px">الهاتف: <span dir="ltr">${esc(ME.phone)}</span> · الصف ${GR[ME.grade]}</div>
     <div class="muted">أجبت ${ar(ME.answered)} سؤالًا في ${ar(ME.attempts)} محاولة</div>
-    ${ME.status!=='approved'?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
+    ${ME.paid_until?`<div class="muted">${left(ME.paid_until)?'ينتهي اشتراكك بعد '+left(ME.paid_until)+' ('+AR_D(ME.paid_until)+')':'انتهى اشتراكك'}</div>`:''}
+    ${ME.status!=='approved'||!ME.active?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
    <div class="card"><b>🔐 رمز حسابي</b><p class="muted" style="font-size:14px;margin:6px 0">احفظه لتدخل من جهاز آخر برقم هاتفك وهذا الرمز.</p>
     ${code?`<div class="row"><code style="font-size:20px;direction:ltr;background:#f3f8f7;padding:8px 12px;border-radius:10px;flex:1;text-align:center;letter-spacing:1px">${esc(code)}</code><button class="btn sm" style="width:auto" id="cp">نسخ</button></div>`:'<p class="muted">الرمز محفوظ على الجهاز الذي سجّلت منه.</p>'}</div>
    <div class="card"><div class="fld" style="margin:0"><label>تغيير الصف</label><select id="gr">${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${ME.grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div></div>
