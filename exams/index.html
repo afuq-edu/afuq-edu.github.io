@@ -186,6 +186,7 @@ audio{width:100%;margin-top:8px}
 .vx .ok{margin-inline-start:auto;color:#1aa39a;font-weight:900}
 .opt.ok{border-color:var(--ok);background:#e3f6e8}.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.no{border-color:var(--bad);background:#fde8e8}.opt.no .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.mode{display:block;width:100%;text-align:right;background:#fff;border:2px solid var(--line,#e3e7ef);border-radius:18px;padding:15px 16px;margin:10px 0;font:inherit;cursor:pointer;box-shadow:0 2px 8px #0001}.mode b{display:block;font-size:17px;margin-bottom:4px;color:var(--ink)}.mode span{color:#667;font-size:14px;line-height:1.6}.mode:active{transform:scale(.98)}.mode.last{border-color:var(--pri,#3b6cf6)}
 .fb{border-radius:16px;padding:13px 14px;margin:6px 0 10px;line-height:1.7;font-weight:700}
 .fb.bad{background:#fff1f1;border:2px solid #f5c2c2}.fb.good{background:#ebf8ee;border:2px solid #bfe6c8;color:var(--ok);text-align:center;font-size:18px}
 .fb .h{color:var(--bad);font-weight:900;font-size:17px;margin-bottom:4px}.fb .r{color:var(--ok);font-weight:900}.fb .e{color:var(--ink);font-weight:600;font-size:15px;margin-top:6px;background:#fff;border-radius:10px;padding:8px 10px}
@@ -439,7 +440,18 @@ async function viewExams(){
   bindExamCards();
 }
 function examCard(s,e){const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
-function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const d=await getSubject(+b.dataset.g,b.dataset.s);startQuiz(d,d.exams.find(x=>x.id===b.dataset.e),'exam')})}
+function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const d=await getSubject(+b.dataset.g,b.dataset.s);examMode(d,d.exams.find(x=>x.id===b.dataset.e))})}
+function examMode(d,set){
+  stopSpeak();const n=set.sec.reduce((a,x)=>a+x.q.length,0);
+  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="mbk">→</button><h3 style="font-size:16px">${esc(set.t)}</h3></div><div class="wrap">
+   <div class="card center" style="padding:18px"><div style="font-size:40px">📝</div><div style="font-weight:900;font-size:19px;margin:6px 0">كيف تريد حل الامتحان؟</div><div class="muted">${ar(n)} سؤالًا · النقاط تُحتسب في الطريقتين</div></div>
+   <button class="mode" data-m="full"><b>📋 حل الامتحان كاملًا ثم النتيجة</b><span>مثل الامتحان الحقيقي: تجيب عن كل الأسئلة وتتنقل بينها، ثم ترى درجتك وملخص أخطائك.</span></button>
+   <button class="mode" data-m="instant"><b>✅ النتيجة بعد كل سؤال مع الشرح</b><span>تعرف فورًا إن كانت إجابتك صحيحة، ومع الخطأ ترى الإجابة الصحيحة وشرحها.</span></button>
+  </div></div>`;
+  scrollTo(0,0);$('#mbk').onclick=()=>go(TAB);
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{LS.set('exmode',b.dataset.m);startQuiz(d,set,'exam',b.dataset.m)});
+  const last=LS.get('exmode',null);if(last){const b=app.querySelector(`[data-m="${last}"]`);b&&b.classList.add('last')}
+}
 async function viewSubject(g,s,tab){
   app.innerHTML='<div class="spin"></div>';
   const d=await getSubject(g,s); tab=tab||'bank';
@@ -530,18 +542,18 @@ function vState(){}
 
 /* ---------------- مشغّل الأسئلة ---------------- */
 let Q=null;
-async function startQuiz(d,set,kind){
+async function startQuiz(d,set,kind,mode){
   stopPoll();stopSpeak();
   const items=[];
   if(kind==='exam') set.sec.forEach((sec,si)=>sec.q.forEach(q=>items.push({...q,si})));
   else set.q.forEach(q=>items.push(q));
-  Q={d,set,kind,items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
+  Q={d,set,kind,mode:mode||'full',items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
   app.innerHTML='<div class="spin"></div>';$('#nav').hidden=true;
   try{Q.att=await rpc('ufuq_ex_start',{p_set:set.id})}catch(e){
     $('#nav').hidden=false;
     if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
     toast('تعذّر بدء الاختبار، تأكد من الاتصال');go(TAB);return}
-  if(kind==='bank'){Q.bq=items.map((_,k)=>({k}));Q.bi=0;Q.key=[];drawB()}else drawQ();
+  if(kind==='bank'||Q.mode==='instant'){Q.bq=items.map((_,k)=>({k}));Q.bi=0;Q.key=[];drawB()}else drawQ();
 }
 const KEYS_AR='أبجدهوز', KEYS_EN='ABCDEFG';
 function drawQ(){
@@ -588,12 +600,16 @@ function explain(q,c){
   return (en?'Remember: ':'تذكّر: ')+q.q.replace(/[؟?:]\s*$/,'')+(en?' → ':' ← ')+ans;
 }
 function drawB(){
-  const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q);
+  const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q), EX=Q.kind==='exam', sec=EX?set.sec[q.si]:null;
   const done=bq.slice(0,bi).length, tot=bq.length;
   let ord=q.o.map((_,j)=>j);
   if(cur.rep){for(let t=0;t<12;t++){const o=ord.slice().sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i)&&(o.join()!==(cur.prev||''))){ord=o;break}}cur.prev=ord.join()}
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3><span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span></div>
    <div class="qbar"><i style="width:${done/tot*100}%"></i></div><div class="wrap">
+   ${sec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
+     ${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
+     ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
+     ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
    <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><button class="spk" id="spk" title="استمع">🔊</button></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
     <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div>
@@ -609,15 +625,16 @@ function drawB(){
     app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
     const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length)submitQ();else{drawB();scrollTo(0,0)}};
     if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q&&Q.bi===bi)next()},800);return}
-    const nrep=(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
+    const nrep=EX?9:(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
       <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${esc(q.o[c])}</div><div class="e">💡 ${esc(explain(q,c))}</div>
-      ${(cur.n||0)<3?`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'Now answer it again (choices are shuffled).':'الآن أجب عنه مرة أخرى، والخيارات بترتيب جديد.'}</div>`:''}</div>
-      <button class="btn" id="bnext" style="width:100%">${(cur.n||0)<3?(fen?'Try again 🔁':'أعد المحاولة 🔁'):(fen?'Next':'التالي')} ←</button>`;
+      ${!EX&&(cur.n||0)<3?`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'Now answer it again (choices are shuffled).':'الآن أجب عنه مرة أخرى، والخيارات بترتيب جديد.'}</div>`:''}</div>
+      <button class="btn" id="bnext" style="width:100%">${!EX&&(cur.n||0)<3?(fen?'Try again 🔁':'أعد المحاولة 🔁'):(fen?'Next':'التالي')} ←</button>`;
     if(navigator.vibrate)navigator.vibrate([40,40,40]);
     $('#bnext').onclick=next;fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   $('#qx').onclick=()=>{if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
+  const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
   $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+'. '+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};
 }
 async function submitQ(){
@@ -625,7 +642,7 @@ async function submitQ(){
   app.innerHTML='<div class="spin"></div><p class="center muted">جارٍ التصحيح…</p>';
   let r;
   try{r=await rpc('ufuq_ex_submit',{p_attempt:Q.att,p_answers:ans.map(a=>a==null?-1:a)})}
-  catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.kind==='bank'){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
+  catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.bq){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
   const before=ME?ME.rank_oman:null; if(r.me) ME=r.me;
   const prev=LS.get('best-'+set.id,null); if(prev==null||r.correct>prev) LS.set('best-'+set.id,r.correct);
   const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c);
@@ -644,8 +661,8 @@ async function submitQ(){
    ${wrong.length?'<p class="muted center" style="font-size:14px">راجع هذه الأخطاء ثم أعد المحاولة لتثبيت الإجابة الصحيحة وجمع نقاط أكثر.</p>':''}
   </div></div>`;
   scrollTo(0,0);
-  const d=Q.d,s=Q.set,k=Q.kind;
-  $('#again').onclick=()=>startQuiz(d,s,k);
+  const d=Q.d,s=Q.set,k=Q.kind,m=Q.mode;
+  $('#again').onclick=()=>k==='exam'?examMode(d,s):startQuiz(d,s,k,m);
   $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,k==='exam'?'exam':'bank')};
   if(navigator.vibrate&&r.correct) navigator.vibrate(60);
 }
