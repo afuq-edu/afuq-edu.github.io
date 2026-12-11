@@ -352,14 +352,14 @@ function showPay(fromMe){
    <div class="card">
     <div class="row"><img src="${avatar(ME&&ME.gender)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
     <div class="pay"><div class="amt">حوّل ${PRICE} للسنة كاملة إلى الرقم</div><div class="num">${PAY_NUM}</div><div class="muted" style="font-size:13.5px">عبر التحويل البنكي أو المحفظة الإلكترونية</div></div>
-    <label class="upl" id="upl">📷 ارفع صورة إيصال التحويل<input type="file" accept="image/*" id="fi" hidden><img id="pv" hidden alt=""></label>
+    <label class="upl" id="upl">📷 ارفع صورة إيصال التحويل ويُفتح البرنامج فورًا<input type="file" accept="image/*" id="fi" hidden><img id="pv" hidden alt=""></label>
     <div class="err" id="er"></div>
     <button class="btn gold" id="go" disabled>تفعيل وابدأ التدريب 🚀</button>
     <p class="muted center" style="font-size:13px;line-height:1.7">يفتح البرنامج فورًا بعد رفع الإيصال، ونراجع الإيصالات تباعًا. للاستفسار: <a href="https://wa.me/${WA}" target="_blank">واتساب ${PAY_NUM}</a></p>
    </div>
    ${fromMe?'':'<div class="center"><button class="lnk" id="out">تسجيل الخروج</button></div>'}</div>`);
   let blob=null;
-  $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await compress(f);const pv=$('#pv');pv.src=URL.createObjectURL(blob);pv.hidden=false;$('#go').disabled=false}catch(x){$('#er').textContent='تعذّر قراءة الصورة، جرّب صورة أخرى'}};
+  $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await compress(f);const pv=$('#pv');pv.src=URL.createObjectURL(blob);pv.hidden=false;$('#go').disabled=false;$('#go').click()}catch(x){$('#er').textContent='تعذّر قراءة الصورة، جرّب صورة أخرى'}};
   const cl=$('#cl'); if(cl) cl.onclick=closeFull;
   const out=$('#out'); if(out) out.onclick=logout;
   $('#go').onclick=async()=>{
