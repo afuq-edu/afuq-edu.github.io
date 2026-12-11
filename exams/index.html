@@ -206,8 +206,10 @@ function contestCard(){const c=ME&&ME.contest;if(!c)return '';const l=left(c.end
  return `<div class="prize"><div class="ph">🎁</div><div><b>${l?'مسابقة المتفوقين: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'جوائز قيّمة للمتفوقين، تُعلن بعد نهايتها '+AR_D(c.ends_at)+'. كل إجابة صحيحة = نقطة، وعند التساوي يتقدّم الأدقّ.':'تُعلن أسماء المتفوقين الفائزين بالجوائز قريبًا.'}</span></div></div>`}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-let deferredPrompt=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('#instBtn');if(b)b.disabled=false});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|Line\/|; wv\)/i.test(navigator.userAgent);
+const isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
+let deferredPrompt=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------------- الصوت: حمدان للعربي، وصوت إنجليزي ---------------- */
@@ -258,13 +260,16 @@ function showInstall(){
   <div class="wrap" style="margin-top:56px">
    <h2 class="center" style="font-size:27px">ثبّت تطبيق أفق على جهازك</h2>
    <p class="center muted" style="font-size:16.5px;line-height:1.7">امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، وسباق نقاط مع طلاب السلطنة على جوائز قيّمة للمتفوقين</p>
-   ${isIOS?`<div class="steps">١. اضغط زر المشاركة <b>⬆️</b> في أسفل سفاري<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣. افتح أفق من أيقونته على الشاشة</div>`:
-   `<button class="btn gold" id="instBtn" ${deferredPrompt?'':'disabled'}>📲 تثبيت التطبيق</button>
-    <p class="center muted" style="font-size:13.5px" id="instHint">إن لم يعمل الزر: افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</p>`}
+   ${inApp?`<div class="steps"><b>أنت داخل متصفح تطبيق (واتساب أو غيره) ولا يمكن التثبيت منه.</b><br>${isIOS?'اضغط ⋯ أو أيقونة البوصلة ثم «فتح في سفاري»':'اضغط ⋮ في الأعلى ثم «فتح في Chrome»'}، أو انسخ الرابط والصقه في ${isIOS?'سفاري':'Chrome'}.</div>
+    <button class="btn gold" id="cpLink">📋 نسخ رابط التطبيق</button>`:
+   isIOS?`<div class="steps">١. اضغط زر المشاركة <b>⬆️</b> ${/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)?'بجانب شريط العنوان':'في أسفل سفاري'}<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣. افتح أفق من أيقونته على الشاشة</div>`:
+   `<button class="btn gold" id="instBtn">📲 تثبيت التطبيق</button>
+    <div class="steps" id="instHint" style="display:none">${isSamsung?'١. اضغط القائمة <b>≡</b> في أسفل المتصفح<br>٢. اختر <b>«إضافة صفحة إلى»</b> ثم <b>«الشاشة الرئيسية»</b>':'١. اضغط قائمة المتصفح <b>⋮</b> في الأعلى<br>٢. اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>'}<br>٣. افتح أفق من أيقونته على الشاشة</div>`}
    <div class="center"><button class="lnk" id="skipI">المتابعة في المتصفح</button></div>
   </div>`);
   const b=d.querySelector('#instBtn');
-  if(b) b.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r.outcome==='accepted'){LS.set('skipInstall',true);toast('تم التثبيت ✅ افتح أفق من الشاشة الرئيسية');setTimeout(()=>{closeFull();boot()},1200)}};
+  const cp=d.querySelector('#cpLink'); if(cp) cp.onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✅ الصقه في المتصفح')}catch(e){prompt('انسخ الرابط',u)}};
+  if(b) b.onclick=async()=>{if(!deferredPrompt){const h=d.querySelector('#instHint');h.style.display='block';h.scrollIntoView({behavior:'smooth',block:'center'});return}deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r.outcome==='accepted'){LS.set('skipInstall',true);toast('تم التثبيت ✅ افتح أفق من الشاشة الرئيسية');setTimeout(()=>{closeFull();boot()},1200)}};
   d.querySelector('#skipI').onclick=()=>{LS.set('skipInstall',true);closeFull();boot()};
   addEventListener('appinstalled',()=>{LS.set('skipInstall',true)});
 }
