@@ -410,9 +410,9 @@ async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
    ${contestCard()}
-   <div class="ranks"><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div></div>
+   <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>
    <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
-   <h2>موادّ الصف ${GR[ME.grade]}</h2>
+   <h2>📚 بنك الأسئلة – اختر المادة</h2>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nq)} سؤال${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
   </div></div>`;
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
@@ -424,17 +424,17 @@ async function viewExams(){
   const L=[];for(const s of subs){const d=await getSubject(ME.grade,s.s);d.exams.forEach(e=>L.push([s,e]))}
   app.innerHTML=`<div class="scr"><div class="top"><h3>📝 الامتحانات النهائية – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
   ${L.map(([s,e])=>examCard(s,e)).join('')||'<div class="card center muted">امتحانات صفك قيد الإعداد، وتصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب من الرئيسية.</div>'}
-  <p class="muted center" style="font-size:13px">المصدر: مكتبة زاويتي – وزارة التعليم، الفصل الدراسي الأول</p></div></div>`;
+</div></div>`;
   bindExamCards();
 }
 function examCard(s,e){const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
 function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const d=await getSubject(+b.dataset.g,b.dataset.s);startQuiz(d,d.exams.find(x=>x.id===b.dataset.e),'exam')})}
 async function viewSubject(g,s,tab){
   app.innerHTML='<div class="spin"></div>';
-  const d=await getSubject(g,s); tab=tab||(d.exams.length?'exam':'bank');
+  const d=await getSubject(g,s); tab=tab||'bank';
   let units=[];d.lessons.forEach(l=>{const u=l.u||'الدروس';let x=units.find(z=>z.u===u);if(!x)units.push(x={u,l:[]});x.l.push(l)});
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
-   <div class="tabs"><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button></div>
+   <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button></div>
    ${tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">امتحان هذه المادة قيد الإعداد ويصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب.</div>'):
    units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map(l=>{const b=LS.get('best-'+l.id,null);return `<button class="item" data-l="${l.id}"><span class="n">${ar(l.q.length)}</span><span class="t">${esc(l.t)}<small>${ar(l.q.length)} سؤال</small></span>${b!=null?`<span class="s">✓ ${ar(b)}/${ar(l.q.length)}</span>`:''}</button>`}).join('')).join('')}
   </div></div>`;
@@ -463,7 +463,6 @@ async function viewVideos(){
    ${ex.length?`<h2>🎯 شرح الامتحانات والمراجعة النهائية</h2>${ex.map(([s,v])=>vItem(s,v,done)).join('')}`:''}
    <h2>📚 شرح الدروس حسب المادة</h2>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-vs="${s.s}"><div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(V[ME.grade+'/'+s.s].n)} فيديو</div></button>`).join('')||'<p class="muted">فيديوهات صفك قيد الإعداد</p>'}</div>
-   <p class="muted center" style="font-size:12.5px">الفيديوهات من قنوات معلمين عُمانيين على يوتيوب، وتُعرض داخل التطبيق.</p>
   </div></div>`;
   bindVids();
 }
@@ -581,7 +580,7 @@ async function submitQ(){
    <div class="card res"><div class="ring" style="--p:${pct}"><b>${ar(r.correct)}/${ar(r.total)}</b></div>
     <div style="font-weight:800;font-size:18px">${pct>=90?'ممتاز! 🌟':pct>=70?'أحسنت 👏':pct>=50?'جيد، واصل التدريب 💪':'لا تستسلم، راجع أخطاءك وأعد المحاولة 🔁'}</div>
     ${r.counted?`<div class="plus">+${ar(r.correct)} نقطة${r.contest?' في المسابقة':''}</div>`:'<div class="err">أجبت بسرعة كبيرة، فلم تُحتسب نقاط هذه المحاولة</div>'}
-    <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME.contest_points)} · دقّتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · مركزك في صفك ${ar(ME.rank_grade)} · في السلطنة ${ar(ME.rank_oman)}</div>
+    <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME.contest_points)} · دقّتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · مركزك في السلطنة ${ar(ME.rank_oman)} · في صفك ${ar(ME.rank_grade)}</div>
     <div class="qnav"><button class="btn" id="again">🔁 أعد المحاولة</button><button class="btn ghost" id="back">عودة</button></div></div>
    <h2>${wrong.length?`ملخص الأخطاء (${ar(wrong.length)})`:'لا أخطاء 🎉'}</h2>
    ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${esc(w.q.q)}</div>
@@ -597,12 +596,12 @@ async function submitQ(){
 }
 
 /* ---------------- السباق اللحظي ---------------- */
-let RS={scope:'grade',period:'contest'};
+let RS={scope:'oman',period:'contest'};
 function stopPoll(){if(POLL){clearInterval(POLL);POLL=null}}
 async function viewRace(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏆 السباق</h3><span class="live"><i></i>مباشر</span></div><div class="wrap">
    ${contestCard()}
-   <div class="tabs"><button data-sc="grade" class="${RS.scope==='grade'?'on':''}">الصف ${GR[ME.grade]}</button><button data-sc="oman" class="${RS.scope==='oman'?'on':''}">كل صفوف السلطنة</button></div>
+   <div class="tabs"><button data-sc="oman" class="${RS.scope==='oman'?'on':''}">كل صفوف السلطنة</button><button data-sc="grade" class="${RS.scope==='grade'?'on':''}">الصف ${GR[ME.grade]}</button></div>
    <div class="tabs" style="background:#eaf2f1"><button data-pr="contest" class="${RS.period==='contest'?'on':''}">المسابقة الحالية</button><button data-pr="all" class="${RS.period==='all'?'on':''}">المجموع الكلي</button></div>
    <div id="board"><div class="spin"></div></div></div></div>`;
   app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{RS.scope=b.dataset.sc;viewRace()});
