@@ -513,7 +513,7 @@ async function playVideos(g,s,vid,title){
   await loadYT();
   const pv={rel:0,modestbranding:1,playsinline:1,hl:'ar'};
   const opt={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:pv,events:{onStateChange:vState}};
-  if(vid)opt.videoId=vid;else{pv.listType='playlist';pv.list=x.pl}
+  if(vid)opt.videoId=vid;else if(x.v){opt.videoId=x.v[0];pv.playlist=x.v.slice(1).join(',')}else{pv.listType='playlist';pv.list=x.pl}
   YTP=new YT.Player('ytp',opt);
   const done=await getDone(); const W={};
   VT=setInterval(async()=>{
