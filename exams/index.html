@@ -475,67 +475,52 @@ async function getVids(){if(!VIDS)VIDS=await (await fetch('data/videos.json?v='+
 async function getDone(){if(!VDONE){try{VDONE=new Set(await rpc('ufuq_ex_my_videos'))}catch(e){VDONE=new Set()}}return VDONE}
 function loadYT(){return new Promise(r=>{if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=()=>r();if(!document.getElementById('ytapi')){const t=document.createElement('script');t.id='ytapi';t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}})}
 function stopVid(){if(VT){clearInterval(VT);VT=null}if(YTP){try{YTP.destroy()}catch(e){}YTP=null}VCUR=null}
-const VPTS=5;
+const VNOTE='⭐ كل دقيقتين تشاهدهما من أي فيديو = نقطة في المسابقة (حتى ٦٠ نقطة في اليوم).';
 async function viewVideos(){
   app.innerHTML='<div class="spin"></div>';
   const [V,idx,done]=await Promise.all([getVids(),getIndex(),getDone()]);
-  const subs=(idx[ME.grade]||[]).filter(s=>V[ME.grade+'/'+s.s]);
-  const ex=[];subs.forEach(s=>V[ME.grade+'/'+s.s].ex.forEach(v=>ex.push([s,v])));
-  app.innerHTML=`<div class="scr"><div class="top"><h3>🎬 فيديوهات الشرح – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
-   <div class="vnote">⭐ كل فيديو تشاهده يضيف لك ${ar(VPTS)} نقاط في المسابقة (مرة واحدة لكل فيديو، حتى ٢٠ فيديو في اليوم).</div>
-   ${ex.length?`<h2>🎯 شرح الامتحانات والمراجعة النهائية</h2>${ex.map(([s,v])=>vItem(s,v,done)).join('')}`:''}
-   <h2>📚 شرح الدروس حسب المادة</h2>
-   <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-vs="${s.s}"><div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(V[ME.grade+'/'+s.s].n)} فيديو</div></button>`).join('')||'<p class="muted">فيديوهات صفك قيد الإعداد</p>'}</div>
+  const subs=(idx[ME.grade]||[]).filter(s=>V[ME.grade+'/'+s.s]&&V[ME.grade+'/'+s.s].ex.length);
+  app.innerHTML=`<div class="scr"><div class="top"><h3>🎬 فيديوهات الامتحانات – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
+   <div class="vnote">${VNOTE}</div>
+   <p class="muted" style="font-size:13px;margin:0 0 8px">شرح وحل الامتحانات النهائية والقصيرة للفصل الدراسي الأول.</p>
+   ${subs.map(s=>`<h2>${s.icon} ${esc(s.name)}</h2>${V[ME.grade+'/'+s.s].ex.map(v=>vItem(s,v,done)).join('')}`).join('')||'<p class="muted">فيديوهات صفك قيد الإعداد</p>'}
   </div></div>`;
   bindVids();
 }
 function vItem(s,v,done){return `<button class="vx" data-vid="${v[0]}" data-s="${s.s}"><span class="pl">▶️</span><span>${esc(v[1])}<small>${s.icon} ${esc(s.name)}</small></span>${done.has(v[0])?'<span class="ok">✓</span>':''}</button>`}
 function bindVids(){
-  app.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>playVideos(ME.grade,b.dataset.vs,null));
   app.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>playVideos(ME.grade,b.dataset.s,b.dataset.vid,b.textContent));
 }
 async function subjectVideosHTML(g,s){const V=await getVids(),done=await getDone(),x=V[g+'/'+s];
-  if(!x)return '<div class="card center muted">لا توجد فيديوهات لهذه المادة بعد.</div>';
-  const si={s,icon:'🎯',name:'شرح الامتحان'};
-  return `<div class="vnote">⭐ كل فيديو تشاهده يضيف لك ${ar(VPTS)} نقاط في المسابقة.</div>
-   <button class="btn" data-vs="${s}" style="width:100%;margin-bottom:12px">▶️ شاهد شرح الدروس (${ar(x.n)} فيديو)</button>
-   ${x.ex.length?'<div class="unit">🎯 شرح الامتحانات والمراجعة</div>'+x.ex.map(v=>vItem(si,v,done)).join(''):''}`}
+  if(!x||!x.ex.length)return '<div class="card center muted">لا توجد فيديوهات امتحانات لهذه المادة بعد.</div>';
+  const idx=await getIndex(),sub=(idx[g]||[]).find(z=>z.s===s)||{s,icon:'🎯',name:''};
+  return `<div class="vnote">${VNOTE}</div>${x.ex.map(v=>vItem(sub,v,done)).join('')}`}
 async function playVideos(g,s,vid,title){
-  stopVid();const V=await getVids(),x=V[g+'/'+s],idx=await getIndex(),sub=(idx[g]||[]).find(z=>z.s===s)||{name:''};
+  stopVid();const idx=await getIndex(),sub=(idx[g]||[]).find(z=>z.s===s)||{name:''};
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3 style="font-size:16px">🎬 ${esc(sub.name)}</h3></div><div class="wrap">
    <div class="vbox"><div id="ytp"></div></div>
    <div class="row" style="justify-content:space-between;font-weight:800;font-size:13.5px"><span id="vst">شغّل الفيديو لتبدأ احتساب المشاهدة</span><span id="vpt"></span></div>
    <div class="vprog"><i id="vpb"></i></div>
-   ${vid?'':'<div class="muted" style="font-size:13px">📃 لاختيار درس آخر اضغط زر قائمة التشغيل أعلى الفيديو، أو استعمل ⏭ للتالي.</div>'}
-   <div class="vnote" style="margin-top:10px">⭐ تُحتسب ${ar(VPTS)} نقاط عندما تشاهد نصف الفيديو (أو ٥ دقائق منه)، مرة واحدة لكل فيديو.</div>
+   <div class="vnote" style="margin-top:10px">${VNOTE}</div>
   </div></div>`;
   $('#bk').onclick=()=>{stopVid();TAB==='videos'?viewVideos():viewSubject(g,s,'vid')};
   await loadYT();
   const pv={rel:0,modestbranding:1,playsinline:1,hl:'ar'};
-  const opt={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:pv,events:{onStateChange:vState}};
-  if(vid)opt.videoId=vid;else if(x.v){opt.videoId=x.v[0];pv.playlist=x.v.slice(1).join(',')}else{pv.listType='playlist';pv.list=x.pl}
-  YTP=new YT.Player('ytp',opt);
-  const done=await getDone(); const W={};
-  VT=setInterval(async()=>{
-    if(!YTP||!YTP.getPlayerState)return;
-    let d;try{d=YTP.getVideoData()}catch(e){return}
-    const id=d&&d.video_id;if(!id)return;
-    if(VCUR!==id){VCUR=id;if(!W[id])W[id]={t:0,started:false,sent:false};
-      $('#vpt')&&($('#vpt').textContent=done.has(id)?'✓ احتُسبت نقاطه':'');}
-    const w=W[id];
-    if(YTP.getPlayerState()!==1)return;
-    if(!w.started){w.started=true;rpc('ufuq_ex_video_start',{p_vid:id}).then(r=>{if(r&&r.done)done.add(id)}).catch(e=>{if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')})}
-    w.t+=1;
-    const dur=YTP.getDuration()||600, need=Math.max(90,Math.min(dur*0.5,300));
-    const pr=Math.min(1,w.t/need);const pb=$('#vpb');if(pb)pb.style.width=(done.has(id)?100:pr*100)+'%';
-    const st=$('#vst');if(st)st.textContent=done.has(id)?'شاهدت هذا الفيديو ✓':'المشاهدة '+ar(Math.round(pr*100))+'٪';
-    if(pr>=1&&!w.sent&&!done.has(id)){w.sent=true;
-      try{const r=await rpc('ufuq_ex_video_done',{p_vid:id});
-        if(r.awarded){done.add(id);if(r.me)ME=Object.assign(ME,r.me);toast('🎉 +'+ar(r.awarded)+' نقاط للمشاهدة!',3200);$('#vpt').textContent='✓ احتُسبت نقاطه'}
-        else if(r.reason==='daily_cap')toast('وصلت حد اليوم (٢٠ فيديو). تُحتسب نقاط جديدة غدًا');
-        else if(r.reason==='too_fast'){w.sent=false;w.t=need-15}
-        else if(r.reason==='already')done.add(id);
-      }catch(e){w.sent=false}}
+  YTP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:vid,playerVars:pv,events:{onStateChange:vState}});
+  const done=await getDone();let t=0,armed=false,busy=false,got=0,capped=false;
+  const tick=async()=>{if(busy)return;busy=true;
+    try{const r=await rpc('ufuq_ex_video_tick',{p_vid:vid});
+      if(r.awarded){got+=r.awarded;done.add(vid);if(r.me)ME=Object.assign(ME,r.me);toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2600)}
+      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (٦٠ نقطة). تُحتسب نقاط جديدة غدًا')}
+      else if(r.reason==='too_fast'){t=Math.max(0,t-20)}
+    }catch(e){if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')}
+    busy=false;const vp=$('#vpt');if(vp)vp.textContent=got?'⭐ +'+ar(got)+' نقطة':''};
+  VT=setInterval(()=>{
+    if(!YTP||!YTP.getPlayerState||YTP.getPlayerState()!==1)return;
+    if(!armed){armed=true;tick();return}
+    t+=1;const r=t%120;const pb=$('#vpb');if(pb)pb.style.width=(r/120*100)+'%';
+    const st=$('#vst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':'النقطة التالية بعد '+ar(Math.floor((120-r)/60))+':'+ar(String((120-r)%60).padStart(2,'0'));
+    if(r===0)tick();
   },1000);
 }
 function vState(){}
