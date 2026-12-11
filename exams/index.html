@@ -323,7 +323,7 @@ function showJoin(mode){
    `<h2 class="center">${mode==='profile'?'أكمل بياناتك':'سجّل للمشاركة في السباق'}</h2>
      <div class="fld"><label>اسمك (يظهر في السباق)</label><input id="nm" maxlength="40" placeholder="الاسم الثلاثي" value="${esc(LS.get('name',''))}"></div>
      <div class="fld"><label>رقم الهاتف</label><input id="ph" inputmode="numeric" maxlength="12" placeholder="9xxxxxxx" dir="ltr" value="${esc(LS.get('phone',''))}"></div>
-     <div class="fld"><label>الصف</label><select id="gr"><option value="">اختر صفك</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${+grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div>
+     <div class="fld"><label>الصف <small style="color:var(--bad);font-weight:700">(لا يمكن تغييره بعد التسجيل)</small></label><select id="gr"><option value="">اختر صفك</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${+grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div>
      <div class="fld"><label>أنا</label><div class="seg"><button data-g="m" class="${gender==='m'?'on':''}">👦 طالب</button><button data-g="f" class="${gender==='f'?'on':''}">👧 طالبة</button></div></div>
      <div class="err" id="er"></div><button class="btn" id="go">متابعة</button>
      ${mode==='profile'?'':'<div class="center"><button class="lnk" id="sw">لدي حساب بالفعل</button></div>'}`}
@@ -683,7 +683,7 @@ async function viewMe(){
     ${ME.status!=='approved'||!ME.active?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
    <div class="card"><b>🔐 رمز حسابي</b><p class="muted" style="font-size:14px;margin:6px 0">احفظه لتدخل من جهاز آخر برقم هاتفك وهذا الرمز.</p>
     ${code?`<div class="row"><code style="font-size:20px;direction:ltr;background:#f3f8f7;padding:8px 12px;border-radius:10px;flex:1;text-align:center;letter-spacing:1px">${esc(code)}</code><button class="btn sm" style="width:auto" id="cp">نسخ</button></div>`:'<p class="muted">الرمز محفوظ على الجهاز الذي سجّلت منه.</p>'}</div>
-   <div class="card"><div class="fld" style="margin:0"><label>تغيير الصف</label><select id="gr">${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${ME.grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between;font-weight:800"><span>🎓 صفك: الصف ${GR[ME.grade]}</span><span class="muted" style="font-size:12.5px">ثابت للاشتراك</span></div><div class="muted" style="font-size:13px;margin-top:6px">إن سجّلت الصف خطأ، تواصل معنا على واتساب ${PAY_NUM} لتصحيحه.</div></div>
    <button class="btn ghost" id="tour" style="margin-bottom:10px">🧭 جولة في الأقسام</button>
    ${!isStandalone()?'<button class="btn ghost" id="inst" style="margin-bottom:10px">📲 تثبيت التطبيق</button>':''}
    <a class="btn ghost" style="text-align:center;text-decoration:none;margin-bottom:10px" href="https://wa.me/${WA}" target="_blank">💬 تواصل معنا واتساب</a>
@@ -691,7 +691,6 @@ async function viewMe(){
   </div></div>`;
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
   const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code);toast('تم نسخ الرمز')};
-  $('#gr').onchange=async e=>{try{ME=await rpc('ufuq_ex_register',{p_name:ME.name,p_phone:ME.phone,p_grade:+e.target.value,p_gender:ME.gender});toast('تم تغيير الصف');viewMe()}catch(x){toast('تعذّر التغيير')}};
   $('#tour').onclick=()=>showTour(0);
   const ins=$('#inst'); if(ins) ins.onclick=()=>{LS.set('skipInstall',false);showInstall()};
   $('#out').onclick=()=>{if(confirm('تسجيل الخروج؟ احفظ رمز حسابك أولًا.'))logout()};
