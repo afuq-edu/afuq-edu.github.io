@@ -184,6 +184,12 @@ audio{width:100%;margin-top:8px}
 .vx{display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(12,60,72,.06);font-weight:700;font-size:14.5px}
 .vx .pl{width:38px;height:38px;flex:none;border-radius:50%;background:#ffe9e9;display:grid;place-items:center;font-size:17px}.vx small{display:block;color:var(--mute);font-weight:600;font-size:12.5px}
 .vx .ok{margin-inline-start:auto;color:#1aa39a;font-weight:900}
+.opt.ok{border-color:var(--ok);background:#e3f6e8}.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:#fde8e8}.opt.no .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:16px;padding:13px 14px;margin:6px 0 10px;line-height:1.7;font-weight:700}
+.fb.bad{background:#fff1f1;border:2px solid #f5c2c2}.fb.good{background:#ebf8ee;border:2px solid #bfe6c8;color:var(--ok);text-align:center;font-size:18px}
+.fb .h{color:var(--bad);font-weight:900;font-size:17px;margin-bottom:4px}.fb .r{color:var(--ok);font-weight:900}.fb .e{color:var(--ink);font-weight:600;font-size:15px;margin-top:6px;background:#fff;border-radius:10px;padding:8px 10px}
+.rep{display:inline-block;background:#fff4d6;color:#a46b00;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -530,7 +536,7 @@ async function startQuiz(d,set,kind){
     $('#nav').hidden=false;
     if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
     toast('تعذّر بدء الاختبار، تأكد من الاتصال');go(TAB);return}
-  drawQ();
+  if(kind==='bank'){Q.bq=items.map((_,k)=>({k}));Q.bi=0;Q.key=[];drawB()}else drawQ();
 }
 const KEYS_AR='أبجدهوز', KEYS_EN='ABCDEFG';
 function drawQ(){
@@ -565,12 +571,54 @@ function drawQ(){
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
   $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+(qen?'. ':'. ')+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};
 }
+
+/* بنك الأسئلة: تصحيح فوري، شرح بسيط عند الخطأ، ثم يعود السؤال مرة واحدة */
+const isEn=t=>/^[\x00-\x7F\s…_’‘“”'"–—]+$/.test(t);
+function explain(q,c){
+  if(q.ex) return q.ex;
+  const ans=q.o[c], en=isEn(q.q);
+  if(/^[A-Za-z][A-Za-z' -]{0,30}$/.test(q.q.trim())&&!isEn(ans)) return `كلمة «${q.q.trim()}» معناها: ${ans}`;
+  if(/_{2,}|…|\.\.\./.test(q.q)) {const full=q.q.replace(/_{2,}|…|\.\.\./,'«'+ans+'»');return (en?'The correct sentence: ':'الجملة الصحيحة: ')+full}
+  if(/^(صح|خطأ|صواب|True|False)$/i.test(ans)) return `العبارة ${/^(صح|صواب|True)$/i.test(ans)?'صحيحة ✓':'خاطئة ✗'}: ${q.q}`;
+  return (en?'Remember: ':'تذكّر: ')+q.q.replace(/[؟?:]\s*$/,'')+(en?' → ':' ← ')+ans;
+}
+function drawB(){
+  const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q);
+  const done=bq.slice(0,bi).length, tot=bq.length;
+  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3><span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span></div>
+   <div class="qbar"><i style="width:${done/tot*100}%"></i></div><div class="wrap">
+   <div class="qcard">${cur.rep?'<span class="rep">🔁 سؤال تكرّر لتثبيته</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><button class="spk" id="spk" title="استمع">🔊</button></div>
+    ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
+    <div class="${qen?'ltr':''}">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[j]:KEYS_AR[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div id="fb"></div>
+   </div></div></div>`;
+  let lock=false;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
+    if(lock)return;lock=true;const j=+b.dataset.j;b.classList.add('on');
+    let c=Q.key[cur.k];
+    if(!cur.rep){Q.ans[cur.k]=j;
+      if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
+    b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
+    app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
+    const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length)submitQ();else{drawB();scrollTo(0,0)}};
+    if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q&&Q.bi===bi)next()},800);return}
+    if(!cur.rep){const pos=Math.min(Q.bq.length,bi+4);Q.bq.splice(pos,0,{k:cur.k,rep:true})}
+    fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
+      <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${esc(q.o[c])}</div><div class="e">💡 ${esc(explain(q,c))}</div>
+      ${cur.rep?'':`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'This question will come back once soon.':'سيعود هذا السؤال مرة أخرى بعد قليل لتثبيته.'}</div>`}</div>
+      <button class="btn" id="bnext" style="width:100%">${fen?'Got it, next':'فهمت، التالي'} ←</button>`;
+    if(navigator.vibrate)navigator.vibrate([40,40,40]);
+    $('#bnext').onclick=next;fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('#qx').onclick=()=>{if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
+  $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+'. '+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};
+}
 async function submitQ(){
   const {items,ans,set}=Q;
   app.innerHTML='<div class="spin"></div><p class="center muted">جارٍ التصحيح…</p>';
   let r;
   try{r=await rpc('ufuq_ex_submit',{p_attempt:Q.att,p_answers:ans.map(a=>a==null?-1:a)})}
-  catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');drawQ();return}
+  catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.kind==='bank'){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
   const before=ME?ME.rank_oman:null; if(r.me) ME=r.me;
   const prev=LS.get('best-'+set.id,null); if(prev==null||r.correct>prev) LS.set('best-'+set.id,r.correct);
   const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c);
