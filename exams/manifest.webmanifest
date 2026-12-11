@@ -1,0 +1,17 @@
+{
+  "name": "أفق: سباق الامتحانات",
+  "short_name": "أفق امتحانات",
+  "description": "امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢ وسباق نقاط على مستوى السلطنة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef5f4",
+  "theme_color": "#0c7c8c",
+  "icons": [
+    {"src": "icon-192.png","sizes": "192x192","type": "image/png","purpose": "any maskable"},
+    {"src": "icon-512.png","sizes": "512x512","type": "image/png","purpose": "any maskable"}
+  ]
+}
