@@ -320,8 +320,9 @@ function showJoin(mode){
     try{
       if(login){
         const code=$('#cd').value.trim().toLowerCase();
-        const {error}=await sb.auth.signInWithPassword({email:`ex${phone}@users.ufuq.invalid`,password:code});
-        if(error){er.textContent='الرقم أو الرمز غير صحيح';go.disabled=false;return}
+        let ok=false;
+        for(let n=1;n<=6&&!ok;n++){const {error}=await sb.auth.signInWithPassword({email:`${exUser(phone,n)}@users.ufuq.invalid`,password:code});ok=!error}
+        if(!ok){er.textContent='الرقم أو الرمز غير صحيح';go.disabled=false;return}
         LS.set('code',code);await refreshMe().catch(()=>{});closeFull();boot();return;
       }
       const name=$('#nm').value.trim().replace(/\s+/g,' '), g=+$('#gr').value;
@@ -331,13 +332,16 @@ function showJoin(mode){
       let {data:{session}}=await sb.auth.getSession();
       if(!session){
         const code=genCode();
-        const r=await fetch(SB_URL+'/functions/v1/ufuq-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({username:'ex'+phone,password:code})});
-        const j=await r.json().catch(()=>({}));
-        if(!r.ok){
-          if(j.error==='username_taken'){er.innerHTML='هذا الرقم مسجّل من قبل. ادخل برمز حسابك من «لدي حساب بالفعل»، أو تواصل معنا واتساب '+PAY_NUM;}
-          else er.textContent='تعذّر التسجيل، حاول مرة أخرى';
-          go.disabled=false;return}
-        const {error}=await sb.auth.signInWithPassword({email:`ex${phone}@users.ufuq.invalid`,password:code});
+        let user=null;
+        for(let n=1;n<=6&&!user;n++){
+          const u=exUser(phone,n);
+          const r=await fetch(SB_URL+'/functions/v1/ufuq-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({username:u,password:code})});
+          const j=await r.json().catch(()=>({}));
+          if(r.ok){user=u;break}
+          if(j.error!=='username_taken'){er.textContent='تعذّر التسجيل، حاول مرة أخرى';go.disabled=false;return}
+        }
+        if(!user){er.innerHTML='سُجّل على هذا الرقم ٦ حسابات، وهو الحد الأقصى. تواصل معنا واتساب '+PAY_NUM;go.disabled=false;return}
+        const {error}=await sb.auth.signInWithPassword({email:`${user}@users.ufuq.invalid`,password:code});
         if(error){er.textContent='تعذّر الدخول، حاول مرة أخرى';go.disabled=false;return}
         LS.set('code',code);
       }
@@ -347,6 +351,7 @@ function showJoin(mode){
   };
 }
 
+const exUser=(ph,n)=>n>1?`ex${ph}_${n}`:`ex${ph}`;
 /* ---------------- التفعيل: رفع الإيصال ---------------- */
 function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej('blob'),'image/jpeg',.82)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function showPay(fromMe){
