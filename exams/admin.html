@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>أفق امتحانات | الإيصالات</title>
+<style>body{font-family:Tajawal,system-ui,sans-serif;background:#eef5f4;margin:0;color:#16323b}.w{max-width:720px;margin:auto;padding:14px}
+h1{font-size:22px}input,button,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #cfe3e0}button{background:#0c7c8c;color:#fff;border:0;cursor:pointer;font-weight:700}
+.c{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 12px rgba(0,0,0,.06)}.c img{max-width:100%;max-height:420px;border-radius:10px;display:block;margin:8px 0}
+.ok{background:#1aa36f}.no{background:#e2475a}.m{color:#62808a;font-size:14px}</style></head><body><div class="w">
+<h1>إيصالات أفق للامتحانات</h1>
+<div class="c"><input id="k" type="password" placeholder="مفتاح الإدارة" style="width:60%"> <select id="st"><option value="pending">قيد المراجعة</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="all">الكل</option></select> <button id="go">عرض</button></div>
+<div id="out"></div></div>
+<script>
+const U='https://jcfjicctftvsmtamvtof.supabase.co',K='sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY',H={'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K};
+const k=document.getElementById('k');k.value=localStorage.getItem('afqx-admin')||'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){localStorage.setItem('afqx-admin',k.value);const o=document.getElementById('out');o.textContent='…';
+ const r=await fetch(U+'/functions/v1/ufuq-ex-admin',{method:'POST',headers:H,body:JSON.stringify({key:k.value,status:document.getElementById('st').value})});const j=await r.json();
+ if(j.error){o.textContent='المفتاح غير صحيح';return}
+ o.innerHTML=j.rows.length?'':'<p class="m">لا يوجد</p>';
+ for(const x of j.rows){const d=document.createElement('div');d.className='c';d.innerHTML=`<b>${esc(x.name)}</b> · الصف ${x.grade} · <span dir="ltr">${esc(x.phone)}</span> · ${esc(x.status)}<div class="m">${esc(x.receipt_at||'')} ${x.note?'· '+esc(x.note):''}</div>${x.url?`<a href="${x.url}" target="_blank"><img src="${x.url}"></a>`:'<p class="m">لا إيصال</p>'}<button class="ok">قبول</button> <button class="no">رفض</button>`;
+  d.querySelector('.ok').onclick=()=>set(x.id,'approved',null,d);d.querySelector('.no').onclick=()=>{const n=prompt('سبب الرفض (يظهر للطالب)','الإيصال غير واضح أو المبلغ غير صحيح');if(n!=null)set(x.id,'rejected',n,d)};o.appendChild(d)}}
+async function set(id,s,note,d){const r=await fetch(U+'/rest/v1/rpc/ufuq_ex_admin_set',{method:'POST',headers:H,body:JSON.stringify({p_key:k.value,p_id:id,p_status:s,p_note:note})});d.style.opacity=r.ok?.4:1;if(!r.ok)alert('تعذّر الحفظ')}
+document.getElementById('go').onclick=load;
+</script></body></html>
