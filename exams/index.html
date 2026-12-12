@@ -123,6 +123,9 @@ h2{font-family:var(--f-d);font-size:21px;margin:6px 4px 10px}
 .spk{width:42px;height:42px;border-radius:50%;background:#fff3d9;color:#a56a00;font-size:19px;flex:none;box-shadow:0 3px 8px rgba(245,166,35,.25)}
 .spk.on{background:var(--gold);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
+.ptc{font-weight:800;color:#b7791f;background:#fff7e0;border-radius:20px;padding:4px 12px;white-space:nowrap}.ptc.bump{animation:pulse .5s}
+.plus1{position:absolute;transform:translateX(-50%);font-weight:900;font-size:26px;color:#2f9e44;pointer-events:none;z-index:99;animation:up1 1.1s ease-out forwards;text-shadow:0 2px 6px #fff}
+@keyframes up1{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-18px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 audio{width:100%;margin-top:8px}
 .res{text-align:center;padding:10px 0 4px}
 .ring{width:150px;height:150px;border-radius:50%;margin:8px auto 10px;display:grid;place-items:center;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e2eeec 0);position:relative}
@@ -461,7 +464,7 @@ async function viewSubject(g,s,tab){
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button></div>
    ${tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">امتحان هذه المادة قيد الإعداد ويصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب.</div>'):
-   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map(l=>{const b=lbest(l);return `<button class="item" data-l="${l.id}"><span class="n">${ar(l.q.length)}</span><span class="t">${esc(l.t)}<small>${ar(l.q.length)} سؤال</small></span>${b!=null?`<span class="s">✓ ${ar(b)}/${ar(l.q.length)}</span>`:''}</button>`}).join('')).join('')}
+   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map((l,li)=>{const cy=LS.get('cyc-'+l.id,0);return `<button class="item" data-l="${l.id}"><span class="n">${ar(li+1)}</span><span class="t">${esc(l.t)}</span>${cy?`<span class="s">✓ أكملته</span>`:''}</button>`}).join('')).join('')}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>viewSubject(g,s,b.dataset.tb));
@@ -536,6 +539,14 @@ async function startQuiz(d,set,kind,mode){
   else set.q.forEach(q=>items.push(q));
   Q={d,set,kind,mode:mode||'full',items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
   app.innerHTML='<div class="spin"></div>';$('#nav').hidden=true;
+  if(kind==='bank'){let r;
+    try{r=await rpc('ufuq_ex_bank_state',{p_set:set.id})}catch(e){$('#nav').hidden=false;
+      if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
+      toast('تعذّر فتح الدرس، تأكد من الاتصال');go(TAB);return}
+    if(r.restarted){LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);toast('🔄 بدأت جولة جديدة في هذا الدرس')}
+    Q.live=true;Q.pts=0;Q.miss=[];Q.key=[];Q.bi=0;
+    Q.bq=items.map((_,k)=>({k})).filter(x=>!r.st[x.k]);if(!Q.bq.length)Q.bq=items.map((_,k)=>({k}));
+    drawB();return}
   try{Q.att=await rpc('ufuq_ex_start',{p_set:set.id})}catch(e){
     $('#nav').hidden=false;
     if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
@@ -586,13 +597,28 @@ function explain(q,c){
   if(/^(صح|خطأ|صواب|True|False)$/i.test(ans)) return `العبارة ${/^(صح|صواب|True)$/i.test(ans)?'صحيحة ✓':'خاطئة ✗'}: ${q.q}`;
   return (en?'Remember: ':'تذكّر: ')+q.q.replace(/[؟?:]\s*$/,'')+(en?' → ':' ← ')+ans;
 }
+function plusOne(el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus1';d.textContent='+١ ⭐';
+  d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+  const pc=$('#ptc');if(pc){pc.classList.remove('bump');void pc.offsetWidth;pc.classList.add('bump')}}
+function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.miss)];
+  LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);
+  app.innerHTML=`<div class="scr"><div class="top"><h3>أحسنت! 🎉</h3></div><div class="wrap">
+   <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">أنهيت كل أسئلة هذا الدرس</div>
+    <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>
+    <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME?ME.contest_points:0)}</div></div>
+   ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div><div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
+   <button class="btn" id="again" style="width:100%">🔄 ابدأ الدرس من جديد</button>
+   <button class="btn ghost" id="back" style="width:100%;margin-top:8px">رجوع للدروس</button></div></div>`;
+  $('#again').onclick=()=>startQuiz(d,set,'bank');
+  $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,'bank');refreshMe().catch(()=>{})};
+}
 function drawB(){
   const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q), EX=Q.kind==='exam', sec=EX?set.sec[q.si]:null;
   const done=bq.slice(0,bi).length, tot=bq.length;
   let ord=q.o.map((_,j)=>j);
   if(cur.rep){for(let t=0;t<12;t++){const o=ord.slice().sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i)&&(o.join()!==(cur.prev||''))){ord=o;break}}cur.prev=ord.join()}
-  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3><span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span></div>
-   <div class="qbar"><i style="width:${done/tot*100}%"></i></div><div class="wrap">
+  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3>${Q.live?`<span class="ptc" id="ptc">⭐ ${ar(Q.pts)}</span>`:`<span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span>`}</div>
+   ${Q.live?'':`<div class="qbar"><i style="width:${done/tot*100}%"></i></div>`}<div class="wrap">
    ${sec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
      ${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
@@ -605,12 +631,17 @@ function drawB(){
   let lock=false;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
     if(lock)return;lock=true;const j=+b.dataset.j;b.classList.add('on');
-    let c=Q.key[cur.k];
-    if(!cur.rep){Q.ans[cur.k]=j;
+    let c=Q.key[cur.k], gotPt=0;
+    if(Q.live){let r=null;
+      for(let t=0;t<4&&!r;t++){try{r=await rpc('ufuq_ex_bank_answer',{p_set:set.id,p_i:cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
+      if(!r){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}
+      c=r.c;Q.key[cur.k]=c;gotPt=r.pt;if(!cur.rep){Q.ans[cur.k]=j;if(j!==c)Q.miss.push(cur.k)}
+      if(gotPt){Q.pts++;if(ME){ME.contest_points=(ME.contest_points||0)+1;ME.points=(ME.points||0)+1}const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);plusOne(b)}}
+    else if(!cur.rep){Q.ans[cur.k]=j;
       if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
     b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
     app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
-    const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length)submitQ();else{drawB();scrollTo(0,0)}};
+    const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length){if(Q.live)bankDone();else submitQ()}else{drawB();scrollTo(0,0)}};
     if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q&&Q.bi===bi)next()},800);return}
     const nrep=EX?9:(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
@@ -620,7 +651,8 @@ function drawB(){
     if(navigator.vibrate)navigator.vibrate([40,40,40]);
     $('#bnext').onclick=next;fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
-  $('#qx').onclick=()=>{const na=Q.ans.filter(a=>a!=null).length;
+  $('#qx').onclick=()=>{if(Q.live){stopSpeak();const p=Q.pts;Q=null;$('#nav').hidden=false;toast(p?`حُفظت نقاطك (+${ar(p)}) وتقدّمك، وتكمل من حيث توقفت`:'حُفظ تقدّمك، وتكمل من حيث توقفت');go(TAB);return}
+    const na=Q.ans.filter(a=>a!=null).length;
     if(!EX&&na>0){if(confirm(`إنهاء الدرس الآن؟ ستُحفظ نقاط الأسئلة التي أجبت عنها (${ar(na)} سؤال).`)){stopSpeak();Q.part=true;submitQ()}return}
     if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
