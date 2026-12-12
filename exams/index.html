@@ -439,6 +439,8 @@ async function viewExams(){
 </div></div>`;
   bindExamCards();
 }
+function lbest(l){if(l.old&&!LS.get('mg-'+l.id,0)){let t=null;for(const o of l.old)for(const id of [o,o+'-1',o+'-2',o+'-3',o+'-4',o+'-5']){const v=LS.get('best-'+id,null);if(v!=null)t=(t||0)+v}
+  if(t!=null)LS.set('best-'+l.id,Math.min(t,l.q.length));LS.set('mg-'+l.id,1)}return LS.get('best-'+l.id,null)}
 function examCard(s,e){const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
 function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const tx=b.textContent;b.textContent='جارٍ التحميل…';try{const d=await getSubject(+b.dataset.g,b.dataset.s);const set=d.exams.find(x=>x.id===b.dataset.e);if(!set)throw 0;examMode(d,set)}catch(e){b.disabled=false;b.textContent=tx;toast('تعذّر فتح الامتحان، تأكد من الاتصال وحاول مرة أخرى')}})}
 function examMode(d,set){
@@ -459,7 +461,7 @@ async function viewSubject(g,s,tab){
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button></div>
    ${tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">امتحان هذه المادة قيد الإعداد ويصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب.</div>'):
-   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map(l=>{const b=LS.get('best-'+l.id,null);return `<button class="item" data-l="${l.id}"><span class="n">${ar(l.q.length)}</span><span class="t">${esc(l.t)}<small>${ar(l.q.length)} سؤال</small></span>${b!=null?`<span class="s">✓ ${ar(b)}/${ar(l.q.length)}</span>`:''}</button>`}).join('')).join('')}
+   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map(l=>{const b=lbest(l);return `<button class="item" data-l="${l.id}"><span class="n">${ar(l.q.length)}</span><span class="t">${esc(l.t)}<small>${ar(l.q.length)} سؤال</small></span>${b!=null?`<span class="s">✓ ${ar(b)}/${ar(l.q.length)}</span>`:''}</button>`}).join('')).join('')}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>viewSubject(g,s,b.dataset.tb));
@@ -618,7 +620,9 @@ function drawB(){
     if(navigator.vibrate)navigator.vibrate([40,40,40]);
     $('#bnext').onclick=next;fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
-  $('#qx').onclick=()=>{if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
+  $('#qx').onclick=()=>{const na=Q.ans.filter(a=>a!=null).length;
+    if(!EX&&na>0){if(confirm(`إنهاء الدرس الآن؟ ستُحفظ نقاط الأسئلة التي أجبت عنها (${ar(na)} سؤال).`)){stopSpeak();Q.part=true;submitQ()}return}
+    if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
   $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+'. '+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};
 }
@@ -630,7 +634,7 @@ async function submitQ(){
   catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.bq){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
   const before=ME?ME.rank_oman:null; if(r.me) ME=r.me;
   const prev=LS.get('best-'+set.id,null); if(prev==null||r.correct>prev) LS.set('best-'+set.id,r.correct);
-  const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c);
+  const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c&&!(Q.part&&x.y==null));
   const pct=Math.round(r.correct/r.total*100);
   const en=Q.dir==='ltr';
   app.innerHTML=`<div class="scr"><div class="top"><h3>النتيجة</h3></div><div class="wrap">
