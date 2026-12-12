@@ -352,7 +352,7 @@ async function viewAch(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">كل إجابة صحيحة في البنك أو الامتحانات نقطة، وكل دقيقتين من فيديوهات الحل نقطة.</div></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">كل إجابة صحيحة في البنك أو الامتحانات نقطة، وكل ٣٠ ثانية من الفيديوهات والمشاهد نقطة.</div></div>
    ${BTN.map((t,ti)=>`<h2 style="margin-top:14px">${t} <small class="muted" style="font-size:13px">وسام ${BMT[ti]}</small></h2><div class="bgrid">${BT.slice(ti*10,ti*10+10).map((p,j)=>{const i=ti*10+j,h=have.has(i+1);return `<div class="bdg ${h?'':'lock'}"><img src="${bImg(i)}" alt="" loading="lazy"><span class="lv">${ar(bLv(i))}</span><b>المستوى ${ar(bLv(i))}</b><small>${h?'✓ '+new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):ar(p)+' نقطة'}</small></div>`}).join('')}</div>`).join('')}
   </div></div>`;
 }
@@ -596,7 +596,7 @@ async function getVids(){if(!VIDS)VIDS=await (await fetch('data/videos.json?v='+
 async function getDone(){if(!VDONE){try{VDONE=new Set(await rpc('ufuq_ex_my_videos'))}catch(e){VDONE=new Set()}}return VDONE}
 function loadYT(){return new Promise(r=>{if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=()=>r();if(!document.getElementById('ytapi')){const t=document.createElement('script');t.id='ytapi';t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}})}
 function stopVid(){if(VT){clearInterval(VT);VT=null}if(YTP){try{YTP.destroy()}catch(e){}YTP=null}VCUR=null}
-const VNOTE='⭐ كل دقيقتين تشاهدهما من أي فيديو = نقطة في المسابقة (حتى ٦٠ نقطة في اليوم).';
+const VNOTE='⭐ كل ٣٠ ثانية تشاهدها من أي فيديو = نقطة في المسابقة (حتى ١٢٠ نقطة في اليوم).';
 async function viewVideos(){
   app.innerHTML='<div class="spin"></div>';
   const [V,idx,done]=await Promise.all([getVids(),getIndex(),getDone()]);
@@ -632,15 +632,15 @@ async function playVideos(g,s,vid,title){
   const tick=async()=>{if(busy)return;busy=true;
     try{const r=await rpc('ufuq_ex_video_tick',{p_vid:vid});
       if(r.awarded){got+=r.awarded;done.add(vid);if(r.me)ME=Object.assign(ME,r.me);toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2600)}
-      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (٦٠ نقطة). تُحتسب نقاط جديدة غدًا')}
-      else if(r.reason==='too_fast'){t=Math.max(0,t-20)}
+      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (١٢٠ نقطة). تُحتسب نقاط جديدة غدًا')}
+      else if(r.reason==='too_fast'){t=Math.max(0,t-5)}
     }catch(e){if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')}
     busy=false;const vp=$('#vpt');if(vp)vp.textContent=got?'⭐ +'+ar(got)+' نقطة':''};
   VT=setInterval(()=>{
     if(!YTP||!YTP.getPlayerState||YTP.getPlayerState()!==1)return;
     if(!armed){armed=true;tick();return}
-    t+=1;const r=t%120;const pb=$('#vpb');if(pb)pb.style.width=(r/120*100)+'%';
-    const st=$('#vst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':'النقطة التالية بعد '+ar(Math.floor((120-r)/60))+':'+ar(String((120-r)%60).padStart(2,'0'));
+    t+=1;const r=t%30;const pb=$('#vpb');if(pb)pb.style.width=(r/30*100)+'%';
+    const st=$('#vst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':'النقطة التالية بعد '+ar(30-r)+' ث';
     if(r===0)tick();
   },1000);
 }
@@ -648,7 +648,7 @@ function vState(){}
 
 /* ---------------- المشاهد: حوار صفّي بالأصوات، نقطة لكل دقيقة ---------------- */
 const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
-const SNOTE='⭐ كل دقيقة تشاهدها من المشاهد = نقطة في المسابقة (حتى ٦٠ نقطة في اليوم).';
+const SNOTE='⭐ كل ٣٠ ثانية تشاهدها من المشاهد = نقطة في المسابقة (حتى ١٢٠ نقطة في اليوم).';
 let SCN=null, SA=null, ST=null;
 async function getScenes(){if(!SCN){try{SCN=await (await fetch('data/scenes.json?v='+Date.now())).json()}catch(e){SCN={}}}return SCN}
 function stopScene(){if(ST){clearInterval(ST);ST=null}if(SA){try{SA.pause();SA.ontimeupdate=SA.onplay=SA.onpause=SA.onended=null}catch(e){}SA=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
@@ -716,14 +716,14 @@ async function playScene(g,s,key){
   const tick=async()=>{if(busy)return;busy=true;
     try{const r=await rpc('ufuq_ex_scene_tick',{p_scene:key});
       if(r.awarded){got+=r.awarded;if(r.me)ME=Object.assign(ME,r.me);ACHP++;achCheck();toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2400)}
-      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (٦٠ نقطة). تُحتسب نقاط جديدة غدًا')}
-      else if(r.reason==='too_fast'){t=Math.max(0,t-10)}
+      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (١٢٠ نقطة). تُحتسب نقاط جديدة غدًا')}
+      else if(r.reason==='too_fast'){t=Math.max(0,t-5)}
     }catch(e){if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')}
     busy=false};
   ST=setInterval(()=>{if(!SA||a.paused||a.ended)return;
     if(!armed){armed=true;tick();return}
-    t++;const r=t%60;
-    const st=$('#sst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':(got?`⭐ +${ar(got)} · `:'')+'النقطة التالية بعد '+ar(60-r)+' ث';
+    t++;const r=t%30;
+    const st=$('#sst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':(got?`⭐ +${ar(got)} · `:'')+'النقطة التالية بعد '+ar(30-r)+' ث';
     if(r===0)tick()},1000);
 }
 
