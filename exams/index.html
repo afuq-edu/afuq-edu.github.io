@@ -228,7 +228,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|Line\/|; wv\)/i.test(navigator.userAgent);
 const isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
 let deferredPrompt=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
-if('serviceWorker' in navigator){let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}
+if('serviceWorker' in navigator){let rl=false;const had=!!navigator.serviceWorker.controller;const t0=Date.now();let pend=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;if(Date.now()-t0<4000){rl=true;location.reload()}else pend=true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&pend&&!rl){let busy=false;try{busy=!!Q}catch(e){}if(!busy){rl=true;location.reload()}}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}
 
 /* ---------------- الصوت: حمدان للعربي، وصوت إنجليزي ---------------- */
 let curAudio=null, voices=[];
@@ -433,14 +433,14 @@ async function viewExams(){
   const idx=await getIndex();
   app.innerHTML='<div class="spin"></div>';
   const subs=(idx[ME.grade]||[]).filter(s=>s.ne);
-  const L=[];for(const s of subs){const d=await getSubject(ME.grade,s.s);d.exams.forEach(e=>L.push([s,e]))}
+  const L=[];for(const s of subs){const ex=s.ex||(await getSubject(ME.grade,s.s)).exams;ex.forEach(e=>L.push([s,e]))}
   app.innerHTML=`<div class="scr"><div class="top"><h3>📝 الامتحانات النهائية – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
   ${L.map(([s,e])=>examCard(s,e)).join('')||'<div class="card center muted">امتحانات صفك قيد الإعداد، وتصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب من الرئيسية.</div>'}
 </div></div>`;
   bindExamCards();
 }
 function examCard(s,e){const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
-function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const d=await getSubject(+b.dataset.g,b.dataset.s);examMode(d,d.exams.find(x=>x.id===b.dataset.e))})}
+function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const tx=b.textContent;b.textContent='جارٍ التحميل…';try{const d=await getSubject(+b.dataset.g,b.dataset.s);const set=d.exams.find(x=>x.id===b.dataset.e);if(!set)throw 0;examMode(d,set)}catch(e){b.disabled=false;b.textContent=tx;toast('تعذّر فتح الامتحان، تأكد من الاتصال وحاول مرة أخرى')}})}
 function examMode(d,set){
   stopSpeak();const n=set.sec.reduce((a,x)=>a+x.q.length,0);
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="mbk">→</button><h3 style="font-size:16px">${esc(set.t)}</h3></div><div class="wrap">
