@@ -254,9 +254,20 @@ audio{width:100%;margin-top:8px}
 <script>
 const SB_URL='https://jcfjicctftvsmtamvtof.supabase.co', SB_KEY='sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY';
 const PAY_NUM='76506037', PRICE='١ ريال عُماني', WA='96876506037';
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'afq-ex-auth'}});
+/* تخزين احتياطي: بعض الأجهزة (آيفون خاصة) يمتلئ فيها localStorage لهذا النطاق فيضيع الدخول بعد التسجيل؛ نحفظ أيضًا في الذاكرة وIndexedDB */
+const MEM={};let idbP=null;
+function idb(){return idbP||(idbP=new Promise(res=>{try{const r=indexedDB.open('afqx',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);setTimeout(()=>res(null),3000)}catch(e){res(null)}}))}
+async function idbGet(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function idbSet(k,v){const db=await idb();if(!db)return;try{const o=db.transaction('kv','readwrite').objectStore('kv');v==null?o.delete(k):o.put(v,k)}catch(e){}}
+async function idbAll(){const db=await idb();if(!db)return {};return new Promise(r=>{try{const o={},q=db.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else r(o)};q.onerror=()=>r(o)}catch(e){r({})}})}
+const STORE={getItem:async k=>{if(k in MEM)return MEM[k];try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return await idbGet(k)},
+  setItem:async(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){try{localStorage.removeItem(k)}catch(x){}}await idbSet(k,v)},
+  removeItem:async k=>{delete MEM[k];try{localStorage.removeItem(k)}catch(e){}await idbSet(k,null)}};
+const LSM={};
+async function hydrateLS(){const a=await idbAll();for(const k in a)if(k.startsWith('ls:'))LSM[k.slice(3)]=a[k]}
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'afq-ex-auth',storage:STORE}});
 const $=s=>document.querySelector(s), app=$('#app');
-const LS={get:(k,d)=>{try{const v=localStorage.getItem('afqx-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('afqx-'+k,JSON.stringify(v))}catch(e){}}};
+const LS={get:(k,d)=>{let v=null;try{v=localStorage.getItem('afqx-'+k)}catch(e){}if(v==null&&k in LSM)v=LSM[k];if(v==null)return d;try{return JSON.parse(v)}catch(e){return d}},set:(k,v)=>{const j=JSON.stringify(v);LSM[k]=j;try{localStorage.setItem('afqx-'+k,j)}catch(e){try{localStorage.removeItem('afqx-'+k)}catch(x){}}if(['code','accts','name','phone','grade','gender','av','toured','skipInstall','lastU'].includes(k))idbSet('ls:'+k,j)}};
 const AR='٠١٢٣٤٥٦٧٨٩', ar=n=>String(n).replace(/\d/g,d=>AR[d]);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GR={5:'الخامس',6:'السادس',7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر',11:'الحادي عشر',12:'الثاني عشر'};
@@ -353,16 +364,19 @@ async function saveAcct(){try{const {data:{session}}=await sb.auth.getSession();
 async function switchAcct(u){const a=LS.get('accts',[]).find(x=>x.u===u);if(!a)return;app.innerHTML='<div class="spin"></div>';
   await sb.auth.signOut().catch(()=>{});const {error}=await sb.auth.signInWithPassword({email:a.u,password:a.c});
   if(error){LS.set('accts',LS.get('accts',[]).filter(x=>x.u!==u));toast('تعذّر الدخول لهذا الحساب، ادخل برقم الهاتف والرمز');return boot()}
-  LS.set('code',a.c);ME=null;BHAVE=null;TAB='home';toast('أهلًا '+a.n.split(' ')[0]+' 👋');boot()}
+  LS.set('code',a.c);LS.set('lastU',a.u.split('@')[0]);ME=null;BHAVE=null;TAB='home';toast('أهلًا '+a.n.split(' ')[0]+' 👋');boot()}
 async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذا الجهاز؟ لكل طالب حسابه واشتراكه وإيصاله (١ ريال). يبقى حسابك محفوظًا وتعود إليه بزر «تبديل».'))return;
-  await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
+  await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});LS.set('lastU','');ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
 
 /* ---------------- البداية ---------------- */
 async function boot(){
   app.innerHTML='<div class="spin"></div>';
   if(!isStandalone()&&!LS.get('skipInstall',false)) return showInstall();
   if(!LS.get('toured',false)) return showTour();
-  const {data:{session}}=await sb.auth.getSession();
+  await hydrateLS().catch(()=>{});
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){const u=LS.get('lastU',''),c=LS.get('code','');
+    if(u&&c){const {data}=await sb.auth.signInWithPassword({email:`${u}@users.ufuq.invalid`,password:c}).catch(()=>({data:{}}));session=data&&data.session}}
   if(!session) return showJoin();
   try{await refreshMe()}catch(e){ME=null}
   if(!ME) return showJoin('profile');
@@ -447,7 +461,7 @@ function showJoin(mode){
       if(login){
         const code=$('#cd').value.trim().toLowerCase();
         let ok=false;
-        for(let n=1;n<=6&&!ok;n++){const {error}=await sb.auth.signInWithPassword({email:`${exUser(phone,n)}@users.ufuq.invalid`,password:code});ok=!error}
+        for(let n=1;n<=6&&!ok;n++){const {error}=await sb.auth.signInWithPassword({email:`${exUser(phone,n)}@users.ufuq.invalid`,password:code});ok=!error;if(ok)LS.set('lastU',exUser(phone,n))}
         if(!ok){er.textContent='الرقم أو الرمز غير صحيح';go.disabled=false;return}
         LS.set('code',code);await refreshMe().catch(()=>{});closeFull();boot();return;
       }
@@ -456,6 +470,8 @@ function showJoin(mode){
       if(!g){er.textContent='اختر صفك';go.disabled=false;return}
       LS.set('name',name);LS.set('phone',phone);LS.set('grade',g);LS.set('gender',gender);
       let {data:{session}}=await sb.auth.getSession();
+      if(!session){const pu=LS.get('lastU',''),pc=LS.get('code','');
+        if(pu&&pc&&pu.replace(/_\d$/,'')==='ex'+phone){const {data}=await sb.auth.signInWithPassword({email:`${pu}@users.ufuq.invalid`,password:pc}).catch(()=>({data:{}}));session=data&&data.session}}
       if(!session){
         const code=genCode();
         let user=null;
@@ -469,7 +485,7 @@ function showJoin(mode){
         if(!user){er.innerHTML='سُجّل على هذا الرقم ٦ حسابات، وهو الحد الأقصى. تواصل معنا واتساب '+PAY_NUM;go.disabled=false;return}
         const {error}=await sb.auth.signInWithPassword({email:`${user}@users.ufuq.invalid`,password:code});
         if(error){er.textContent='تعذّر الدخول، حاول مرة أخرى';go.disabled=false;return}
-        LS.set('code',code);
+        LS.set('code',code);LS.set('lastU',user);
       }
       LS.set('av',av);ME=await rpc('ufuq_ex_register',{p_name:name,p_phone:phone,p_grade:g,p_gender:gender,p_avatar:av});
       closeFull();boot();
@@ -511,7 +527,7 @@ function showPay(fromMe){
     }catch(e){console.error(e);$('#er').textContent='تعذّر رفع الإيصال، حاول مرة أخرى';go.disabled=false;go.textContent='تفعيل وابدأ التدريب 🚀'}
   };
 }
-async function logout(){stopPoll();try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
+async function logout(){stopPoll();LS.set('lastU','');try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
 
 /* ---------------- الواجهة الرئيسية ---------------- */
 function startMain(){$('#nav').hidden=false;saveAcct();go(TAB||'home');claimBadges(true).catch(()=>{})}
