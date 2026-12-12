@@ -539,22 +539,25 @@ async function startQuiz(d,set,kind,mode){
   else set.q.forEach(q=>items.push(q));
   Q={d,set,kind,mode:mode||'full',items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
   app.innerHTML='<div class="spin"></div>';$('#nav').hidden=true;
-  if(kind==='bank'){let r;
+  if(kind==='bank'||Q.mode==='instant'){let r;
     try{r=await rpc('ufuq_ex_bank_state',{p_set:set.id})}catch(e){$('#nav').hidden=false;
       if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
       toast('تعذّر فتح الدرس، تأكد من الاتصال');go(TAB);return}
-    if(r.restarted){LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);toast('🔄 بدأت جولة جديدة في هذا الدرس')}
+    if(r.restarted)toast(kind==='exam'?'🔄 بدأت محاولة جديدة لهذا الامتحان':'🔄 بدأت جولة جديدة في هذا الدرس');else if(r.st.some(x=>x))toast('تكمل من حيث توقفت 👍');
     Q.live=true;Q.pts=0;Q.miss=[];Q.key=[];Q.bi=0;
     Q.bq=items.map((_,k)=>({k})).filter(x=>!r.st[x.k]);if(!Q.bq.length)Q.bq=items.map((_,k)=>({k}));
     drawB();return}
+  const sv=LS.get('exres-'+set.id,null);
+  if(sv&&sv.att&&sv.ans&&sv.ans.length===items.length&&Date.now()-sv.t<5*864e5){Q.att=sv.att;Q.ans=sv.ans;Q.i=Math.min(sv.i||0,items.length-1);toast('تكمل الامتحان من حيث توقفت 👍');drawQ();return}
   try{Q.att=await rpc('ufuq_ex_start',{p_set:set.id})}catch(e){
     $('#nav').hidden=false;
     if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
     toast('تعذّر بدء الاختبار، تأكد من الاتصال');go(TAB);return}
-  if(kind==='bank'||Q.mode==='instant'){Q.bq=items.map((_,k)=>({k}));Q.bi=0;Q.key=[];drawB()}else drawQ();
+  if(kind==='bank'||Q.mode==='instant'){Q.bq=items.map((_,k)=>({k}));Q.bi=0;Q.key=[];drawB()}else{saveQ();drawQ()}
 }
 const KEYS_AR='أبجدهوز', KEYS_EN='ABCDEFG';
-function drawQ(){
+function saveQ(){if(Q&&Q.kind==='exam'&&!Q.live&&Q.att)LS.set('exres-'+Q.set.id,{att:Q.att,ans:Q.ans,i:Q.i,t:Date.now()})}
+function drawQ(){saveQ();
   const {items,i,ans,set,kind}=Q, q=items[i], en=Q.dir==='ltr', sec=kind==='exam'?set.sec[q.si]:null;
   const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(q.q);
   const answered=ans.filter(a=>a!=null).length;
@@ -573,7 +576,7 @@ function drawQ(){
    <div class="dots">${items.map((_,j)=>`<button class="${ans[j]!=null?'a':''} ${j===i?'c':''}" data-d="${j}">${ar(j+1)}</button>`).join('')}</div>
    ${i<items.length-1?'<button class="btn ghost sm" id="fin2">تسليم الآن</button>':''}
   </div></div>`;
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{Q.ans[i]=+b.dataset.j;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{Q.ans[i]=+b.dataset.j;saveQ();app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
      const bar=app.querySelector('.qbar i');bar.style.width=(Q.ans.filter(a=>a!=null).length/items.length*100)+'%';
      app.querySelector(`[data-d="${i}"]`).classList.add('a');
      if(i<items.length-1) setTimeout(()=>{if(Q&&Q.i===i){Q.i++;stopSpeak();drawQ();scrollTo(0,0)}},380)});
@@ -582,7 +585,7 @@ function drawQ(){
   $('#prev').onclick=()=>{if(Q.i>0){Q.i--;stopSpeak();drawQ()}};
   const fin=()=>{const left=Q.ans.filter(a=>a==null).length;if(left&&!confirm(`بقي ${ar(left)} سؤال بلا إجابة. هل تريد التسليم؟`))return;submitQ()};
   const f1=$('#fin'),f2=$('#fin2'); if(f1)f1.onclick=fin; if(f2)f2.onclick=fin;
-  $('#qx').onclick=()=>{if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
+  $('#qx').onclick=()=>{saveQ();stopSpeak();Q=null;$('#nav').hidden=false;toast('حُفظت إجاباتك، وتكمل الامتحان من حيث توقفت عند عودتك');go(TAB)};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
   $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+(qen?'. ':'. ')+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};
 }
@@ -601,16 +604,17 @@ function plusOne(el){const r=el.getBoundingClientRect(),d=document.createElement
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
   const pc=$('#ptc');if(pc){pc.classList.remove('bump');void pc.offsetWidth;pc.classList.add('bump')}}
 function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.miss)];
-  LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);
+  if(Q.kind!=='exam')LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);
   app.innerHTML=`<div class="scr"><div class="top"><h3>أحسنت! 🎉</h3></div><div class="wrap">
-   <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">أنهيت كل أسئلة هذا الدرس</div>
+   <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">${Q.kind==='exam'?'أنهيت هذا الامتحان':'أنهيت كل أسئلة هذا الدرس'}</div>
     <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME?ME.contest_points:0)}</div></div>
    ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div><div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
-   <button class="btn" id="again" style="width:100%">🔄 ابدأ الدرس من جديد</button>
+   <button class="btn" id="again" style="width:100%">🔄 ${Q.kind==='exam'?'أعد الامتحان':'ابدأ الدرس من جديد'}</button>
    <button class="btn ghost" id="back" style="width:100%;margin-top:8px">رجوع للدروس</button></div></div>`;
-  $('#again').onclick=()=>startQuiz(d,set,'bank');
-  $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,'bank');refreshMe().catch(()=>{})};
+  const kd=Q.kind,md=Q.mode;
+  $('#again').onclick=()=>startQuiz(d,set,kd,md);
+  $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,kd==='exam'?'exam':'bank');refreshMe().catch(()=>{})};
 }
 function drawB(){
   const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q), EX=Q.kind==='exam', sec=EX?set.sec[q.si]:null;
@@ -664,6 +668,7 @@ async function submitQ(){
   let r;
   try{r=await rpc('ufuq_ex_submit',{p_attempt:Q.att,p_answers:ans.map(a=>a==null?-1:a)})}
   catch(e){toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.bq){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
+  if(Q.kind==='exam')LS.set('exres-'+set.id,null);
   const before=ME?ME.rank_oman:null; if(r.me) ME=r.me;
   const prev=LS.get('best-'+set.id,null); if(prev==null||r.correct>prev) LS.set('best-'+set.id,r.correct);
   const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c&&!(Q.part&&x.y==null));
