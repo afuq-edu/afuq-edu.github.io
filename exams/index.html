@@ -195,6 +195,23 @@ audio{width:100%;margin-top:8px}
 .fb .h{color:var(--bad);font-weight:900;font-size:17px;margin-bottom:4px}.fb .r{color:var(--ok);font-weight:900}.fb .e{color:var(--ink);font-weight:600;font-size:15px;margin-top:6px;background:#fff;border-radius:10px;padding:8px 10px}
 .rep{display:inline-block;background:#fff4d6;color:#a46b00;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:8px}
 .avg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}.avg button{padding:0;border-radius:50%;background:#fff;border:3px solid transparent;aspect-ratio:1;overflow:hidden}.avg button img{width:100%;height:100%;object-fit:cover;display:block}.avg button.on{border-color:var(--teal);box-shadow:0 0 0 3px #bfe6e2}
+.achbar{height:12px;border-radius:8px;background:#e6eeec;overflow:hidden;margin:8px 0 4px}.achbar i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#ffd36b);border-radius:8px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.bdg{background:#fff;border-radius:16px;padding:8px 4px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
+.bdg img{width:72px;height:72px;display:block;margin:0 auto}
+.bdg .lv{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.bdg b{display:block;font-size:12.5px;line-height:1.35;margin-top:2px}.bdg small{color:#7a8a88;font-size:11.5px}
+.bdg.lock img{filter:grayscale(1) brightness(1.15);opacity:.35}.bdg.lock .lv{opacity:.5}
+.cele{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,rgba(255,215,120,.55),rgba(10,30,40,.85));display:flex;align-items:center;justify-content:center;animation:fade .3s}
+.cele .bx{text-align:center;color:#fff;padding:20px;max-width:340px}
+.cele .md{width:200px;height:200px;margin:0 auto;position:relative;animation:medalIn 1s cubic-bezier(.2,1.6,.4,1)}
+.cele .md img{width:200px;height:200px;filter:drop-shadow(0 0 30px rgba(255,220,120,.9))}
+.cele .md .lv{position:absolute;top:84px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.cele h2{color:#ffd76b;margin:34px 0 4px;font-size:26px}.cele p{margin:4px 0 16px;font-size:17px}
+.cele .cf{position:absolute;top:-10%;font-size:24px;animation:fall linear forwards}
+@keyframes medalIn{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fall{to{transform:translateY(120vh) rotate(540deg)}}
+.acct{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef3f2}.acct img{width:40px;height:40px;border-radius:50%}.acct div{flex:1}
 </style>
 </head>
 <body>
@@ -204,6 +221,7 @@ audio{width:100%;margin-top:8px}
  <button data-t="race"><i>🏆</i>السباق</button>
  <button data-t="exams"><i>📝</i>الامتحانات</button>
  <button data-t="videos"><i>🎬</i>الفيديوهات</button>
+ <button data-t="ach"><i>🏅</i>إنجازاتي</button>
  <button data-t="me"><i>👤</i>حسابي</button>
 </div></div>
 <script src="supabase.js"></script>
@@ -247,7 +265,7 @@ function speak(btn,text,lang,mp3){
   if(btn.classList.contains('on')){stopSpeak();return}
   stopSpeak();btn.classList.add('on');
   const done=()=>btn.classList.remove('on');
-  if(mp3){curAudio=new Audio('media/'+mp3);curAudio.onended=done;curAudio.onerror=()=>{curAudio=null;tts()};curAudio.play().catch(tts);return}
+  if(mp3){curAudio=new Audio(/^https?:/.test(mp3)?mp3:'media/'+mp3);curAudio.onended=done;curAudio.onerror=()=>{curAudio=null;tts()};curAudio.play().catch(tts);return}
   tts();
   function tts(){
     if(!('speechSynthesis' in window)){done();toast('القراءة الصوتية غير متاحة في هذا المتصفح');return}
@@ -260,6 +278,44 @@ async function getIndex(){if(!INDEX){INDEX=await (await fetch('data/index.json?v
 async function getSubject(g,s){const k=g+'-'+s;if(!CACHE[k]){const it=(await getIndex())[g].find(x=>x.s===s);CACHE[k]=await (await fetch(`data/${k}.json?v=${it?it.v:Date.now()}`)).json()}return CACHE[k]}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
 async function refreshMe(){ME=await rpc('ufuq_ex_me');return ME}
+/* ---------------- الإنجازات ---------------- */
+const BT=[20,25,30,35,40,50,65,90,110,140,175,210,250,300,350,410,470,550,625,700,775,875,975,1050,1150,1300,1400,1550,1650,1800,1950,2100,2250,2400,2600,2750,2950,3100,3300,3500,3700,4000,4200,4400,4700,4900,5200,5400,5700,6000,6300,6500,6800,7100,7500,7800,8100,8400,8800,9100,9500,9900,10000,10500,11000,11500,12000,12250,12500,13000,13500,14000,14500,15000,15500,16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22500,23000,23500,24000,24500,25500,26000,26500,27500,28000,28500,29500,30000];
+const BTN=['المبتدئ','المجتهد','المثابر','المتميز','المتألق','البطل','النجم','العبقري','الأسطورة','سفير أفق'];
+const BMT=['النحاسي','البرونزي','الفضي','الذهبي','البلاتيني','الزمردي','الياقوتي','الياقوت الأزرق','الماسي','الأسطوري'];
+let BHAVE=null, ACHP=0, achBusy=false;
+const bTier=i=>Math.floor(i/10), bLv=i=>i%10+1;
+const bName=i=>`${BTN[bTier(i)]} ${BMT[bTier(i)]}`;
+const bImg=i=>`img/bd/t${bTier(i)+1}.webp`;
+async function claimBadges(show){const r=await rpc('ufuq_ex_badge_claim');BHAVE=new Map((r.have||[]).map(x=>[x[0],x[1]]));ACHP=r.points||0;if(show&&r.new&&r.new.length)celebrate(r.new);return r}
+function achCheck(){if(!BHAVE||achBusy)return;const nx=BT[BHAVE.size];if(nx!=null&&ACHP>=nx){achBusy=true;setTimeout(()=>claimBadges(true).catch(()=>{}).finally(()=>achBusy=false),400)}}
+function celebrate(nw){const top=Math.max(...nw)-1;const d=document.createElement('div');d.className='cele';
+  d.innerHTML=`<div class="bx"><div class="md"><img src="${bImg(top)}" alt=""><span class="lv">${ar(bLv(top))}</span></div><h2>🎉 وسام جديد!</h2><p><b>${bName(top)}</b> · المستوى ${ar(bLv(top))}<br><span style="font-size:14.5px;opacity:.9">وصلت إلى ${ar(BT[top])} نقطة${nw.length>1?` وحصلت على ${ar(nw.length)} أوسمة`:''}</span></p><button class="btn gold" id="cok">رائع! 🌟</button><button class="lnk" id="cgo" style="color:#fff;margin-top:8px">عرض إنجازاتي</button></div>`;
+  for(let k=0;k<26;k++){const c=document.createElement('span');c.className='cf';c.textContent=['🎉','⭐','✨','🏅','🎊'][k%5];c.style.left=Math.random()*100+'%';c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';d.appendChild(c)}
+  document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
+  d.querySelector('#cok').onclick=()=>d.remove();d.querySelector('#cgo').onclick=()=>{d.remove();if(!Q)go('ach')}}
+async function viewAch(){
+  app.innerHTML='<div class="spin"></div>';
+  try{await claimBadges(true)}catch(e){}
+  const have=BHAVE||new Map(), n=have.size, nx=BT[n], pv=n?BT[n-1]:0;
+  const pct=nx?Math.max(3,Math.min(100,Math.round((ACHP-pv)/(nx-pv)*100))):100;
+  app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
+   <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
+    ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
+    <div class="muted" style="font-size:12.5px;margin-top:6px">كل إجابة صحيحة في البنك أو الامتحانات نقطة، وكل دقيقتين من فيديوهات الحل نقطة.</div></div>
+   ${BTN.map((t,ti)=>`<h2 style="margin-top:14px">${t} <small class="muted" style="font-size:13px">وسام ${BMT[ti]}</small></h2><div class="bgrid">${BT.slice(ti*10,ti*10+10).map((p,j)=>{const i=ti*10+j,h=have.has(i+1);return `<div class="bdg ${h?'':'lock'}"><img src="${bImg(i)}" alt="" loading="lazy"><span class="lv">${ar(bLv(i))}</span><b>المستوى ${ar(bLv(i))}</b><small>${h?'✓ '+new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):ar(p)+' نقطة'}</small></div>`}).join('')}</div>`).join('')}
+  </div></div>`;
+}
+/* ---------------- حسابات الإخوة على الجهاز ---------------- */
+function acctList(){const a=LS.get('accts',[]);if(!a.length)return '';return `<div class="card"><b>👨‍👩‍👧 حسابات محفوظة على هذا الجهاز</b>${a.map(x=>`<div class="acct"><img src="${avatar(x.gd,x.av)}" alt=""><div><b>${esc(x.n)}</b><div class="muted" style="font-size:12.5px">الصف ${GR[x.g]||''}</div></div><button class="btn sm" style="width:auto" data-sw="${esc(x.u)}">دخول</button></div>`).join('')}</div>`}
+function bindAcctList(root){root.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{closeFull();switchAcct(b.dataset.sw)})}
+async function saveAcct(){try{const {data:{session}}=await sb.auth.getSession();const code=LS.get('code','');if(!session||!code||!ME)return;
+  const a=LS.get('accts',[]).filter(x=>x.u!==session.user.email);a.unshift({u:session.user.email,c:code,n:ME.name,g:ME.grade,gd:ME.gender,av:ME.avatar});LS.set('accts',a.slice(0,6))}catch(e){}}
+async function switchAcct(u){const a=LS.get('accts',[]).find(x=>x.u===u);if(!a)return;app.innerHTML='<div class="spin"></div>';
+  await sb.auth.signOut().catch(()=>{});const {error}=await sb.auth.signInWithPassword({email:a.u,password:a.c});
+  if(error){LS.set('accts',LS.get('accts',[]).filter(x=>x.u!==u));toast('تعذّر الدخول لهذا الحساب، ادخل برقم الهاتف والرمز');return boot()}
+  LS.set('code',a.c);ME=null;BHAVE=null;TAB='home';toast('أهلًا '+a.n.split(' ')[0]+' 👋');boot()}
+async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذا الجهاز؟ لكل طالب حسابه واشتراكه وإيصاله (١ ريال). يبقى حسابك محفوظًا وتعود إليه بزر «تبديل».'))return;
+  await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
 
 /* ---------------- البداية ---------------- */
 async function boot(){
@@ -320,7 +376,8 @@ const normPhone=p=>String(p||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/\
 function showJoin(mode){
   let gender=LS.get('gender','m'), grade=LS.get('grade',''), av=LS.get('av',null);
   const login=mode==='login';
-  full(`<div class="hero" style="height:170px;border-radius:0 0 28px 28px"></div><div class="wrap" style="margin-top:-40px;position:relative">
+  const jd=full(`<div class="hero" style="height:170px;border-radius:0 0 28px 28px"></div><div class="wrap" style="margin-top:-40px;position:relative">
+   ${mode==='profile'?'':acctList()}
    <div class="card">
    ${login?`<h2 class="center">الدخول بحسابي</h2>
      <div class="fld"><label>رقم الهاتف</label><input id="ph" inputmode="numeric" maxlength="12" placeholder="9xxxxxxx" dir="ltr"></div>
@@ -338,6 +395,7 @@ function showJoin(mode){
    </div></div>`);
   const bindAv=()=>document.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=()=>{av=+b.dataset.av;document.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b))});
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));if(av&&(av%2===1)!==(gender==='m'))av=null;$('#avbox').innerHTML=avGrid(gender,av);bindAv()});bindAv();
+  bindAcctList(jd);
   const sw=$('#sw'); if(sw) sw.onclick=()=>showJoin(login?null:'login');
   const er=$('#er'), go=$('#go');
   go.onclick=async()=>{
@@ -395,7 +453,8 @@ function showPay(fromMe){
     <button class="btn gold" id="go" disabled>تفعيل وابدأ التدريب 🚀</button>
     <p class="muted center" style="font-size:13px;line-height:1.7">يفتح البرنامج فورًا بعد رفع الإيصال، ونراجع الإيصالات تباعًا. للاستفسار: <a href="https://wa.me/${WA}" target="_blank">واتساب ${PAY_NUM}</a></p>
    </div>
-   ${fromMe?'':'<div class="center"><button class="lnk" id="out">تسجيل الخروج</button></div>'}</div>`);
+   ${fromMe?'':acctList().replace('حسابات محفوظة على هذا الجهاز','العودة إلى حساب آخر على هذا الجهاز')+'<div class="center"><button class="lnk" id="out">تسجيل الخروج</button></div>'}</div>`);
+  if(!fromMe) bindAcctList(document.querySelector('.full'));
   let blob=null;
   $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await compress(f);const pv=$('#pv');pv.src=URL.createObjectURL(blob);pv.hidden=false;$('#go').disabled=false;$('#go').click()}catch(x){$('#er').textContent='تعذّر قراءة الصورة، جرّب صورة أخرى'}};
   const cl=$('#cl'); if(cl) cl.onclick=closeFull;
@@ -412,13 +471,13 @@ function showPay(fromMe){
     }catch(e){console.error(e);$('#er').textContent='تعذّر رفع الإيصال، حاول مرة أخرى';go.disabled=false;go.textContent='تفعيل وابدأ التدريب 🚀'}
   };
 }
-async function logout(){stopPoll();await sb.auth.signOut();ME=null;closeFull();boot()}
+async function logout(){stopPoll();try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
 
 /* ---------------- الواجهة الرئيسية ---------------- */
-function startMain(){$('#nav').hidden=false;go(TAB||'home')}
+function startMain(){$('#nav').hidden=false;saveAcct();go(TAB||'home');claimBadges(true).catch(()=>{})}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function go(t){TAB=t;stopPoll();stopSpeak();stopVid();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
-  ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,me:viewMe})[t]()}
+  ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,ach:viewAch,me:viewMe})[t]()}
 function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender,ME.avatar)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
  <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>`}
 async function viewHome(){
@@ -640,7 +699,7 @@ function drawB(){
       for(let t=0;t<4&&!r;t++){try{r=await rpc('ufuq_ex_bank_answer',{p_set:set.id,p_i:cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
       if(!r){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}
       c=r.c;Q.key[cur.k]=c;gotPt=r.pt;if(!cur.rep){Q.ans[cur.k]=j;if(j!==c)Q.miss.push(cur.k)}
-      if(gotPt){Q.pts++;if(ME){ME.contest_points=(ME.contest_points||0)+1;ME.points=(ME.points||0)+1}const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);plusOne(b)}}
+      if(gotPt){Q.pts++;if(ME){ME.contest_points=(ME.contest_points||0)+1;ME.points=(ME.points||0)+1}ACHP++;achCheck();const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);plusOne(b)}}
     else if(!cur.rep){Q.ans[cur.k]=j;
       if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
     b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
@@ -719,8 +778,10 @@ async function drawBoard(){
 }
 
 /* ---------------- حسابي ---------------- */
+let CUR_EMAIL='';
 async function viewMe(){
   try{await refreshMe()}catch(e){}
+  try{const {data:{session}}=await sb.auth.getSession();CUR_EMAIL=session?session.user.email:'';saveAcct()}catch(e){}
   const st=!ME.active&&ME.status!=='rejected'&&ME.paid_until?['no','انتهى الاشتراك']:{approved:['ok','مفعّل ✓'],pending:['wait','مفعّل – الإيصال قيد المراجعة'],rejected:['no','الإيصال مرفوض'],new:['no','غير مفعّل']}[ME.status];
   const code=LS.get('code','');
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
@@ -733,12 +794,16 @@ async function viewMe(){
     ${code?`<div class="row"><code style="font-size:20px;direction:ltr;background:#f3f8f7;padding:8px 12px;border-radius:10px;flex:1;text-align:center;letter-spacing:1px">${esc(code)}</code><button class="btn sm" style="width:auto" id="cp">نسخ</button></div>`:'<p class="muted">الرمز محفوظ على الجهاز الذي سجّلت منه.</p>'}</div>
    <div class="card"><b>🙂 صورتي</b><div class="muted" style="font-size:13px">اختر الصورة التي تظهر لك في السباق</div><div id="avbox">${avGrid(ME.gender,ME.avatar)}</div></div>
    <div class="card"><div class="row" style="justify-content:space-between;font-weight:800"><span>🎓 صفك: الصف ${GR[ME.grade]}</span><span class="muted" style="font-size:12.5px">ثابت للاشتراك</span></div><div class="muted" style="font-size:13px;margin-top:6px">إن سجّلت الصف خطأ، تواصل معنا على واتساب ${PAY_NUM} لتصحيحه.</div></div>
+   <div class="card"><b>👨‍👩‍👧 الإخوة على هذا الجهاز</b><div class="muted" style="font-size:13px;margin:4px 0">لكل طالب حسابه واشتراكه، وتنتقل بينهم بضغطة.</div>
+    ${LS.get('accts',[]).filter(a=>a.u!==CUR_EMAIL).map(a=>`<div class="acct"><img src="${avatar(a.gd,a.av)}" alt=""><div><b>${esc(a.n)}</b><div class="muted" style="font-size:12.5px">الصف ${GR[a.g]||''}</div></div><button class="btn sm" style="width:auto" data-sw="${esc(a.u)}">تبديل</button></div>`).join('')}
+    <button class="btn ghost sm" id="addsib" style="margin-top:8px">➕ إضافة أخ أو أخت</button></div>
    <button class="btn ghost" id="tour" style="margin-bottom:10px">🧭 جولة في الأقسام</button>
    ${!isStandalone()?'<button class="btn ghost" id="inst" style="margin-bottom:10px">📲 تثبيت التطبيق</button>':''}
    <a class="btn ghost" style="text-align:center;text-decoration:none;margin-bottom:10px" href="https://wa.me/${WA}" target="_blank">💬 تواصل معنا واتساب</a>
    <div class="center"><button class="lnk" id="out" style="color:var(--bad)">تسجيل الخروج</button></div>
   </div></div>`;
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
+  app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>switchAcct(b.dataset.sw));$('#addsib').onclick=addSibling;
   app.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=async()=>{const a=+b.dataset.av;app.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b));
     try{ME=await rpc('ufuq_ex_register',{p_name:ME.name,p_phone:ME.phone,p_grade:ME.grade,p_gender:ME.gender,p_avatar:a});LS.set('av',a);toast('تم تغيير صورتك');const h=app.querySelector('.hero img');if(h)h.src=avatar(ME.gender,a)}catch(e){toast('تعذّر الحفظ')}});
   const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code);toast('تم نسخ الرمز')};
