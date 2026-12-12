@@ -302,25 +302,42 @@ let AUD=null,SCA=null,UNL=false;
 function unlockAudio(){if(UNL)return;UNL=true;try{AUD=new Audio(SIL);AUD.play().catch(()=>{});SCA=new Audio(SIL);SCA.play().catch(()=>{})}catch(e){}
   try{if('speechSynthesis' in window&&isIOS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 addEventListener('pointerdown',unlockAudio,{capture:true});addEventListener('touchend',unlockAudio,{capture:true});addEventListener('click',unlockAudio,{capture:true});
-const autoRead=()=>LS.get('autoread',true);
-function autoSpeak(){if(!autoRead())return;setTimeout(()=>{const b=document.getElementById('spk');if(b&&!b.classList.contains('on'))b.click()},380)}
-function autoBtn(){return `<button class="spk sm-a" id="autoR" title="القراءة التلقائية">${autoRead()?'🔁':'🔇'}</button>`}
-function bindAuto(){const b=document.getElementById('autoR');if(b)b.onclick=()=>{const v=!autoRead();LS.set('autoread',v);b.textContent=v?'🔁':'🔇';toast(v?'القراءة التلقائية مفعّلة: يُقرأ كل سؤال وحده':'أوقفت القراءة التلقائية، اضغط 🔊 للاستماع');if(!v)stopSpeak();else autoSpeak()}}
-function stopSpeak(){if(curAudio){curAudio.pause();curAudio=null}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.spk.on').forEach(b=>b.classList.remove('on'))}
-function speak(btn,text,lang,mp3){
+const autoRead=()=>true; /* القراءة إجبارية فور ظهور السؤال، وزر 🔊 للإعادة */
+function autoSpeak(){setTimeout(()=>{const b=document.getElementById('spk');if(b&&!b.classList.contains('on'))b.click()},380)}
+function autoBtn(){return ''}
+function bindAuto(){}
+function stopSpeak(){SPQ++;if(curAudio){curAudio.pause();curAudio=null}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.spk.on').forEach(b=>b.classList.remove('on'))}
+let SPQ=0;
+const hasAr=t=>/[؀-ۿ]/.test(t);
+/* أجزاء القراءة: كل جزء بلغته (سؤال إنجليزي وخيارات عربية يُقرأ كلٌّ بصوته) */
+function qSegs(q,qen){
+  const segs=[{t:q.q,l:hasAr(q.q)?'ar':'en'}];
+  q.o.forEach((o,j)=>{o=String(o);const l=hasAr(o)?'ar':(/[A-Za-z]/.test(o)?'en':(qen?'en':'ar'));
+    const dk=qen?'en':'ar', key=l===dk?(l==='ar'?KEYS_AR[j]+'، ':KEYS_EN[j]+', '):'';
+    segs.push({t:key+o,l})});
+  const out=[];for(const g of segs){const last=out[out.length-1];if(last&&last.l===g.l)last.t+=(g.l==='ar'?'. ':'. ')+g.t;else out.push({t:g.t,l:g.l})}
+  return out;
+}
+function speak(btn,segs,mp3){
   if(btn.classList.contains('on')){stopSpeak();return}
-  stopSpeak();btn.classList.add('on');
-  const done=()=>btn.classList.remove('on');
+  stopSpeak();btn.classList.add('on');const my=SPQ;
+  const done=()=>{if(my===SPQ)btn.classList.remove('on')};
+  if(typeof segs==='string')segs=[{t:segs,l:hasAr(segs)?'ar':'en'}];
   if(mp3){const src=/^https?:/.test(mp3)?mp3:'media/'+mp3;curAudio=AUD||new Audio();curAudio.onended=done;curAudio.onerror=()=>{curAudio=null;tts()};curAudio.src=src;curAudio.play().catch(()=>{curAudio=null;tts()});return}
   tts();
   function tts(){
     if(!('speechSynthesis' in window)){done();toast('القراءة الصوتية غير متاحة في هذا المتصفح');return}
-    const u=new SpeechSynthesisUtterance(text.replace(/[﴿﴾«»_]+/g,' '));u.lang=lang==='ar'?'ar-AE':'en-GB';if(!voices.length)loadVoices();const v=pickVoice(lang);if(v)u.voice=v;u.rate=lang==='ar'?.95:.9;
-    let st=false;u.onstart=()=>{st=true};u.onend=done;u.onerror=done;window._utt=u;
-    try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
-    const go=()=>{if(!btn.classList.contains('on'))return;speechSynthesis.speak(u);
-      setTimeout(()=>{if(!st&&btn.classList.contains('on')&&!speechSynthesis.speaking){done();toast(lang==='ar'?'لا يوجد صوت عربي مثبّت في هذا الجهاز للقراءة. أسئلة الامتحانات تُقرأ بصوت حمدان المسجّل.':'No English voice is installed on this device.',4200)}},2500)};
-    if(isIOS)go();else setTimeout(go,150);
+    let st=false,k=0;
+    const next=()=>{if(my!==SPQ)return;if(k>=segs.length){done();return}
+      const g=segs[k++];const u=new SpeechSynthesisUtterance(g.t.replace(/[﴿﴾«»_]+/g,' '));
+      u.lang=g.l==='ar'?'ar-AE':'en-GB';const v=pickVoice(g.l);if(v)u.voice=v;u.rate=g.l==='ar'?.95:.9;
+      u.onstart=()=>{st=true};u.onend=()=>setTimeout(next,g.l==='ar'?120:120);u.onerror=()=>setTimeout(next,60);window._utt=u;
+      speechSynthesis.speak(u)};
+    const go=()=>{if(my!==SPQ)return;try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}next();
+      setTimeout(()=>{if(my===SPQ&&!st&&!speechSynthesis.speaking){done();const ar=segs.some(g=>g.l==='ar');toast(ar?'لا يوجد صوت عربي مثبّت في هذا الجهاز للقراءة. أسئلة الامتحانات تُقرأ بصوت حمدان المسجّل.':'No English voice is installed on this device.',4200)}},2600)};
+    if(!voices.length)loadVoices();
+    if(!voices.length&&!isIOS){let fired=false;const f=()=>{if(fired)return;fired=true;loadVoices();go()};try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){}setTimeout(f,900)}
+    else if(isIOS)go();else setTimeout(go,150);
   }
 }
 
@@ -784,7 +801,7 @@ function drawQ(){saveQ();
   const f1=$('#fin'),f2=$('#fin2'); if(f1)f1.onclick=fin; if(f2)f2.onclick=fin;
   $('#qx').onclick=()=>{saveQ();stopSpeak();Q=null;$('#nav').hidden=false;toast('حُفظت إجاباتك، وتكمل الامتحان من حيث توقفت عند عودتك');go(TAB)};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
-  $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+(qen?'. ':'. ')+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};bindAuto();autoSpeak();
+  $('#spk').onclick=e=>{speak(e.currentTarget,qSegs(q,qen),q.tts)};bindAuto();autoSpeak();
 }
 
 /* بنك الأسئلة: تصحيح فوري، شرح بسيط عند الخطأ، ثم يعود السؤال مرة واحدة */
@@ -857,7 +874,7 @@ function drawB(){
     if(!EX&&na>0){if(confirm(`إنهاء الدرس الآن؟ ستُحفظ نقاط الأسئلة التي أجبت عنها (${ar(na)} سؤال).`)){stopSpeak();Q.part=true;submitQ()}return}
     if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
-  $('#spk').onclick=e=>{const keys=qen?KEYS_EN:KEYS_AR;const txt=q.q+'. '+q.o.map((o,j)=>(qen?keys[j]+', ':keys[j]+'، ')+o).join('. ');speak(e.currentTarget,txt,qen?'en':'ar',q.tts)};bindAuto();autoSpeak();
+  $('#spk').onclick=e=>{speak(e.currentTarget,qSegs(q,qen),q.tts)};bindAuto();autoSpeak();
 }
 async function submitQ(){
   const {items,ans,set}=Q;
