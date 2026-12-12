@@ -269,7 +269,12 @@ function speak(btn,text,lang,mp3){
   tts();
   function tts(){
     if(!('speechSynthesis' in window)){done();toast('القراءة الصوتية غير متاحة في هذا المتصفح');return}
-    const u=new SpeechSynthesisUtterance(text.replace(/[﴿﴾«»_]+/g,' '));u.lang=lang==='ar'?'ar-AE':'en-GB';const v=pickVoice(lang);if(v)u.voice=v;u.rate=lang==='ar'?.95:.9;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
+    const u=new SpeechSynthesisUtterance(text.replace(/[﴿﴾«»_]+/g,' '));u.lang=lang==='ar'?'ar-AE':'en-GB';if(!voices.length)loadVoices();const v=pickVoice(lang);if(v)u.voice=v;u.rate=lang==='ar'?.95:.9;
+    let st=false;u.onstart=()=>{st=true};u.onend=done;u.onerror=done;window._utt=u;
+    try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+    const go=()=>{if(!btn.classList.contains('on'))return;speechSynthesis.speak(u);
+      setTimeout(()=>{if(!st&&btn.classList.contains('on')&&!speechSynthesis.speaking){done();toast(lang==='ar'?'لا يوجد صوت عربي مثبّت في هذا الجهاز للقراءة. أسئلة الامتحانات تُقرأ بصوت حمدان المسجّل.':'No English voice is installed on this device.',4200)}},2500)};
+    if(isIOS)go();else setTimeout(go,150);
   }
 }
 
