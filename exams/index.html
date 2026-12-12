@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="أفق">
 <meta property="og:title" content="أفق: امتحانات الفصل الأول">
-<meta property="og:description" content="امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقطة لكل إجابة صحيحة، وجوائز قيّمة للمتفوقين">
+<meta property="og:description" content="امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقاط لكل إجابة صحيحة، وجوائز قيّمة للمتفوقين">
 <meta property="og:url" content="https://afuq-edu.github.io/exams/?s=2">
 <meta property="og:image" content="https://afuq-edu.github.io/exams/og.jpg?v=4">
 <meta property="og:image:secure_url" content="https://afuq-edu.github.io/exams/og.jpg?v=4">
@@ -125,6 +125,8 @@ h2{font-family:var(--f-d);font-size:21px;margin:6px 4px 10px}
 .spk.on{background:var(--gold);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .ptc{font-weight:800;color:#b7791f;background:#fff7e0;border-radius:20px;padding:4px 12px;white-space:nowrap}.ptc.bump{animation:pulse .5s}
+.mch{margin-inline-start:auto;font-size:12px;font-weight:800;background:#e6f6ec;color:#2b8a3e;border-radius:10px;padding:2px 8px;white-space:nowrap}.mch.g{background:#fff4d6;color:#b07800}.mch.n{background:#eef2f3;color:#6b7c7a}
+.plus1.new{color:#e8590c;font-size:30px}
 .plus1{position:absolute;transform:translateX(-50%);font-weight:900;font-size:26px;color:#2f9e44;pointer-events:none;z-index:99;animation:up1 1.1s ease-out forwards;text-shadow:0 2px 6px #fff}
 @keyframes up1{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-18px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 audio{width:100%;margin-top:8px}
@@ -279,7 +281,7 @@ let ME=null, INDEX=null, TAB='home', CACHE={}, POLL=null;
 const AR_D=d=>new Date(d).toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Muscat'});
 function left(d){let ms=new Date(d)-Date.now();if(ms<=0)return null;const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return dd?`${ar(dd)} يوم و${ar(hh)} ساعة`:hh?`${ar(hh)} ساعة و${ar(mm)} دقيقة`:`${ar(mm)} دقيقة`}
 function contestCard(){const c=ME&&ME.contest;if(!c)return '';const l=left(c.ends_at);
- return `<div class="prize"><div class="ph">🎁</div><div><b>${l?'مسابقة المتفوقين: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'جوائز قيّمة للمتفوقين، تُعلن بعد نهايتها '+AR_D(c.ends_at)+'. كل إجابة صحيحة = نقطة، وعند التساوي يتقدّم الأدقّ.':'تُعلن أسماء المتفوقين الفائزين بالجوائز قريبًا.'}</span></div></div>`}
+ return `<div class="prize"><div class="ph">🎁</div><div><b>${l?'مسابقة المتفوقين: تنتهي بعد '+l:'انتهت المسابقة'}</b><span style="font-size:13.5px;opacity:.95">${l?'جوائز قيّمة للمتفوقين، تُعلن بعد نهايتها '+AR_D(c.ends_at)+'. السؤال الجديد ٣ نقاط والتكرار نقطة، وإتقان الدرس +٢٠، وعند التساوي يتقدّم الأدقّ.':'تُعلن أسماء المتفوقين الفائزين بالجوائز قريبًا.'}</span></div></div>`}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -349,6 +351,33 @@ async function refreshMe(){ME=await rpc('ufuq_ex_me');return ME}
 /* ---------------- الإنجازات ---------------- */
 const BT=[20,25,30,35,40,50,65,90,110,140,175,210,250,300,350,410,470,550,625,700,775,875,975,1050,1150,1300,1400,1550,1650,1800,1950,2100,2250,2400,2600,2750,2950,3100,3300,3500,3700,4000,4200,4400,4700,4900,5200,5400,5700,6000,6300,6500,6800,7100,7500,7800,8100,8400,8800,9100,9500,9900,10000,10500,11000,11500,12000,12250,12500,13000,13500,14000,14500,15000,15500,16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22500,23000,23500,24000,24500,25500,26000,26500,27500,28000,28500,29500,30000];
 const BTN=['المبتدئ','المجتهد','المثابر','المتميز','المتألق','البطل','النجم','العبقري','الأسطورة','سفير أفق'];
+/* الإتقان: درس متقن = ٨٠٪ من أسئلته صحيحة من أول محاولة في جولة كاملة (+٢٠)، و٩٥٪ إتقان ذهبي (+١٠) */
+let MAST=null;const MBT=[1,3,5,10,15,25,40,60,80,100];
+async function loadMastery(){try{MAST=await rpc('ufuq_ex_my_mastery')}catch(e){MAST=MAST||{}}return MAST}
+const mCount=()=>Object.values(MAST||{}).filter(x=>x.m>=1).length;
+function mChip(id){const m=MAST&&MAST[id];if(!m)return '';return m.m>=2?`<span class="mch g">🌟 إتقان ذهبي ${ar(m.b)}٪</span>`:m.m>=1?`<span class="mch">✅ متقن ${ar(m.b)}٪</span>`:`<span class="mch n">إتقانك ${ar(m.b)}٪</span>`}
+function paintMastery(){document.querySelectorAll('.item[data-l]').forEach(b=>{let c=b.querySelector('.mch');const h=mChip(b.dataset.l);if(c)c.remove();if(h)b.insertAdjacentHTML('beforeend',h)})}
+function masteryPop(r,set){
+  const pct=r.pct||0, nm=r.nm||0;
+  if(!MAST)MAST={};const o=MAST[set.id]||{b:0,l:0,m:0};MAST[set.id]={b:Math.max(o.b,pct),l:pct,m:Math.max(o.m,r.lvl||0,pct>=95?2:pct>=80?1:0)};
+  const d=document.createElement('div');d.className='cele';let h;
+  const bi=r.lvl>=1?MBT.indexOf(nm):-1;
+  if(r.lvl>=1){
+    h=`<div class="md"><img src="img/bd/m${bi>=0?bi+1:Math.min(10,1+MBT.filter(t=>t<=nm).length-1||1)}.webp" alt=""></div>
+    <h2>${r.lvl===2?'🌟 إتقان ذهبي!':'🎉 أتقنت الدرس!'}</h2>
+    <p>«${esc(set.t||'')}»<br><b style="font-size:30px">${ar(pct)}٪</b><br><span style="font-size:15px">أجبت صحيحًا من أول محاولة عن ${ar(pct)}٪ من الأسئلة</span><br><b style="color:#ffd76b;font-size:20px">+${ar(r.bonus)} نقطة مكافأة الإتقان</b>
+    ${bi>=0?`<br><span style="font-size:15px">🏅 وسام جديد: <b>وسام الإتقان ${BMT[bi]}</b> (${ar(nm)} ${nm===1?'درس متقن':'دروس متقنة'})</span>`:`<br><span style="font-size:14px;opacity:.9">دروسك المتقنة: ${ar(nm)}</span>`}</p>`;
+  }else if(pct>=80){
+    h=`<div style="font-size:70px">✅</div><h2>ما زلت متقنًا!</h2><p>نسبة إتقانك في هذه الجولة <b>${ar(pct)}٪</b>${o.m<2?'<br><span style="font-size:15px">وصلْ إلى ٩٥٪ لتأخذ الإتقان الذهبي 🌟 و+١٠ نقاط</span>':''}</p>`;
+  }else{
+    h=`<div style="font-size:70px">💪</div><h2>نسبة إتقانك ${ar(pct)}٪</h2><p style="font-size:16px">أحسنت على إكمال الدرس! أعده مرة أخرى؛ يكفي <b>٨٠٪</b> صحيحًا من أول محاولة لتصبح <b>متقنًا</b> وتأخذ <b style="color:#ffd76b">+٢٠ نقطة</b> ووسام الإتقان.</p>`;
+  }
+  d.innerHTML=`<div class="bx">${h}<button class="btn gold" id="cok">${pct>=80?'رائع! 🌟':'سأحاول 👍'}</button></div>`;
+  if(pct>=80)for(let k=0;k<26;k++){const c=document.createElement('span');c.className='cf';c.textContent=['🎉','⭐','✨','✅','🎊'][k%5];c.style.left=Math.random()*100+'%';c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';d.appendChild(c)}
+  document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate(pct>=80?[60,40,120]:40)}catch(e){}
+  d.querySelector('#cok').onclick=()=>d.remove();
+  const mp=$('#mpct');if(mp)mp.innerHTML=`نسبة الإتقان في هذه الجولة: <b>${ar(pct)}٪</b>`;
+}
 const BMT=['النحاسي','البرونزي','الفضي','الذهبي','البلاتيني','الزمردي','الياقوتي','الياقوت الأزرق','الماسي','الأسطوري'];
 let BHAVE=null, ACHP=0, achBusy=false;
 const bTier=i=>Math.floor(i/10), bLv=i=>i%10+1;
@@ -363,13 +392,16 @@ function celebrate(nw){const top=Math.max(...nw)-1;const d=document.createElemen
   d.querySelector('#cok').onclick=()=>d.remove();d.querySelector('#cgo').onclick=()=>{d.remove();if(!Q)go('ach')}}
 async function viewAch(){
   app.innerHTML='<div class="spin"></div>';
-  try{await claimBadges(true)}catch(e){}
+  try{await Promise.all([claimBadges(true),loadMastery()])}catch(e){}
   const have=BHAVE||new Map(), n=have.size, nx=BT[n], pv=n?BT[n-1]:0;
   const pct=nx?Math.max(3,Math.min(100,Math.round((ACHP-pv)/(nx-pv)*100))):100;
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">كل إجابة صحيحة في البنك أو الامتحانات نقطة، وكل ٣٠ ثانية من الفيديوهات والمشاهد نقطة.</div></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">السؤال الجديد: ٣ نقاط إن أجبت صحيحًا من أول مرة (ونقطتان بعد خطأ)، والسؤال الذي تكرره نقطة، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات والمشاهد نقطة.</div></div>
+   ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
+   <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
+   <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
    ${BTN.map((t,ti)=>`<h2 style="margin-top:14px">${t} <small class="muted" style="font-size:13px">وسام ${BMT[ti]}</small></h2><div class="bgrid">${BT.slice(ti*10,ti*10+10).map((p,j)=>{const i=ti*10+j,h=have.has(i+1);return `<div class="bdg ${h?'':'lock'}"><img src="${bImg(i)}" alt="" loading="lazy"><span class="lv">${ar(bLv(i))}</span><b>المستوى ${ar(bLv(i))}</b><small>${h?'✓ '+new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):ar(p)+' نقطة'}</small></div>`}).join('')}</div>`).join('')}
   </div></div>`;
 }
@@ -428,7 +460,7 @@ const TOUR=[
  {bg:'img/hero.webp',big:'📚',t:'بنك أسئلة الكتاب',p:'آلاف الأسئلة من دروس كتبك، درسًا درسًا، لتراجع كل وحدة قبل الامتحان.'},
  {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ السؤال بصوت حمدان العربي، والأسئلة الإنجليزية بصوت إنجليزي.'},
  {bg:'img/hero.webp',big:'✅',t:'ملخص أخطائك',p:'بعد كل امتحان ترى أخطاءك والإجابة الصحيحة حتى لا تكرر الخطأ مرة أخرى.'},
- {bg:'img/map.webp',ch:'girlFull',t:'جوائز قيّمة للمتفوقين 🏆',p:'كل إجابة صحيحة = نقطة، وكل تكرار للامتحانات والبنك يزيد نقاطك. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، وتُعلن أسماء المتفوقين الفائزين بالجوائز بعد نهايتها.'}
+ {bg:'img/map.webp',ch:'girlFull',t:'جوائز قيّمة للمتفوقين 🏆',p:'السؤال الجديد = ٣ نقاط، وكل تكرار يزيد نقاطك نقطة، وإتقان الدرس (٨٠٪ صحيحًا من أول محاولة) = +٢٠ نقطة ووسام إتقان. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، وتُعلن أسماء المتفوقين الفائزين بالجوائز بعد نهايتها.'}
 ];
 function showTour(i=0){
   const s=TOUR[i], last=i===TOUR.length-1;
@@ -596,11 +628,12 @@ async function viewSubject(g,s,tab){
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button><button data-tb="scn" class="${tab==='scn'?'on':''}">🎭 المشاهد</button></div>
    ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">امتحان هذه المادة قيد الإعداد ويصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب.</div>'):
-   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map((l,li)=>{const cy=LS.get('cyc-'+l.id,0);return `<button class="item" data-l="${l.id}"><span class="n">${ar(li+1)}</span><span class="t">${esc(l.t)}</span>${cy?`<span class="s">✓ أكملته</span>`:''}</button>`}).join('')).join('')}
+   units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map((l,li)=>{const cy=LS.get('cyc-'+l.id,0);return `<button class="item" data-l="${l.id}"><span class="n">${ar(li+1)}</span><span class="t">${esc(l.t)}</span>${mChip(l.id)||(cy?`<span class="s">✓ أكملته</span>`:'')}</button>`}).join('')).join('')}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>viewSubject(g,s,b.dataset.tb));
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>startQuiz(d,d.lessons.find(x=>x.id===b.dataset.l),'bank'));
+  if(tab==='bank')loadMastery().then(()=>{if(app.querySelector('.item[data-l]'))paintMastery()});
   bindExamCards();
   if(tab==='vid')bindVids();
   if(tab==='scn')bindScenes();
@@ -814,14 +847,14 @@ function explain(q,c){
   if(/^(صح|خطأ|صواب|True|False)$/i.test(ans)) return `العبارة ${/^(صح|صواب|True)$/i.test(ans)?'صحيحة ✓':'خاطئة ✗'}: ${q.q}`;
   return (en?'Remember: ':'تذكّر: ')+q.q.replace(/[؟?:]\s*$/,'')+(en?' → ':' ← ')+ans;
 }
-function plusOne(el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus1';d.textContent='+١ ⭐';
+function plusOne(el,n,nw){n=n||1;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus1'+(n>1?' new':'');d.textContent='+'+ar(n)+' ⭐'+(nw&&n>1?' جديد':'');
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
   const pc=$('#ptc');if(pc){pc.classList.remove('bump');void pc.offsetWidth;pc.classList.add('bump')}}
 function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.miss)];
   if(Q.kind!=='exam')LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);
   app.innerHTML=`<div class="scr"><div class="top"><h3>أحسنت! 🎉</h3></div><div class="wrap">
    <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">${Q.kind==='exam'?'أنهيت هذا الامتحان':'أنهيت كل أسئلة هذا الدرس'}</div>
-    <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>
+    <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>${Q.kind!=='exam'?`<div id="mpct" style="margin-top:6px;font-size:15px">${Q.mpct!=null?`نسبة الإتقان في هذه الجولة: <b>${ar(Q.mpct)}٪</b>`:''}</div>`:''}
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME?ME.contest_points:0)}</div></div>
    ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div><div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
    <button class="btn" id="again" style="width:100%">🔄 ${Q.kind==='exam'?'أعد الامتحان':'ابدأ الدرس من جديد'}</button>
@@ -854,7 +887,8 @@ function drawB(){
       for(let t=0;t<4&&!r;t++){try{r=await rpc('ufuq_ex_bank_answer',{p_set:set.id,p_i:cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
       if(!r){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}
       c=r.c;Q.key[cur.k]=c;gotPt=r.pt;if(!cur.rep){Q.ans[cur.k]=j;if(j!==c)Q.miss.push(cur.k)}
-      if(gotPt){Q.pts++;if(ME){ME.contest_points=(ME.contest_points||0)+1;ME.points=(ME.points||0)+1}ACHP++;achCheck();const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);plusOne(b)}}
+      const tot=(gotPt||0)+(r.bonus||0);if(tot){Q.pts+=tot;if(ME){ME.contest_points=(ME.contest_points||0)+tot;ME.points=(ME.points||0)+tot}ACHP+=tot;achCheck();const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);if(gotPt)plusOne(b,gotPt,r.new)}
+      if(r.fin){Q.mpct=r.pct;const rr=r;setTimeout(()=>masteryPop(rr,set),j===c?950:250)}}
     else if(!cur.rep){Q.ans[cur.k]=j;
       if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
     b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
