@@ -314,6 +314,27 @@ audio{width:100%;margin-top:8px}
 @keyframes faceSweep{0%,62%{transform:translateX(-110%)}90%,100%{transform:translateX(110%)}}
 @keyframes facet{0%,40%{transform:scale(.25) rotate(0)}100%{transform:scale(1.2) rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){.facePrize *,.facePrize:before,.facePrize .faceLens:after{animation:none!important}}
+.stAd{display:block;width:100%;background:linear-gradient(116deg,#124758,#11675f);color:#fff6ce;padding:16px;border:1px solid #59b89f;border-radius:19px;margin:12px auto;font-size:16px;line-height:1.75;font-weight:800;box-shadow:0 6px 16px #1039321c}
+.stSet{position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#205d60,#0d3040 75%);color:#fff;border-radius:24px;box-shadow:inset 0 -10px #be8152,0 10px 22px #132c391f;padding:16px 16px 9px;isolation:isolate}
+.stSet:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff2 1px,transparent 1px) 0 0/23px 23px;z-index:-1}
+.stRail,.stRow,.stClass{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stRail{font-size:14px;color:#ffe49b}.stSet progress{width:100%;height:7px;accent-color:#65e1bb}
+#stBoard{font-size:clamp(19px,4.6vw,25px);text-align:center;font-weight:700;line-height:1.85;min-height:160px;padding:22px 5px;overflow-wrap:anywhere;white-space:pre-line;unicode-bidi:plaintext}
+#stBoard mark{background:#ffe599;color:#153d49;border-radius:6px}
+.stClass{align-items:end}.stClass b{align-self:center;text-align:center;color:#a7efdc;font-size:14px}
+.stActor{width:24%;max-width:115px;opacity:.52;transform:scale(.85);transform-origin:bottom;transition:.4s}
+.stSet:not(.child) .stActor:first-child,.stSet.child .stActor:last-child{opacity:1;transform:scale(1)}
+.stEyes,.stHand,.stMouth{transform-box:fill-box;transform-origin:center}.stHand{transform-origin:bottom}
+.stEyes{animation:stBlink 4s infinite}.speaking:not(.child) .stActor:first-child .stMouth,.speaking.child .stActor:last-child .stMouth{animation:stTalk .3s infinite alternate}
+.speaking:not(.child) .stActor:first-child .stHand,.speaking.child .stActor:last-child .stHand{animation:stWave 1.4s infinite alternate}
+.stRow{margin:12px auto}.stRow>* , .stQuiz button{background:white;color:#15555b;border:1px solid #cce3df;border-radius:14px;font:inherit;font-weight:700;padding:11px;min-width:0;flex:1}
+.stQuiz button{display:block;width:100%;margin:9px 0}.stRow button:disabled{opacity:.45}.stRow #stPlay,.stQuiz button:hover{background:#08716c;color:white}.stRow select:first-child{flex:2}
+@keyframes stWave{to{transform:rotate(-34deg)}}@keyframes stBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes stTalk{to{transform:scaleY(2.6)}}
+@media(prefers-reduced-motion:no-preference){#stBoard.arrive{animation:stEnter .45s both}}@keyframes stEnter{from{opacity:.2;transform:translateY(9px)}}
+@media(prefers-reduced-motion:reduce){.stSet *{animation:none!important;transition:none!important}}
+.stSet.stThink{background:radial-gradient(ellipse at top,#51478c,#14284c 75%)}.stThink #stBoard{color:#ffebbb}
+.stRow button:not(:disabled):active,.stQuiz button:active{transform:scale(.97)}
+#stPicture summary{cursor:pointer;color:#115c60;font-weight:bold}#stPicture img{margin-top:10px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -499,7 +520,7 @@ async function viewAch(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات والمشاهد نقطة.</div></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، وإكمال المشهد واختباره ٢٠٠ نقطة مرة واحدة.</div></div>
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
    <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
    <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
@@ -685,7 +706,7 @@ async function logout(){clearInterval(pulseTimer);document.removeEventListener("
 /* ---------------- الواجهة الرئيسية ---------------- */
 function startMain(){beginPulse();$('#nav').hidden=false;saveAcct();go(TAB||'home');claimBadges(true).catch(()=>{})}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
-function go(t){roundToken++;TAB=t;stopPoll();stopSpeak();stopVid();stopScene();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
+function go(t){document.querySelector("#newsToast")?.remove();roundToken++;TAB=t;stopPoll();stopSpeak();stopVid();stopScene();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
   ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,scenes:viewScenes,ach:viewAch,me:viewMe})[t]()}
 const collections=[
  {title:'صندوق الساحل',type:'ملصق',price:100,hue:173,symbols:'🐚 🐢 🐬 ⛵ 🐠 🪸 🐳 🦀 🏝️ 🐙 🦭 ⚓',names:'صدفة مسقط|سلحفاة رأس الجنز|دلفين خصب|سفينة صور|سمكة المرجان|شعاب الديمانيات|حوت العرب|سلطعون الرمال|جزيرة مصيرة|حارس الأعماق|صديق الموج|مرساة البحّار'},
@@ -769,6 +790,7 @@ function renderOnline(){
  el.innerHTML='<summary>🟢 متصلون الآن · '+ar(onlineRows.length)+'</summary><div>'+onlineRows.map(x=>'<span>● '+esc(x.name||'طالب')+(x.me?' (أنت)':'')+'</span>').join('')+'</div>'
 }
 async function heartbeat(){
+ prizeFeed();
  if(!ME?.active||document.hidden)return;
  const user=CUR_EMAIL;
  try{const rows=await rpc('ufuq_ex_online');if(user!==CUR_EMAIL)return;onlineRows=rows;renderOnline()}catch{onlineRows=null;const el=$('#presence');if(el)el.innerHTML=''}
@@ -777,15 +799,19 @@ function beginPulse(){
  clearInterval(pulseTimer);onlineRows=null;heartbeat();pulseTimer=setInterval(heartbeat,30000);
  document.removeEventListener('visibilitychange',heartbeat);document.addEventListener('visibilitychange',heartbeat);
  document.querySelector('#newsToast')?.remove();
- const user=CUR_EMAIL,key='news-'+user;
- rpc('ufuq_ex_news').then(rows=>{
- if(!user||user!==CUR_EMAIL)return;
- const fresh=rows.filter(x=>x.n>LS.get(key,0)&&getPrize(x.item));if(!fresh.length)return;
- document.querySelector('#newsToast')?.remove();
+}
+let feedLoading=false;
+async function prizeFeed(){
+ const user=CUR_EMAIL,key=studentKey('all-prizes72');
+ if(!user||feedLoading||document.hidden||!ME?.active||document.querySelector('#newsToast')||!$('#presence'))return;
+ feedLoading=true;
+ try{
+ const fresh=(await rpc('ufuq_ex_prize_feed',{p_after:LS.get(key,0)})).filter(x=>x.n>LS.get(key,0));
+ if(user!==CUR_EMAIL||!fresh.length||!$('#presence')||document.hidden)return;
  const panel=document.createElement('aside');panel.id='newsToast';panel.setAttribute('role','status');
- panel.innerHTML='<button aria-label="إغلاق">×</button><b>✦ حصاد أفق النادر</b>'+fresh.map(x=>{const p=getPrize(x.item);return '<p>'+p.icon+' حصل '+esc(x.first_name||'طالب')+' على '+types[p.slot]+' «'+p.name+'» · '+ranks[p.rank]+'</p>'}).join('');
- document.body.append(panel);panel.querySelector('button').onclick=()=>{LS.set(key,fresh[0].n);panel.remove()}
- }).catch(()=>{})
+ panel.innerHTML='<button aria-label="إغلاق">×</button><b>✦ مقتنيات الطلاب · '+ar(fresh.length)+'</b>'+fresh.slice().reverse().map(x=>{const p=getPrize(x.item);return '<p>'+ (p?p.icon:'🎁')+' حصل '+esc(x.first_name||'طالب')+' على '+(p?types[p.slot]+' «'+esc(p.name)+'» · '+ranks[p.rank]:'مقتنى جديد')+'</p>'}).join('');
+ document.body.append(panel);panel.querySelector('button').onclick=()=>{LS.set(key,fresh.at(-1).n);panel.remove();if(fresh.length===50)prizeFeed()}
+ }catch{}finally{feedLoading=false}
 }
 async function loadRewards(){
  const holder=$('#rewardsEntry');if(!holder)return;
@@ -864,7 +890,7 @@ function header(){return `<div class="hero"><div class="who"><img src="${avatar(
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
-   <details id="presence"></details>${contestCard()}<div id="rewardsEntry"></div>
+   <button class="stAd" id="stAd">🎬 ${SNOTE}</button><details id="presence"></details>${contestCard()}<div id="rewardsEntry"></div>
    <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>
    <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
    <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
@@ -872,8 +898,8 @@ async function viewHome(){
    <p class="muted" style="margin:0 0 12px">قد يظهر بين أسئلة التدريب سؤال مصوّر من امتحان نهائي لمادتك. الإجابة الصحيحة عنه تمنحك ١٠ نقاط.</p>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
   </div></div>`;
-  renderOnline();loadRewards();
-  $('#allStudy').onclick=()=>startRound();
+  renderOnline();loadRewards();prizeFeed();
+  $('#stAd').onclick=()=>go('scenes');$('#allStudy').onclick=()=>startRound();
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
 }
 async function viewExams(){
@@ -1003,87 +1029,164 @@ async function playVideos(g,s,vid,title){
 }
 function vState(){}
 
-/* ---------------- المشاهد: حوار صفّي بالأصوات، نقطة لكل دقيقة ---------------- */
-const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
-const SNOTE='⭐ كل ٣٠ ثانية تشاهدها من المشاهد = نقطة في المسابقة (حتى ١٢٠ نقطة في اليوم).';
-let SCN=null, SA=null, ST=null;
-async function getScenes(){if(!SCN){try{SCN=await (await fetch('data/scenes.json?v='+Date.now())).json()}catch(e){SCN={}}}return SCN}
-function stopScene(){if(ST){clearInterval(ST);ST=null}if(SA){try{SA.pause();SA.ontimeupdate=SA.onplay=SA.onpause=SA.onended=null}catch(e){}SA=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-const dm=d=>{d=Math.round(d);return ar(Math.floor(d/60))+':'+ar(String(d%60).padStart(2,'0'))};
-function sItem(s,x){const seen=LS.get('scn-'+x.k,0);return `<button class="vx" data-scn="${x.k}" data-s="${s.s}"><span class="pl">🎭</span><span>${esc(x.t)}<small>${s.icon} ${esc(s.name)} · ${dm(x.d)} دقيقة</small></span>${seen?'<span class="ok">✓</span>':''}</button>`}
+const SNOTE='شاهد الدرس وأجب عن ٥ أسئلة قصيرة لتحصل على ٢٠٠ نقطة مرة واحدة لكل مشهد.';
+let SCN=null,studioSession=null,studioTab='';
+function stopScene(){const a=studioSession;studioSession=null;if(a)a.close()}
+async function getScenes(){if(!SCN)SCN=await (await fetch('data/scenes.json?v=72')).json();return SCN}
 async function viewScenes(){
-  app.innerHTML='<div class="spin"></div>';
-  const [S,idx]=await Promise.all([getScenes(),getIndex()]);
-  const subs=(idx[ME.grade]||[]).filter(s=>(S[ME.grade+'/'+s.s]||[]).length);
-  app.innerHTML=`<div class="scr"><div class="top"><h3>🎭 المشاهد – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
-   <div class="vnote">${SNOTE}</div>
-   <p class="muted" style="font-size:13px;margin:0 0 8px">كل درس في حوار داخل الصف: المعلمة تسأل، والطلاب يرفعون أيديهم ويجيبون، والحوار يُكتب على السبورة.</p>
-   ${subs.map(s=>`<h2>${s.icon} ${esc(s.name)}</h2>${S[ME.grade+'/'+s.s].map(x=>sItem(s,x)).join('')}`).join('')||'<div class="card center muted">مشاهد صفك قيد الإعداد، وتصل قريبًا.</div>'}
-  </div></div>`;
-  bindScenes();
+ const token=roundToken;
+ app.innerHTML='<div class="spin"></div>';
+ try{
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio').catch(()=>({}))]);
+ if(token!==roundToken)return;
+ const subs=idx[ME.grade].filter(s=>S[ME.grade+'/'+s.s]?.length);
+ if(!subs.some(s=>s.s===studioTab))studioTab=subs[0].s;
+ app.innerHTML='<div class="scr"><div class="top"><h3>🎬 استوديو أفق · '+GR[ME.grade]+'</h3></div><div class="wrap"><div class="stAd">'+SNOTE+'</div><div class="filters">'+subs.map(s=>'<button data-stsub="'+s.s+'" aria-pressed="'+(studioTab===s.s)+'">'+s.icon+' '+esc(s.name)+'</button>').join('')+'</div><section id="studioList"></section></div></div>';
+ function paint(){const sub=subs.find(s=>s.s===studioTab);$('#studioList').innerHTML=studioList(sub,S[ME.grade+'/'+studioTab],done);bindScenes()}
+ app.querySelectorAll('[data-stsub]').forEach(b=>b.onclick=()=>{studioTab=b.dataset.stsub;app.querySelectorAll('[data-stsub]').forEach(c=>c.setAttribute('aria-pressed',c===b));paint()});paint()
+ }catch{if(token===roundToken){app.innerHTML='<button class="btn" id="retryStudio">تعذّر التحميل · أعد المحاولة</button>';$('#retryStudio').onclick=viewScenes}}
 }
-async function subjectScenesHTML(g,s){const S=await getScenes(),L=S[g+'/'+s]||[];
-  if(!L.length)return '<div class="card center muted">مشاهد هذه المادة قيد الإعداد، وتصل قريبًا.</div>';
-  const idx=await getIndex(),sub=(idx[g]||[]).find(z=>z.s===s)||{s,icon:'🎯',name:''};
-  return `<div class="vnote">${SNOTE}</div>${L.map(x=>sItem(sub,x)).join('')}`}
+function studioList(s,L,done){
+ let out='',unit='';
+ for(const x of L){
+ if(unit!==x.u){unit=x.u;out+='<h3>'+esc(unit)+'</h3>'}
+ const ok=Number.isInteger(done[x.k]);
+ out+='<button class="vx" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · ٢٠٠ نقطة')+'</small></span></button>'
+ }
+ return '<p>'+ar(L.filter(x=>Number.isInteger(done[x.k])).length)+' / '+ar(L.length)+' مشهد مكتمل</p>'+out
+}
+async function subjectScenesHTML(g,s){
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio').catch(()=>({}))]);
+ return '<div class="vnote">'+SNOTE+'</div>'+studioList(idx[g].find(x=>x.s===s),S[g+'/'+s]||[],done)
+}
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
-async function playScene(g,s,key){
-  stopScene();stopSpeak();app.innerHTML='<div class="spin"></div>';
-  let d;try{d=await (await fetch('data/scenes/'+key+'.json')).json()}catch(e){toast('تعذّر فتح المشهد، تأكد من الاتصال');return go(TAB)}
-  const used=[...new Set(d.lines.map(l=>l[0]))];
-  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3 style="font-size:16px">🎭 ${esc(d.title)}</h3></div><div class="wrap">
-   <div class="stage paused" id="stg"><div class="board"><div class="bwho" id="bwho" style="display:none"></div><div class="btx" id="btx">مشهد: ${esc(d.title)}</div></div>
-    ${used.map(k=>`<div class="sbub" data-k="${k}" style="left:${CAST[k].x}%;top:${CAST[k].y}%;--c:${CAST[k].c}"><b><i></i><i></i><i></i><i></i></b></div>`).join('')}
-    <button class="big" id="big"><span>▶</span></button><button class="fs" id="fs" title="ملء الشاشة">⛶</button></div>
-   <div class="vprog" id="sbar" style="cursor:pointer"><i id="spb"></i></div>
-   <div class="row" style="justify-content:space-between;font-weight:800;font-size:13px;margin:4px 0"><span id="sst">اضغط ▶ لبدء المشهد</span><span id="stm">٠:٠٠ / ${dm(d.dur)}</span></div>
-   <div class="sctl"><button id="snx" title="الجملة التالية">⏭</button><button class="pp" id="spp">▶</button><button id="spv" title="الجملة السابقة">⏮</button></div>
-   <div class="cast">${used.map(k=>`<span style="background:${CAST[k].c}">${CAST[k].n}</span>`).join('')}</div>
-   <div class="vnote">${SNOTE}</div>
-  </div></div>`;
-  $('#bk').onclick=()=>{stopScene();TAB==='scenes'?viewScenes():viewSubject(g,s,'scn')};
-  const a=SA=SCA||new Audio();a.onended=null;a.preload='auto';a.src=d.audio;
-  const stg=$('#stg'),btx=$('#btx'),bwho=$('#bwho');let cur=-1,tw=null;
-  const lineAt=t=>{let i=-1;for(let j=0;j<d.t.length;j++){if(t>=d.t[j][0]-0.05)i=j;else break}return i};
-  const fit=()=>{let f=3.8;btx.style.fontSize=f+'cqw';while(f>1.6&&(btx.scrollHeight>stg.clientHeight*0.34)){f-=0.15;btx.style.fontSize=f+'cqw'}};
-  const show=i=>{cur=i;if(tw){clearInterval(tw);tw=null}
-    stg.querySelectorAll('.sbub').forEach(e=>e.classList.remove('on'));
-    if(i<0){bwho.style.display='none';btx.textContent='مشهد: '+d.title;return}
-    const [k,tx]=d.lines[i],c=CAST[k];bwho.style.display='';bwho.textContent=c.n;bwho.style.background=c.c;
-    const sp=stg.querySelector(`.sbub[data-k="${k}"]`);if(sp)sp.classList.add('on');
-    btx.textContent=tx;fit();const words=tx.split(' ');let n=0;const step=Math.max(60,Math.min(260,d.t[i][1]*1000/words.length*0.8));
-    btx.innerHTML='<span class="cur"></span>';tw=setInterval(()=>{n++;btx.innerHTML=esc(words.slice(0,n).join(' '))+(n<words.length?' <span class="cur"></span>':'');if(n>=words.length){clearInterval(tw);tw=null}},step)};
-  const inGap=t=>{const i=lineAt(t);return i<0||t>d.t[i][0]+d.t[i][1]+0.05};
-  a.ontimeupdate=()=>{const t=a.currentTime,i=lineAt(t);if(i!==cur)show(i);
-    const sp=stg.querySelector('.sbub.on');if(sp)sp.style.visibility=inGap(t)?'hidden':'visible';
-    $('#spb').style.width=(t/d.dur*100)+'%';$('#stm').textContent=dm(t)+' / '+dm(d.dur)};
-  const setPP=()=>{const p=a.paused;$('#spp').textContent=p?'▶':'⏸';$('#big').style.display=p?'':'none';stg.classList.toggle('paused',p)};
-  a.onplay=setPP;a.onpause=setPP;
-  a.onended=()=>{setPP();LS.set('scn-'+key,1);$('#sst').textContent='✅ انتهى المشهد'+(got?` · +${ar(got)} نقطة`:'');stg.querySelectorAll('.sbub').forEach(e=>e.classList.remove('on'))};
-  const toggle=()=>{if(a.paused){a.play().catch(()=>toast('تعذّر تشغيل الصوت، تأكد من الاتصال'))}else a.pause()};
-  $('#spp').onclick=toggle;$('#big').onclick=toggle;
-  const jump=i=>{i=Math.max(0,Math.min(d.t.length-1,i));a.currentTime=d.t[i][0];show(i);if(a.paused)toggle()};
-  $('#snx').onclick=()=>jump(cur+1);$('#spv').onclick=()=>jump(cur>0&&a.currentTime-d.t[cur][0]<1.5?cur-1:cur);
-  $('#sbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();let x=(r.right-e.clientX)/r.width;if(getComputedStyle(e.currentTarget).direction!=='rtl')x=1-x;a.currentTime=Math.max(0,Math.min(.999,x))*d.dur};
-  $('#fs').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}await stg.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}setTimeout(fit,300)}catch(e){toast('أدر الهاتف أفقيًا لرؤية المشهد أكبر')}};
-  document.onfullscreenchange=()=>setTimeout(fit,300);
-  a.play().catch(()=>{setPP();$('#sst').textContent='اضغط ▶ لبدء المشهد'});
-  // نقطة لكل دقيقة تشغيل فعلي (الخادم يتحقق من الوقت)
-  let t=0,armed=false,busy=false,got=0,capped=false;
-  const tick=async()=>{if(busy)return;busy=true;
-    try{const r=await rpc('ufuq_ex_scene_tick',{p_scene:key});
-      if(r.awarded){got+=r.awarded;if(r.me)ME=Object.assign(ME,r.me);ACHP++;achCheck();toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2400)}
-      else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (١٢٠ نقطة). تُحتسب نقاط جديدة غدًا')}
-      else if(r.reason==='too_fast'){t=Math.max(0,t-5)}
-    }catch(e){if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')}
-    busy=false};
-  ST=setInterval(()=>{if(!SA||a.paused||a.ended)return;
-    if(!armed){armed=true;tick();return}
-    t++;const r=t%30;
-    const st=$('#sst');if(st)st.textContent=capped?'وصلت حد نقاط اليوم':(got?`⭐ +${ar(got)} · `:'')+'النقطة التالية بعد '+ar(30-r)+' ث';
-    if(r===0)tick()},1000);
+function studioVoice(lang){
+ const rank=v=> (/natural|premium|enhanced|neural/i.test(v.name)?50:0)+(/ar-OM|en-GB/i.test(v.lang)?12:0)+(/google|microsoft/i.test(v.name)?6:0)+(v.localService?4:0);
+ return voices.filter(v=>v.lang?.toLowerCase().startsWith(lang)).sort((a,b)=>rank(b)-rank(a))
 }
-
+function studioSpeech(text){
+ // Preserve the display text. Only the spoken copy receives pronunciation rules.
+ const dict={'عمان':'عُمان','العماني':'العُماني','العمانية':'العُمانية','عماني':'عُماني','عمانية':'عُمانية','المناخ':'المُناخ','المتغير':'المُتغيّر','اللوغاريتم':'اللُّوغاريتم','المقام':'المَقام','المثلث':'المُثلّث','الرئتان':'الرِّئتان','الكليتان':'الكُلْيتان','مقدار':'مِقدار'};
+ const t=text.normalize('NFC').replace(/[ء-ي]+/g,w=>dict[w]||w)
+ .replace(/❌/g,' خطأ شائع ').replace(/✅/g,' الصواب ').replace(/⁄/g,' على ').replace(/√/g,' الجذر التربيعي ').replace(/π/g,' باي ')
+ .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/\s+/g,' ');
+ return (t.match(/[a-zA-Z]+(?:[’' -]+[a-zA-Z]+)*|[^a-zA-Z]+/g)||[]).filter(v=>/[ء-يa-zA-Z0-9٠-٩]/.test(v)).flatMap(v=>(v.match(/.{1,145}(?:\s|$)|.{1,145}/g)||[]).map(x=>[x,/[a-zA-Z]/.test(x)?'en':'ar']))
+}
+function studioActor(child){
+ return '<svg class="stActor" viewBox="0 0 110 122" aria-hidden="true"><path d="M10 122Q11 78 55 80T100 122" fill="'+(child?'#82dad7':'#f1c96d')+'"/><path fill="'+(child?'#23385f':'#154c58')+'" d="M16 85Q8 5 54 4Q101 5 94 85L55 103Z"/><rect x="24" y="20" width="62" height="64" rx="29" fill="#ffd5ae"/><path d="M21 47Q12 8 54 8T90 47Q61 39 52 24Q43 39 21 47" fill="'+(child?'#23385f':'#154c58')+'"/><g class="stEyes" fill="#21324a"><circle cx="42" cy="51" r="4"/><circle cx="68" cy="51" r="4"/></g><ellipse class="stMouth" cx="55" cy="68" rx="7" ry="2" fill="#9d4543"/><g class="stHand"><path d="M87 113L99 88" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="99" cy="82" r="9" fill="#ffd5ae"/></g></svg>'
+}
+async function playScene(g,s,key){
+ stopScene();stopSpeak();studioTab=s;
+ const a=studioSession={close:()=>{}},live=()=>studioSession===a;
+ app.innerHTML='<div class="spin"></div>';
+ const call=(p_seconds=0,p_answers=null)=>rpc('ufuq_ex_studio',{p_key:key,p_seconds,p_answers});
+ let d,state;
+ try{[d,state]=await Promise.all([fetch('data/studio/'+g+'-'+s+'.json?v=72').then(r=>r.json()).then(data=>data[key]),call()]);if(!d)throw Error()}
+ catch{if(live()){toast('تعذّر فتح المشهد، تحقق من اتصالك');go('scenes')}return}
+ if(!live())return;
+ const save=studentKey(key),L=d.l;
+ let i=Math.min(LS.get(save,0),L.length-1),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,ready=false,review=false;
+ const icon=/math/.test(s)?'📐':/science|chemistry|biology|physics/.test(s)?'🔬':/social|homeland/.test(s)?'🌍':'📚';
+ app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="stBack">→</button><h3>${esc(d.t)}</h3></div><div class="wrap">
+ <div class="stSet"><div class="stRail"><b>${icon} <span id="stPart"></span></b><span id="stCount"></span></div>
+ <progress id="stProgress" max="${L.length}"></progress><div id="stBoard" dir="auto"></div>
+ <div class="stClass">${studioActor(false)}<b id="stSpeaker"></b>${studioActor(true)}</div></div>
+ <div id="stControls"><div class="stRow"><button id="stPrev">السابق</button><button id="stPlay">▶ ابدأ</button><button id="stNext">التالي</button></div>
+ <div class="stRow"><select id="stVoice" aria-label="الصوت العربي"><option value="">صوت تلقائي</option><option value="silent">قراءة صامتة</option></select><select id="stRate" aria-label="السرعة"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select></div>
+ <p class="muted" id="stStatus"></p>
+ ${d.img?'<details class="card" id="stPicture"><summary>🔎 '+esc(d.img[0])+'</summary><img style="width:100%" alt="'+esc(d.img[0])+'" src="'+d.img[1]+'"></details>':''}
+ ${d.url?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(d.url)+'">ورقة سابقة للمادة · ٢٠٢٥–٢٠٢٦ ↗</a>':''}
+ <p>${SNOTE}</p></div><section id="stQuiz"></section></div></div>`;
+ $('#stBack').onclick=()=>go('scenes');
+ const board=$('#stBoard'),stage=$('.stSet'),play=$('#stPlay'),next=$('#stNext'),prev=$('#stPrev'),status=$('#stStatus'),voice=$('#stVoice'),rate=$('#stRate');
+ function fillVoices(){
+ const chosen=LS.get('sceneVoice','');voice.options.length=2;
+ for(const v of studioVoice('ar'))voice.add(new Option(v.name,v.name));
+ voice.value=[...voice.options].some(o=>o.value===chosen)?chosen:''
+ }
+ fillVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',fillVoices);
+ function count(){const now=performance.now();if(running&&!document.hidden)elapsed+=Math.min(1500,now-mark);mark=now}
+ async function sync(){
+ if(busy||elapsed<1000||!state.remaining)return;
+ const dt=Math.min(18,Math.floor(elapsed/1000));elapsed-=dt*1000;busy=true;
+ try{state=await call(dt)}catch{elapsed+=dt*1000;status.textContent='انقطع الاتصال. سنحاول حفظ التقدم مجددًا.'}finally{busy=false}
+ }
+ const pulse=setInterval(()=>{count();if(elapsed>=11000)sync()},500);
+ function pause(){count();running=false;serial++;clearTimeout(timer);clearTimeout(guard);window.speechSynthesis?.cancel();stage.classList.remove('speaking');play.textContent='▶ تشغيل'}
+ const hide=()=>{if(document.hidden){pause();sync()}};
+ document.addEventListener('visibilitychange',hide);
+ a.close=()=>{pause();if(CUR_EMAIL&&ME?.active)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);window.speechSynthesis?.removeEventListener?.('voiceschanged',fillVoices);stopSpeak()};
+ function render(){
+ const [h,v]=L[i],question=v.includes('⏎')&&!review;
+ $('#stPart').textContent=h;$('#stCount').textContent=ar(i+1)+' / '+ar(L.length);$('#stProgress').value=i+1;
+ board.textContent=v.split('⏎')[review?1:0];board.classList.remove('arrive');void board.offsetWidth;board.classList.add('arrive');
+ $('#stSpeaker').textContent=question?'فكّر قبل الإجابة':review?'إجابة الطالب':'شرح المعلّمة';
+ stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);prev.disabled=i===0;next.disabled=!ready&&!state.done;next.textContent=question?'اكشف الحل':i===L.length-1?'اختبار الدرس':'التالي';
+ status.textContent=state.done?'حصلت على مكافأة هذا المشهد سابقًا':i?'يمكنك إيقاف المشهد ومتابعته لاحقًا':'اضغط ابدأ لسماع الشرح أو اختر القراءة الصامتة'
+ }
+ function start(){
+ pause();render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt),speed=+rate.value;
+ stage.classList.add('speaking');play.textContent='Ⅱ إيقاف';status.textContent='';
+ const active=()=>live()&&id===serial;
+ function finish(){
+ if(!active())return;pause();ready=true;next.disabled=false;
+ if(L[i][1].includes('⏎')&&!review){status.textContent='حاول الإجابة بنفسك، ثم اكشف الحل';return}
+ if(i===L.length-1){status.textContent='أنهيت الشرح. ابدأ اختبار الأسئلة الخمسة.';return}
+ advance()
+ }
+ const wait=()=>{if(!active())return;stage.classList.remove('speaking');timer=setTimeout(finish,Math.max(4200,txt.split(/\s+/).length*440)/speed)};
+ if(voice.value==='silent'||!window.speechSynthesis||!segments.length){if(voice.value!=='silent')status.textContent='الصوت غير متاح، ستُعرض الفقرات تلقائيًا';wait();return}
+ let n=0;
+ function say(){
+ if(!active())return;
+ if(n===segments.length){timer=setTimeout(finish,650);return}
+ const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang);
+ const pick=(lang==='ar'&&opts.find(o=>o.name===voice.value))||opts[review?1:0]||opts[0];
+ v.lang=pick?.lang||(lang==='ar'?'ar-OM':'en-GB');if(pick)v.voice=pick;v.rate=.94*speed;v.pitch=review?1.08:1;
+ let ended=false;
+ const complete=bad=>{if(!active()||ended)return;ended=true;clearTimeout(guard);if(bad){speechSynthesis.cancel();status.textContent='تعذّر النطق. تابع القراءة أو اختر صوتًا آخر.';wait()}else say()};
+ v.onstart=()=>{if(active())status.textContent='🔊 '+(pick?.name||v.lang)};v.onend=()=>complete(false);v.onerror=()=>complete(true);
+ v.onboundary=e=>{if(!active()||e.name!=='word')return;const j=txt.indexOf(part);if(j<0)return;const b=j+e.charIndex,end=b+(e.charLength||part.slice(e.charIndex).split(' ')[0].length);board.innerHTML=esc(txt.slice(0,b))+'<mark>'+esc(txt.slice(b,end))+'</mark>'+esc(txt.slice(end))};
+ guard=setTimeout(()=>complete(true),Math.max(12000,part.length*230));a.utter=v;speechSynthesis.resume();speechSynthesis.speak(v)
+ }
+ say()
+ }
+ function advance(){
+ pause();
+ if(!review&&L[i][1].includes('⏎'))review=true;
+ else if(i===L.length-1){quiz();return}
+ else{i++;review=false;LS.set(save,i)}
+ ready=false;start()
+ }
+ prev.onclick=()=>{pause();i=Math.max(0,i-1);review=ready=false;render()};
+ next.onclick=advance;play.onclick=()=>running?pause():start();
+ rate.onchange=()=>{if(running)start()};voice.onchange=()=>{LS.set('sceneVoice',voice.value);if(running)start()};
+ render();
+ function quiz(){
+ const area=$('#stQuiz');$('#stControls').hidden=true;stage.hidden=true;
+ let j=0,answers=[];
+ function draw(){
+ const [q,opts]=d.q[j];scrollTo(0,0);
+ area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
+ $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;render()};
+ $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l})));if(voice.value!=='silent')$('#stRead').click();
+ area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
+ }
+ async function submit(){
+ area.innerHTML='<div class="card">جارٍ حفظ الإجابات…</div>';
+ try{
+ while(busy)await new Promise(r=>setTimeout(r,100));
+ if(!live())return;
+ const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
+ if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;ready=review=false;start()};return}
+ ME=r.me;LS.set(save,0);
+ area.innerHTML='<div class="stAd">'+(r.awarded?'🎉 أضفنا ٢٠٠ نقطة':'اكتمل التدريب · المكافأة محسوبة سابقًا')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
+ $('#stEnd').onclick=()=>go('scenes')
+ }catch{if(live()){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
+ }
+ draw()
+ }
+}
 /* ---------------- مشغّل الأسئلة ---------------- */
 let Q=null;
 // Separate server progress for exam questions in lessons. Retain original exam offsets.

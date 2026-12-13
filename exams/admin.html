@@ -25,12 +25,29 @@ document.getElementById('stats').onclick=async()=>{
  try{
  const r=await fetch(U+'/rest/v1/rpc/ufuq_ex_rewards_admin',{method:'POST',headers:H,body:JSON.stringify({p_key:k.value})});
  if(!r.ok)throw Error();
+ const collections=[
+ {title:'صندوق الساحل',type:'ملصق',price:100,hue:173,symbols:'🐚 🐢 🐬 ⛵ 🐠 🪸 🐳 🦀 🏝️ 🐙 🦭 ⚓',names:'صدفة مسقط|سلحفاة رأس الجنز|دلفين خصب|سفينة صور|سمكة المرجان|شعاب الديمانيات|حوت العرب|سلطعون الرمال|جزيرة مصيرة|حارس الأعماق|صديق الموج|مرساة البحّار'},
+ {title:'صندوق القلاع',type:'إطار',price:250,hue:220,symbols:'🏰 🏺 🕌 🌴 🪶 🗝️ 🌹 🪔 🐪 🧭 🏔️ 🌙',names:'قلعة نزوى|فخّار بهلاء|قباب عُمان|واحة النخيل|ريشة الصقر|مفتاح الحصن|ورد الجبل|مصباح الحارة|قافلة الرمال|بوصلة الرحّال|قمم الحجر|هلال العيد'},
+ {title:'صندوق الشفق',type:'خلفية',price:500,hue:272,symbols:'🌄 🌌 🌅 🏜️ 🌠 🌋 🪐 🌧️ 🌈 🌊 🌳 🏞️',names:'فجر الجبل|درب التبانة|شروق البحر|رمال الشرقية|ليلة الشهب|وهج البركان|حلقات زحل|خريف ظفار|قوس المطر|مدّ المحيط|غابة اللبان|الوادي الأخضر'},
+ {title:'صندوق النجوم',type:'رفيق',price:1000,hue:26,symbols:'🦅 🐆 🦊 🦉 🦌 🐎 🐋 🦜 🐈 🐇 🦚 🐲',names:'صقر القمة|النمر العربي|ثعلب الصحراء|بومة الحكمة|غزال الجبل|الجواد الأصيل|حوت النجوم|ببغاء الألوان|قطّ الفجر|أرنب السحاب|طاووس الضوء|تنين الشفق'}
+].map((c,i)=>({...c,items:c.names.split('|').map((n,j)=>({id:(i+1)*100+j+1,name:n,icon:c.symbols.split(' ')[j],hue:(c.hue+j*31)%360}))}));
+const ranks=['عادي','مميز','نادر','ملحمي','أسطوري'],odds=[[60,25,10,4,1],[40,30,18,9,3],[20,30,27,16,7],[5,15,35,30,15]],types=['صورة','إطار','خلفية','رفيق','وسام'];
+const motifs='الشمس القمر الفجر المحيط المرجان اللؤلؤ الواحة الكثبان النجوم السحاب المطر البرق الشلال البركان الكواكب الشهب المجرّة الشفق الغابة الورد النخيل الجبال القلعة السفينة البوصلة الموج الجزيرة الشتاء الربيع الخريف الصيف البلور الياقوت الزمرّد الذهب الفضة القوس الريح الليل النور'.split(' ');
+const glyphs='☀️ 🌙 🌅 🌊 🪸 🦪 🏝️ 🏜️ ⭐ ☁️ 🌧️ ⚡ 🏞️ 🌋 🪐 ☄️ 🌌 🌠 🌲 🌹 🌴 ⛰️ 🏰 ⛵ 🧭 🐚 🏝️ ❄️ 🌷 🍁 🌻 💎 🔴 🟢 🪙 🪞 🌈 🌪️ 🦉 ✨'.split(' ');
+const pets='🐱 🐶 🐼 🐦 🐬 🦭 🦎 🐪 🦁 🐏 🐸 🐆 🐟 🐲 🦖 🦅 🐋 🦄 🦌 🦋 🦜 🐐 🐴 🐢 🐕 🦀 🐠 🐧 🐰 🦊 🦩 🦚 🐞 🦎 🦉 🐇 🐝 🦇 🐈 🕊️'.split(' ');
+const titles=[['رمز','نجمة','جوهرة','تاج','كوكب'],['طوق','قوس','هالة','مدار','عرش'],['أفق','ألوان','سماء','مملكة','بوابة'],['صديق','دليل','حارس','فارس','روح'],['شارة','ميدالية','درع','وسام','راية']];
+const prizes=Array.from({length:1000},(_,j)=>{
+ const rank=Math.floor(j/200),slot=Math.floor(j%200/40),m=j%40,old=!rank&&collections[slot]?.items[m];
+ return {slot,rank,id:1000+j,hue:(j*137+rank*17)%360,name:j===145?'سلطعون المدّ':j===250?'قوس الغيث':titles[slot][rank]+' '+motifs[m],icon:slot===3?pets[m]:glyphs[m],...old}
+}),getPrize=id=>prizes.find(x=>x.id===id);
+
+ const inventory=x=>!x.owned?.length?'': '<details><summary style="cursor:pointer;color:#07605d">عرض المقتنيات ('+x.owned.length+')</summary>'+x.owned.map(getPrize).filter(Boolean).sort((a,b)=>b.rank-a.rank).map(p=>'<div style="margin:8px 0;padding:8px;background:#f2f7f8;border-radius:10px;border-right:4px solid '+['#708391','#18a672','#267edd','#9848d3','#d99011'][p.rank]+'">'+p.icon+' '+esc(p.name)+' · '+types[p.slot]+' · '+ranks[p.rank]+(x.equipped?.includes(p.id)?' ✓ مُجهّز':'')+'</div>').join('')+'</details>';
  const {rows}=await r.json();
  o.innerHTML='<h2>التدريب وصناديق أفق</h2><input type="search" placeholder="اسم الطالب أو الصف" aria-label="اسم الطالب أو الصف"><section></section>';
  const input=o.querySelector('input'),list=o.querySelector('section');
  input.oninput=()=>{
  const q=input.value.trim().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)),a=rows.filter(x=>x.name.includes(q)||String(x.grade)===q),sum=t=>a.reduce((s,x)=>s+x[t],0);
- list.innerHTML=`<p>الطلاب ${a.length} · النقاط الجديدة ${sum('earned')} · المستخدمة ${sum('spent')} · المقتنيات ${sum('items')}</p>`+a.map(x=>`<div class="c"><b>${esc(x.name)} · الصف ${x.grade}</b><p>الرصيد ${x.earned-x.spent} · المكتسب ${x.earned} · المستخدم ${x.spent} · المقتنيات ${x.items}</p><div>المتتالية ${x.streak} · الأفضل ${x.best} · مكافآت العشر ${x.milestones}</div><div class="m">النقاط الكلية ${x.points} · الإجابات ${x.answers} · المحاولات ${x.attempts}</div></div>`).join('')
+ list.innerHTML=`<p>الطلاب ${a.length} · النقاط الجديدة ${sum('earned')} · المستخدمة ${sum('spent')} · المقتنيات ${sum('items')}</p>`+a.map(x=>`<div class="c"><b>${esc(x.name)} · الصف ${x.grade}</b><p>الرصيد ${x.earned-x.spent} · المكتسب ${x.earned} · المستخدم ${x.spent} · المقتنيات ${x.items} · المشاهد المكتملة ${x.scenes||0}</p>${inventory(x)}<div>المتتالية ${x.streak} · الأفضل ${x.best} · مكافآت العشر ${x.milestones}</div><div class="m">النقاط الكلية ${x.points} · الإجابات ${x.answers} · المحاولات ${x.attempts}</div></div>`).join('')
  };input.oninput()
  }catch{o.textContent='تعذّر تحميل الإحصائيات. تحقق من مفتاح الإدارة والاتصال.'}
 }
