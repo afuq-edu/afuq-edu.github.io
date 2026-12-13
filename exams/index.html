@@ -397,7 +397,33 @@ function speak(btn,segs,mp3){
 /* ---------------- البيانات ---------------- */
 async function getIndex(){if(!INDEX){INDEX=await (await fetch('data/index.json?v='+Date.now())).json()}return INDEX}
 async function getSubject(g,s){const k=g+'-'+s;if(!CACHE[k]){const it=(await getIndex())[g].find(x=>x.s===s);CACHE[k]=await (await fetch(`data/${k}.json?v=${it?it.v:Date.now()}`)).json()}return CACHE[k]}
-async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
+let trialTimer;
+function trialMeter(){
+ if(!ME?.trial)return '';
+ const points=Math.min(100,Number(ME.contest_points)||0);
+ return `<div class="card" style="margin:12px auto;border:1px solid #84dcc6;background:#edfffa;color:#085449"><b>تجربة مجانية · ${ar(points)} من ١٠٠ نقطة</b><progress style="display:block;width:100%;accent-color:#08796d" max="100" value="${points}"></progress><small>بقيت ${ar(100-points)} نقطة في المنافسة لإكمال التجربة المجانية.</small></div>`
+}
+function trialGate(profile,user){
+ if(!profile||profile.active||profile.status!=='new'||user!==CUR_EMAIL)return;
+ clearTimeout(trialTimer);
+ trialTimer=setTimeout(()=>{
+ if(user!==CUR_EMAIL||ME?.status!=='new'||document.querySelector('#fi'))return;
+ ME=profile;roundToken++;Q=null;stopSpeak();stopPoll();stopVid();stopScene();clearInterval(pulseTimer);
+ document.querySelector('#newsToast')?.remove();$('#nav').hidden=true;app.innerHTML='';showPay()
+ },500)
+}
+async function rpc(fn,args){
+ const user=CUR_EMAIL,trial=ME?.trial;
+ const {data,error}=await sb.rpc(fn,args||{});
+ if(trial&&user===CUR_EMAIL){
+  if(fn==='ufuq_ex_me')trialGate(data,user);
+  else if(/not_active/.test(error?.message||'')||(!error&&(/^ufuq_ex_(training_answer|bank_answer|submit)$/.test(fn)||data?.awarded||fn==='ufuq_ex_badge_claim'))){
+   if(data?.me&&'active' in data.me)trialGate(data.me,user);
+   else sb.rpc('ufuq_ex_me',{}).then(({data:p})=>trialGate(p,user)).catch(()=>{})
+  }
+ }
+ if(error)throw error;return data
+}
 async function refreshMe(){ME=await rpc('ufuq_ex_me');return ME}
 /* ---------------- الإنجازات ---------------- */
 const BT=[20,25,30,35,40,50,65,90,110,140,175,210,250,300,350,410,470,550,625,700,775,875,975,1050,1150,1300,1400,1550,1650,1800,1950,2100,2250,2400,2600,2750,2950,3100,3300,3500,3700,4000,4200,4400,4700,4900,5200,5400,5700,6000,6300,6500,6800,7100,7500,7800,8100,8400,8800,9100,9500,9900,10000,10500,11000,11500,12000,12250,12500,13000,13500,14000,14500,15000,15500,16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22500,23000,23500,24000,24500,25500,26000,26500,27500,28000,28500,29500,30000];
@@ -465,14 +491,13 @@ async function switchAcct(u){const a=LS.get('accts',[]).find(x=>x.u===u);if(!a)r
   await sb.auth.signOut().catch(()=>{});const {error}=await sb.auth.signInWithPassword({email:a.u,password:a.c});
   if(error){LS.set('accts',LS.get('accts',[]).filter(x=>x.u!==u));toast('تعذّر الدخول لهذا الحساب، ادخل برقم الهاتف والرمز');return boot()}
   LS.set('code',a.c);LS.set('lastU',a.u.split('@')[0]);ME=null;BHAVE=null;TAB='home';toast('أهلًا '+a.n.split(' ')[0]+' 👋');boot()}
-async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذا الجهاز؟ لكل طالب حسابه واشتراكه وإيصاله (١ ريال). يبقى حسابك محفوظًا وتعود إليه بزر «تبديل».'))return;
+async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذا الجهاز؟ لكل طالب حسابه الخاص. يبقى حسابك محفوظًا وتعود إليه بزر «تبديل».'))return;
   await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});LS.set('lastU','');ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
 
 /* ---------------- البداية ---------------- */
 async function boot(){clearInterval(pulseTimer);document.querySelector("#newsToast")?.remove();
   app.innerHTML='<div class="spin"></div>';
-  if(!isStandalone()&&!LS.get('skipInstall',false)) return showInstall();
-  if(!LS.get('toured',false)) return showTour();
+  clearTimeout(trialTimer);ME=null;CUR_EMAIL='';
   await hydrateLS().catch(()=>{});
   let {data:{session}}=await sb.auth.getSession();
   if(!session){const u=LS.get('lastU',''),c=LS.get('code','');
@@ -480,8 +505,9 @@ async function boot(){clearInterval(pulseTimer);document.querySelector("#newsToa
   if(!session) return showJoin();
   try{await refreshMe()}catch(e){ME=null}
   if(!ME) return showJoin('profile');
+  CUR_EMAIL=session.user.email;
   if(!ME.active) return showPay();
-  CUR_EMAIL=session.user.email;startMain();
+  startMain();
 }
 function full(html){document.querySelectorAll('.full').forEach(x=>x.remove());const d=document.createElement('div');d.className='full';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);return d}
 function closeFull(){document.querySelectorAll('.full').forEach(x=>x.remove())}
@@ -538,13 +564,14 @@ function showJoin(mode){
      <div class="fld"><label>رمز حسابي</label><input id="cd" dir="ltr" autocomplete="off" placeholder="الرمز في صفحة حسابي"></div>
      <div class="err" id="er"></div><button class="btn" id="go">دخول</button>
      <div class="center"><button class="lnk" id="sw">حساب جديد</button></div>`:
-   `<h2 class="center">${mode==='profile'?'أكمل بياناتك':'سجّل للمشاركة في السباق'}</h2>
+   `<h2 class="center">${mode==='profile'?'أكمل بياناتك':'ابدأ تجربتك المجانية'}</h2>
+     <p class="center muted">سجّل وابدأ التدريب مباشرة حتى تصل إلى ١٠٠ نقطة في المنافسة.</p>
      <div class="fld"><label>اسمك (يظهر في السباق)</label><input id="nm" maxlength="40" placeholder="الاسم الثلاثي" value="${esc(LS.get('name',''))}"></div>
      <div class="fld"><label>رقم الهاتف</label><input id="ph" inputmode="numeric" maxlength="12" placeholder="9xxxxxxx" dir="ltr" value="${esc(LS.get('phone',''))}"></div>
      <div class="fld"><label>الصف <small style="color:var(--bad);font-weight:700">(لا يمكن تغييره بعد التسجيل)</small></label><select id="gr"><option value="">اختر صفك</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${+grade===g?'selected':''}>الصف ${GR[g]}</option>`).join('')}</select></div>
      <div class="fld"><label>أنا</label><div class="seg"><button data-g="m" class="${gender==='m'?'on':''}">👦 طالب</button><button data-g="f" class="${gender==='f'?'on':''}">👧 طالبة</button></div></div>
      <div class="fld"><label>اختر صورتك</label><div id="avbox">${avGrid(gender,av)}</div></div>
-     <div class="err" id="er"></div><button class="btn" id="go">متابعة</button>
+     <div class="err" id="er"></div><button class="btn" id="go">ابدأ التدريب مجانًا</button>
      ${mode==='profile'?'':'<div class="center"><button class="lnk" id="sw">لدي حساب بالفعل</button></div>'}`}
    </div></div>`);
   const bindAv=()=>document.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=()=>{av=+b.dataset.av;document.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b))});
@@ -597,8 +624,10 @@ const exUser=(ph,n)=>n>1?`ex${ph}_${n}`:`ex${ph}`;
 /* ---------------- التفعيل: رفع الإيصال ---------------- */
 function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej('blob'),'image/jpeg',.82)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function showPay(fromMe){
+  if(!fromMe){clearInterval(pulseTimer);document.removeEventListener('visibilitychange',heartbeat);document.querySelector('#newsToast')?.remove()}
   const rej=ME&&ME.status==='rejected';
   full(`<div class="top"><h3>🔑 تفعيل الاشتراك</h3>${fromMe?'<button class="bk" id="cl">✕</button>':''}</div><div class="wrap">
+   ${ME?.status==='new'&&ME.contest_points>=100?'<div class="card center"><h2>أحسنت! أكملت التجربة المجانية</h2><b>⭐ '+ar(ME.contest_points)+' نقطة في المنافسة</b><p>للمواصلة، حوّل مبلغ الاشتراك ('+PRICE+') ثم ارفع صورة الإيصال. سيعود اسمك للسباق بعد التفعيل مع حفظ نقاطك.</p></div>':''}
    ${rej?`<div class="card" style="border:2px solid var(--bad)"><b style="color:var(--bad)">لم يُقبل الإيصال السابق</b>${ME.note?`<div class="muted" style="margin-top:4px">${esc(ME.note)}</div>`:''}<div class="muted">ارفع إيصالًا صحيحًا ليعود حسابك.</div></div>`:''}
    <div class="card">
     <div class="row"><img src="${avatar(ME&&ME.gender,ME&&ME.avatar)}" style="width:54px;height:54px;border-radius:50%" alt=""><div><b style="font-size:18px">${esc(ME?ME.name:'')}</b><div class="muted">الصف ${GR[ME?ME.grade:6]||''}</div></div></div>
@@ -623,7 +652,7 @@ function showPay(fromMe){
       const {error}=await sb.storage.from('ufuq-receipts').upload(path,blob,{contentType:'image/jpeg'});
       if(error) throw error;
       ME=await rpc('ufuq_ex_receipt',{p_path:path});
-      closeFull();toast('تم التفعيل ✅ بالتوفيق في السباق!');startMain();
+      clearTimeout(trialTimer);closeFull();toast('تم التفعيل ✅ بالتوفيق في السباق!');startMain();
     }catch(e){console.error(e);$('#er').textContent='تعذّر رفع الإيصال، حاول مرة أخرى';go.disabled=false;go.textContent='تفعيل وابدأ التدريب 🚀'}
   };
 }
@@ -788,7 +817,7 @@ async function boxes(back,tab=0){
  paint()
 }
 function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender,ME.avatar)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
- <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>`}
+ <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>${trialMeter()}`}
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
@@ -1316,14 +1345,14 @@ let CUR_EMAIL='';
 async function viewMe(){
   try{await refreshMe()}catch(e){}
   try{const {data:{session}}=await sb.auth.getSession();CUR_EMAIL=session?session.user.email:'';saveAcct()}catch(e){}
-  const st=!ME.active&&ME.status!=='rejected'&&ME.paid_until?['no','انتهى الاشتراك']:{approved:['ok','مفعّل ✓'],pending:['wait','مفعّل – الإيصال قيد المراجعة'],rejected:['no','الإيصال مرفوض'],new:['no','غير مفعّل']}[ME.status];
+  const st=ME.trial?['ok','تجربة مجانية']:!ME.active&&ME.status!=='rejected'&&ME.paid_until?['no','انتهى الاشتراك']:{approved:['ok','مفعّل ✓'],pending:['wait','مفعّل – الإيصال قيد المراجعة'],rejected:['no','الإيصال مرفوض'],new:['no','غير مفعّل']}[ME.status];
   const code=LS.get('code','');
   app.innerHTML=`<div class="scr">${header()}<div class="wrap"><div id="rewardsEntry"></div>
    <div class="card"><div class="row" style="justify-content:space-between"><b>الاشتراك</b><span class="chip ${st[0]}">${st[1]}</span></div>
     <div class="muted" style="margin-top:6px">الهاتف: <span dir="ltr">${esc(ME.phone)}</span> · الصف ${GR[ME.grade]}</div>
     <div class="muted">أجبت ${ar(ME.answered)} سؤالًا في ${ar(ME.attempts)} محاولة</div>
     ${ME.paid_until?`<div class="muted">${left(ME.paid_until)?'ينتهي اشتراكك بعد '+left(ME.paid_until)+' ('+AR_D(ME.paid_until)+')':'انتهى اشتراكك'}</div>`:''}
-    ${ME.status!=='approved'||!ME.active?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
+    ${!ME.trial&&(ME.status!=='approved'||!ME.active)?'<button class="btn ghost sm" id="rcp" style="margin-top:10px">📷 رفع إيصال جديد</button>':''}</div>
    <div class="card"><b>🔐 رمز حسابي</b><p class="muted" style="font-size:14px;margin:6px 0">احفظه لتدخل من جهاز آخر برقم هاتفك وهذا الرمز.</p>
     ${code?`<div class="row"><code style="font-size:20px;direction:ltr;background:#f3f8f7;padding:8px 12px;border-radius:10px;flex:1;text-align:center;letter-spacing:1px">${esc(code)}</code><button class="btn sm" style="width:auto" id="cp">نسخ</button></div>`:'<p class="muted">الرمز محفوظ على الجهاز الذي سجّلت منه.</p>'}</div>
    <div class="card"><b>🙂 صورتي</b><div class="muted" style="font-size:13px">اختر الصورة التي تظهر لك في السباق</div><div id="avbox">${avGrid(ME.gender,ME.avatar)}</div></div>
