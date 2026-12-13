@@ -1091,6 +1091,13 @@ function shuffle(list){
 function cleanPrompt(t){
   return String(t||'').replace(/[\u064b-\u065f\u0670ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim()
 }
+function questionFingerprint(q){
+ const norm=v=>cleanPrompt(v).replace(/[؟?!.،,]+$/g,'').trim();
+ const content=JSON.stringify([norm(q.q),q.o.map(norm).sort(),norm(q.text||''),q.img||'']);
+ let a=2166136261,b=5381;
+ for(let i=0;i<content.length;i++){const c=content.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}
+ return [a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('')
+}
 function examReady(q){
   const t=cleanPrompt(q.q),o=q.o;
   if(!t||!Array.isArray(o)||o.length<2||o.length>6||o.some(v=>!String(v).trim())||new Set(o.map(String)).size!==o.length)return false;
@@ -1136,20 +1143,23 @@ async function startRound(subject=null,selected=[]){
   const finals=selected.length?[]:data.map(d=>({d,exam:shuffle(d.exams.filter(e=>/^x\d+-[a-z]+-(zw)?2526[mef]$/.test(e.id)&&pictureItems(e).length))[0]})).filter(t=>t.exam);
   const sets=[...lessons.map(x=>x.l.id),...finals.map(x=>'mix-'+x.exam.id)];
   if(!lessons.length)throw Error('no_items');
-  const {states,streak}=await rpc('ufuq_ex_training_state',{p_sets:sets});
+  const [{states,streak},blocked]=await Promise.all([rpc('ufuq_ex_training_state',{p_sets:sets}),rpc('ufuq_ex_view_limit',{p_hash:null})]);
   if(token!==roundToken)return;
-  const seen=new Set();
+  const seen=new Set(blocked);
   const banks=lessons.map(({l,ds,usable})=>{
    const st=states[l.id]||[];
    return shuffle(usable).filter(i=>st[i]===0).flatMap(i=>{
-    const q=l.q[i],key=ds.s+':'+cleanPrompt(q.q);
+    const q=l.q[i],key=questionFingerprint(q);
     if(seen.has(key))return [];
     seen.add(key);
     const prompt=ds.s==='english'&&/^كلمات/.test(l.t)?'What does “'+q.q+'” mean?':q.q;
-    return [{...q,q:prompt,origin:l,sourceIndex:i,subject:ds.name,direction:ds.dir}]
+    return [{...q,q:prompt,viewKey:key,origin:l,sourceIndex:i,subject:ds.name,direction:ds.dir}]
    })
   });
-  const papers=shuffle(finals.flatMap(({d,exam})=>pictureItems(exam).filter(x=>states[x.id]?.[x.index]===0).map(x=>({...x.q,finalItem:x,subject:d.name,direction:d.dir}))));
+  const papers=shuffle(finals.flatMap(({d,exam})=>pictureItems(exam).filter(x=>states[x.id]?.[x.index]===0).flatMap(x=>{
+    const key=questionFingerprint(x.q);if(seen.has(key))return [];seen.add(key);
+    return [{...x.q,viewKey:key,finalItem:x,subject:d.name,direction:d.dir}]
+  })));
   const items=interleave(banks,20-Math.min(4,papers.length));
   for(let i=0;i<4&&papers.length&&items.length<20;i++){
     const at=Math.min(items.length,1+i*5+Math.floor(Math.random()*4));
@@ -1158,7 +1168,7 @@ async function startRound(subject=null,selected=[]){
   if(!items.length){app.innerHTML='<div class="wrap"><div class="card center">أنهيت الأسئلة المتاحة لهذا الاختيار.</div><button id="otherDrill" class="btn">اختيار تدريب آخر</button></div>';$('#otherDrill').onclick=()=>subject?viewSubject(g,subject):go('home');return}
   const title=!subject?'جميع المواد':selected.length===1?lessons[0].l.t:data[0].name;
   Q={kind:'bank',mode:'instant',d:data[0],set:{t:title},mix:true,subject,selected,streak,items,ans:items.map(()=>null),live:true,pts:0,miss:[],key:[],bi:0,bq:items.map((_,k)=>({k})),dir:'rtl'};
-  $('#nav').hidden=true;drawB()
+  $('#nav').hidden=true;await drawB()
  }catch(e){
   if(token!==roundToken)return;
   $('#nav').hidden=false;
@@ -1266,7 +1276,29 @@ function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.mi
   $('#again').onclick=()=>startQuiz(d,set,kd,md);
   $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,kd==='exam'?'exam':'bank');refreshMe().catch(()=>{})};
 }
-function drawB(){
+async function drawB(){
+  if(Q.kind==='bank'){
+    const current=Q,token=roundToken;
+    if(current.loading)return;
+    current.loading=true;
+    app.innerHTML='<div class="spin"></div>';
+    try{
+      while(current.bi<current.bq.length){
+        const entry=current.bq[current.bi],item=current.items[entry.k];
+        const n=await rpc('ufuq_ex_view_limit',{p_hash:item.viewKey||questionFingerprint(item)});
+        if(Q!==current||token!==roundToken)return;
+        if(Number.isInteger(n)&&n>=1&&n<=4)break;
+        if(n!==0)throw Error('invalid_count');
+        current.bq.splice(current.bi,1)
+      }
+      if(current.bi>=current.bq.length){bankDone();return}
+    }catch(e){
+      if(Q!==current||token!==roundToken)return;
+      if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
+      app.innerHTML='<div class="wrap"><p>تعذّر تحميل السؤال.</p><button class="btn" id="vRetry">إعادة المحاولة</button><button class="btn ghost" id="vBack">رجوع</button></div>';
+      $('#vRetry').onclick=()=>drawB();$('#vBack').onclick=()=>{Q=null;$('#nav').hidden=false;go('home')};return
+    }finally{current.loading=false}
+  }
   const session=Q,{items,bq,bi,set}=session,cur=bq[bi],q=items[cur.k],bonus=q.finalItem;
   const en=(q.direction||Q.dir)==='ltr',qen=en||isEn(q.q),EX=!!bonus||Q.kind==='exam';
   const sec=bonus?{...bonus.section,paper:bonus.q.paper||bonus.section.paper}:EX?set.sec[q.si]:null;
@@ -1302,7 +1334,7 @@ function drawB(){
       if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
     b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
     app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
-    const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length){if(Q.live)bankDone();else submitQ()}else{drawB();scrollTo(0,0)}};
+    const fb=$('#fb'), next=()=>{if(Q!==session||Q.bi!==bi)return;stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length){if(Q.live)bankDone();else submitQ()}else{drawB();scrollTo(0,0)}};
     if(j===c){fb.innerHTML=`<div class="fb good">${streakGift?'<b>🔥 ١٠ إجابات صحيحة متتالية · +٢٠ نقطة إضافية</b><br>':''}✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q===session&&Q.bi===bi)next()},streakGift?2200:800);return}
     const nrep=EX||Q.mix?9:(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
