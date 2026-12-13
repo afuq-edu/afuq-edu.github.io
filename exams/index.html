@@ -415,6 +415,10 @@ function speak(btn,segs,mp3){
 }
 
 /* ---------------- البيانات ---------------- */
+function currentMaterial(g,s){
+ const entry={'8/social':['166/show/187','البيانات الجغرافية، وعُمان مطلع العصور الحديثة، وقضايا اقتصادية معاصرة.'],'9/english':['180/show/196','Gold Experience 9A · Identity · Connections · The future is now']}[g+'/'+s];
+ return entry?`<div class="card"><b>الفصل الأول · ٢٠٢٦–٢٠٢٧</b><p dir="auto" style="margin:6px 0">${entry[1]}</p><a class="lnk" target="_blank" rel="noopener noreferrer" href="https://home.moe.gov.om/ar/manaheg/${entry[0]}">كتاب الطالب من وزارة التعليم ↗</a></div>`:''
+}
 async function getIndex(){if(!INDEX){INDEX=await (await fetch('data/index.json?v='+Date.now())).json()}return INDEX}
 async function getSubject(g,s){const k=g+'-'+s;if(!CACHE[k]){const it=(await getIndex())[g].find(x=>x.s===s);CACHE[k]=await (await fetch(`data/${k}.json?v=${it?it.v:Date.now()}`)).json()}return CACHE[k]}
 let trialTimer;
@@ -930,7 +934,8 @@ async function viewSubject(g,s,tab){
   const d=await getSubject(g,s); tab=tab||'bank';
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button><button data-tb="scn" class="${tab==='scn'?'on':''}">🎭 المشاهد</button></div>
-   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?((d.exams.map(e=>examCard({icon:'📝',s},e)).join('')||'<div class="card center muted">ورقة زاويتي لهذه المادة قيد الإعداد.</div>')):
+   ${currentMaterial(g,s)}
+   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?((d.exams.map(e=>examCard({icon:'📝',s},e)).join('')||(currentMaterial(g,s)?'<div class="card center muted">لا توجد حاليًا ورقة نهائية في أفق مطابقة لهذا المنهج. يمكنك التدريب من بنك الأسئلة أو مراجعة الفيديوهات.</div>':'<div class="card center muted">ورقة زاويتي لهذه المادة قيد الإعداد.</div>'))):
    drillMenu(d)}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
@@ -1083,6 +1088,7 @@ async function playScene(g,s,key){
 let Q=null;
 // Separate server progress for exam questions in lessons. Retain original exam offsets.
 function pictureItems(exam){
+  if(/^x8-social-2526[em]$/.test(exam.id))return [];
   let index=0;
   return exam.sec.flatMap(section=>section.q.map(q=>({
     q,section,exam,index:index++,id:'mix-'+exam.id
@@ -1115,7 +1121,7 @@ function lessonsFor(d){
 function drillMenu(d){
   const lessons=lessonsFor(d);
   let last=null;
-  return `<div class="studyIntro"><h2>تدريب ${esc(d.name)}</h2><p>أسئلة من وحدات المادة مع أسئلة مصوّرة من الامتحانات المتاحة.</p><button class="btn gold" id="whole">كل الدروس عشوائيًا</button></div>
+  return `<div class="studyIntro"><h2>تدريب ${esc(d.name)}</h2><p>${d.exams.length?'أسئلة من وحدات المادة مع أسئلة مصوّرة من الامتحانات المتاحة.':'اختر درسًا أو تدرّب على وحدات المادة معًا.'}</p><button class="btn gold" id="whole">كل الدروس عشوائيًا</button></div>
     <details class="card pickLessons"><summary>اختر درسًا أو أكثر</summary>
     ${lessons.map(({l})=>{const head=last!==l.u;last=l.u;return `${head&&l.u?`<h3>${esc(l.u)}</h3>`:''}<label><input type="checkbox" value="${esc(l.id)}"><span>${esc(l.t)}</span></label>`}).join('')}
     <div class="pickBar"><button class="btn" id="picked" disabled>اختر الدروس</button></div></details>`
