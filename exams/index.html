@@ -297,6 +297,23 @@ audio{width:100%;margin-top:8px}
 @keyframes skyburst{from{transform:translate(-50%,-50%) scale(.05)}to{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(60deg)}}@keyframes twinkle{from{opacity:.15;transform:scale(.4)}to{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.sky *,.cosmos.burst .sky:before{animation:none!important}.cosmos.burst .sky:before{display:none}}
 .showcase .prizeArt{display:inline-grid;vertical-align:middle;width:36px;height:36px;font-size:21px}.showcase .petIcon .prizeArt{width:48px;height:48px;font-size:31px}.showcase .prizeArt i{font-size:12px}
+.facePrize{--glow:hsl(var(--gem) 98% 64%);--edge:hsl(var(--tint) 89% 55%);position:relative;isolation:isolate;display:inline-grid;place-items:center;width:68px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(from 35deg,var(--glow),white,var(--edge),var(--glow),#fff7c6,var(--glow));box-shadow:0 3px 7px #0004,inset 0 0 0 1px #fff9;vertical-align:middle}
+.facePrize .faceLens{position:absolute;inset:10%;border-radius:50%;overflow:hidden;background:#fff}
+.facePrize .faceLens img,.hero .who .facePrize img{width:100%;height:100%;border:0;object-fit:cover;display:block;box-shadow:none}
+.facePrize svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible;pointer-events:none}
+.facePrize .faceMark{position:absolute;bottom:-3%;right:-3%;background:linear-gradient(135deg,var(--edge),#132340);border-radius:50%;width:32%;aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--glow);font-size:16px;line-height:1}
+.facePrize i{position:absolute;color:#fff;top:10%;left:5%;text-shadow:0 0 6px white,0 0 9px var(--glow);font:24px serif;animation:facet 2.4s infinite alternate}.facePrize i:last-child{left:79%;top:49%;animation-delay:-1.8s}
+.face1,.face2,.face3,.face4{box-shadow:0 0 0 2px #ffffffad,0 0 12px var(--glow)}
+.face3,.face4{box-shadow:0 0 0 2px #fff9,0 0 18px 3px var(--glow),0 0 34px var(--edge)}
+.face4:before{content:'';position:absolute;inset:-15%;border-radius:50%;background:repeating-conic-gradient(#ffe59b 0deg 3deg,transparent 4deg 15deg);mask:radial-gradient(transparent 55%,black 58%,transparent 72%);animation:chSpin 18s linear infinite;z-index:-1}
+.facePrize:not(.face0) .faceLens:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff9 49%,transparent 63%);animation:faceSweep 5s infinite;transform:translateX(-110%)}
+.face4 .faceLens:after{animation-duration:3s!important}
+.showcase .facePrize{width:clamp(76px,21vw,110px);margin:9px 0}.showcase:has(.facePrize){padding:18px 14px}.showcase:has(.facePrize) .petIcon{font-size:22px}
+.faceDialog{border:1px solid #ffdf9c;border-radius:26px;text-align:center;background:radial-gradient(circle at 50% 30%,#324c85,#0a1330 70%);color:white;padding:44px 24px 12px;width:min(340px,91vw)}
+.faceDialog::backdrop{background:#071028c9;backdrop-filter:blur(6px)}.faceDialog .facePrize{width:164px;margin-bottom:16px}.faceDialog .faceMark{font-size:29px}.faceDialog h2{color:#ffe295}.faceDialog .btn{width:100%}.prizeGrid .facePrize{margin:10px auto}.chLoot .facePrize{width:60px}
+@keyframes faceSweep{0%,62%{transform:translateX(-110%)}90%,100%{transform:translateX(110%)}}
+@keyframes facet{0%,40%{transform:scale(.25) rotate(0)}100%{transform:scale(1.2) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.facePrize *,.facePrize:before,.facePrize .faceLens:after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -698,7 +715,7 @@ function chestArt(tier){
  <g class="chSeal"><path d="M120 67L147 90 140 119 120 132 100 119 93 90Z" fill="${paint('gold')}" stroke="#8b4e28" stroke-width="3"/>
  <path d="M120 76L138 94 120 117 102 94Z" fill="${paint('enamel')}" stroke="#fff1a6" stroke-width="3"/><path d="M120 77L120 96 104 94Z" fill="white" opacity=".68"/></g>${bands}</svg>`
 }
-const ranks=['عادي','مميز','نادر','ملحمي','أسطوري'],odds=[[60,25,10,4,1],[40,30,18,9,3],[20,30,27,16,7],[5,15,35,30,15]],types=['أيقونة','إطار','خلفية','رفيق','وسام'];
+const ranks=['عادي','مميز','نادر','ملحمي','أسطوري'],odds=[[60,25,10,4,1],[40,30,18,9,3],[20,30,27,16,7],[5,15,35,30,15]],types=['صورة','إطار','خلفية','رفيق','وسام'];
 const motifs='الشمس القمر الفجر المحيط المرجان اللؤلؤ الواحة الكثبان النجوم السحاب المطر البرق الشلال البركان الكواكب الشهب المجرّة الشفق الغابة الورد النخيل الجبال القلعة السفينة البوصلة الموج الجزيرة الشتاء الربيع الخريف الصيف البلور الياقوت الزمرّد الذهب الفضة القوس الريح الليل النور'.split(' ');
 const glyphs='☀️ 🌙 🌅 🌊 🪸 🦪 🏝️ 🏜️ ⭐ ☁️ 🌧️ ⚡ 🏞️ 🌋 🪐 ☄️ 🌌 🌠 🌲 🌹 🌴 ⛰️ 🏰 ⛵ 🧭 🐚 🏝️ ❄️ 🌷 🍁 🌻 💎 🔴 🟢 🪙 🪞 🌈 🌪️ 🦉 ✨'.split(' ');
 const pets='🐱 🐶 🐼 🐦 🐬 🦭 🦎 🐪 🦁 🐏 🐸 🐆 🐟 🐲 🦖 🦅 🐋 🦄 🦌 🦋 🦜 🐐 🐴 🐢 🐕 🦀 🐠 🐧 🐰 🦊 🦩 🦚 🐞 🦎 🦉 🐇 🐝 🦇 🐈 🕊️'.split(' ');
@@ -707,13 +724,30 @@ const prizes=Array.from({length:1000},(_,j)=>{
  const rank=Math.floor(j/200),slot=Math.floor(j%200/40),m=j%40,old=!rank&&collections[slot]?.items[m];
  return {slot,rank,id:1000+j,hue:(j*137+rank*17)%360,name:j===145?'سلطعون المدّ':j===250?'قوس الغيث':titles[slot][rank]+' '+motifs[m],icon:slot===3?pets[m]:glyphs[m],...old}
 }),getPrize=id=>prizes.find(x=>x.id===id);
-function trophy(p){return '<span class="prizeArt tier'+p.slot+' lv'+p.rank+'" style="--tone:'+p.hue+'">'+p.icon+'<i>'+['','✧','✦','♛','💫'][p.rank]+'</i></span>'}
+function facePrize(p){
+ const index=p.id<1000?p.id-101:p.id%200;
+ const num=2*((index+7*p.rank)%30)+(ME.gender==='f'?2:1);
+ const ring=[188,144,208,274,42][p.rank];
+ const rays=Array.from({length:8+p.rank*4},(_,i)=>'<path transform="rotate('+i*360/(8+p.rank*4)+' 60 60)" d="M60 1l3 6-3 5-3-5Z" fill="'+(i%2?'#fff8':'#fff4be')+'"/>').join('');
+ return `<span class="facePrize face${p.rank}" style="--gem:${ring};--tint:${p.hue}" role="img" aria-label="${p.name} · ${ranks[p.rank]}">
+ <span class="faceLens"><img loading="lazy" alt="" src="${avatar(ME.gender,num)}"></span>
+ <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#fff9" stroke-width="1.6"/>${p.rank?rays:''}
+ ${p.rank>=3?'<path fill="#ffdd7b" stroke="#a55c18" d="M40 9L39 -4 51 2 60 -11 69 2 81 -4 80 9Q60 4 40 9Z"/><path fill="white" d="M60 -5l4 5-4 5-4-5Z"/>':''}</svg>
+ <span class="faceMark">${p.icon}</span>${p.rank>=2?'<i>✦</i><i>✦</i>':''}</span>`
+}
+function currentFace(w){return LS.get('base-face-'+CUR_EMAIL,false)?null:getPrize(w.equipped[0])}
+function facePreview(o,wear){
+ const dialog=document.createElement('dialog');dialog.className='faceDialog';
+ dialog.innerHTML=`<div>${facePrize(o)}<h2>${o.name}</h2><p>صورة شخصية · ${ranks[o.rank]}</p><button class="btn gold">استخدم في ملفي</button><button class="again">رجوع</button></div>`;
+ document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.querySelector('.again').onclick=()=>dialog.close();dialog.querySelector('.btn').onclick=()=>{dialog.close();wear(o.id)};dialog.showModal()
+}
+function trophy(p){if(p.slot===0)return facePrize(p);return '<span class="prizeArt tier'+p.slot+' lv'+p.rank+'" style="--tone:'+p.hue+'">'+p.icon+'<i>'+['','✧','✦','♛','💫'][p.rank]+'</i></span>'}
 function studentShowcase(w){
- const [a,f,b,p,m]=w.equipped.map(getPrize),live=b?.rank>=3;
+ const [,f,b,p,m]=w.equipped.map(getPrize),a=currentFace(w),live=b?.rank>=3;
  return `<div class="showcase ${live?'cosmos':''}" style="--scene:${b?.hue??185};--rim:${f?.hue??40}" ${live?'tabindex="0" role="button" aria-label="المس السماء لإطلاق النجوم"':''}>
  ${live?'<div class="sky"><em>'+b.icon+'</em>'+Array.from({length:24},(_,i)=>'<i style="left:'+((i*37+b.id)%99)+'%;top:'+((i*i*7+b.id)%94)+'%;animation-delay:-'+i*.35+'s">✦</i>').join('')+'</div>':''}
- <div class="showAvatar"><img src="${avatar(ME.gender,ME.avatar)}" alt="">${f?'<span>'+f.icon+'</span>':''}</div>
- <div><b>${esc(ME.name.split(' ')[0])} ${a?trophy(a):''}</b><small>${b?.name||'مجموعة أفق'} · ${ar(w.owned.length)} / ١٠٠٠</small>${m?'<small>🏅 '+m.name+'</small>':''}${live?'<small>المس السماء ✦</small>':''}</div>
+ ${a?facePrize(a):'<div class="showAvatar"><img src="'+avatar(ME.gender,ME.avatar)+'" alt=""></div>'}
+ <div><b>${esc(ME.name.split(' ')[0])}</b>${a?'<small>'+a.name+' · '+ranks[a.rank]+'</small>':''}${f?'<span>'+f.icon+'</span>':''}<small>${b?.name||'مجموعة أفق'} · ${ar(w.owned.length)} / ١٠٠٠</small>${m?'<small>🏅 '+m.name+'</small>':''}${live?'<small>المس السماء ✦</small>':''}</div>
  <span class="petIcon">${p?trophy(p):''}</span></div>`
 }
 function skyBind(){
@@ -752,6 +786,8 @@ async function loadRewards(){
  holder.querySelector('button').onclick=()=>boxes(TAB);
  try{
   const w=await rpc('ufuq_ex_rewards_me');if(!holder.isConnected||!w)return;
+  const face=currentFace(w),original=app.querySelector('.hero .who>img');
+  if(face&&original)original.outerHTML=facePrize(face);
   holder.innerHTML=`${TAB==='me'?studentShowcase(w):''}<button class="boxEntry">${chestArt(0)}<div><b>صناديق أفق</b><small>${ar(w.earned-w.spent)} نقطة متاحة · ${ar(w.owned.length)} مقتنى</small></div><span>←</span></button>`;
   skyBind();holder.querySelector('button').onclick=()=>boxes(TAB)
  }catch{}
@@ -782,7 +818,7 @@ async function boxes(back,tab=0){
  <div class="boxStats"><span>جمعت <b>${ar(w.earned)}</b></span><span>استخدمت <b>${ar(w.spent)}</b></span><span>متاح <b>${ar(balance)}</b></span></div>
  <h2>مقتنياتي · ${ar(owned.length)}</h2>
  <div class="filters">${['الكل',...types].map((s,i)=>'<button data-filter="'+(i-1)+'" aria-pressed="'+(filter===i-1)+'">'+s+'</button>').join('')}</div>
- <div class="prizeGrid">${show.map(o=>`<button data-item="${o.id}" aria-pressed="${w.equipped.includes(o.id)}">${trophy(o)}<span>${o.name}</span><small>${ranks[o.rank]} · ${w.equipped.includes(o.id)?'✓ مستخدم':'استخدم'}</small></button>`).join('')}</div>
+ <div class="prizeGrid">${show.map(o=>`<button data-item="${o.id}" aria-pressed="${(o.slot===0?currentFace(w)?.id===o.id:w.equipped.includes(o.id))}">${trophy(o)}<span>${o.name}</span><small>${ranks[o.rank]} · ${(o.slot===0?currentFace(w)?.id===o.id:w.equipped.includes(o.id))?'✓ مستخدم':o.slot===0?'معاينة':'استخدم'}</small></button>`).join('')}</div>
  ${show.length?'':'<p class="center">ستظهر مقتنياتك هنا بعد فتح الصناديق.</p>'}</div></div>`;
  skyBind();
  $('#bxBack').onclick=()=>{if(!busy)go(back)};
@@ -790,9 +826,9 @@ async function boxes(back,tab=0){
  app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(!busy){filter=+b.dataset.filter;paint()}});
  const wear=async i=>{
  if(busy)return;busy=true;
- try{w=await rpc('ufuq_ex_wear',{i});if(token!==roundToken)return;won=null;paint();scrollTo(0,0);toast('تم تحديث ملفك')}catch{toast('تعذّر التحديث')}finally{busy=false}
+ try{w=await rpc('ufuq_ex_wear',{i});if(token!==roundToken)return;if(getPrize(i).slot===0)LS.set('base-face-'+CUR_EMAIL,false);won=null;paint();scrollTo(0,0);toast('تم تحديث ملفك')}catch{toast('تعذّر التحديث')}finally{busy=false}
  };
- app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>wear(+b.dataset.item));
+ app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{const o=getPrize(+b.dataset.item);if(o.slot===0)facePreview(o,wear);else wear(o.id)});
  if(won){$('#wearNow').onclick=()=>wear(won.id);app.querySelector('.again').onclick=()=>{won=null;paint()};return}
  $('#openChest').onclick=async()=>{
  const btn=$('#openChest');if(busy||btn.disabled)return;busy=true;btn.disabled=true;btn.textContent='جارٍ الفتح…';
@@ -1369,7 +1405,7 @@ async function viewMe(){
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
   app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>switchAcct(b.dataset.sw));$('#addsib').onclick=addSibling;
   app.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=async()=>{const a=+b.dataset.av;app.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b));
-    try{ME=await rpc('ufuq_ex_register',{p_name:ME.name,p_phone:ME.phone,p_grade:ME.grade,p_gender:ME.gender,p_avatar:a});LS.set('av',a);toast('تم تغيير صورتك');const h=app.querySelector('.hero img');if(h)h.src=avatar(ME.gender,a)}catch(e){toast('تعذّر الحفظ')}});
+    try{ME=await rpc('ufuq_ex_register',{p_name:ME.name,p_phone:ME.phone,p_grade:ME.grade,p_gender:ME.gender,p_avatar:a});LS.set('av',a);LS.set('base-face-'+CUR_EMAIL,true);toast('تم تغيير صورتك');viewMe()}catch(e){toast('تعذّر الحفظ')}});
   const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code);toast('تم نسخ الرمز')};
   $('#tour').onclick=()=>showTour(0);
   const ins=$('#inst'); if(ins) ins.onclick=()=>{LS.set('skipInstall',false);showInstall()};
