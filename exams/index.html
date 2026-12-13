@@ -102,6 +102,18 @@ h2{font-family:var(--f-d);font-size:21px;margin:6px 4px 10px}
 .qbar{height:8px;background:#d9ebe9;border-radius:6px;overflow:hidden;margin:0 14px}
 .qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:6px;transition:width .3s}
 .sec{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(12,60,72,.06)}
+ .finalBanner{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#0b4651;color:white;padding:12px 16px;border-radius:17px;margin-bottom:8px}
+.finalBanner small{width:100%;margin-top:5px}
+.finalBanner strong{color:#ffdc81}
+.paperView{display:block;width:100%;padding:0;background:white;color:var(--teal);font:inherit;cursor:zoom-in;border:0}
+.paperView img{width:100%;height:auto;display:block;margin:6px auto}
+.paperLink{font:inherit;font-size:14px;font-weight:800;color:var(--teal);padding:7px 10px;background:#edf8f6;border:0;border-radius:10px;margin:4px 2px;cursor:pointer}
+.paperDialog{position:fixed;inset:0;width:min(100%,1040px);height:96dvh;max-height:100%;max-width:100%;padding:0;border:0;border-radius:14px;background:white;color:var(--ink);margin:auto}
+.paperDialog[open]{display:flex;flex-direction:column}
+.paperDialog::backdrop{background:#062936c9}
+.paperDialog header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px}
+.paperScroll{flex:1;overflow:auto;overscroll-behavior:contain;direction:rtl}
+.paperScroll img{display:block;max-width:none;width:100%}
 .sec .st{font-weight:800;color:var(--teal);font-size:14.5px}
 .sec .si{font-size:14px;color:var(--mute);margin-top:3px;line-height:1.5}
 .passage{white-space:pre-wrap;line-height:1.85;font-size:15.5px;max-height:240px;overflow:auto;background:#f7fbfb;border-radius:12px;padding:10px 12px;margin-top:8px;border:1px solid #e1eeec}
@@ -328,21 +340,14 @@ function unlockAudio(){if(UNL)return;UNL=true;try{AUD=new Audio(SIL);AUD.play().
   try{if('speechSynthesis' in window&&isIOS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 addEventListener('pointerdown',unlockAudio,{capture:true});addEventListener('touchend',unlockAudio,{capture:true});addEventListener('click',unlockAudio,{capture:true});
 const autoRead=()=>true; /* القراءة إجبارية فور ظهور السؤال، وزر 🔊 للإعادة */
-function autoSpeak(){setTimeout(()=>{const b=document.getElementById('spk');if(b&&!b.classList.contains('on'))b.click()},380)}
+function autoSpeak(){const b=$('#spk');setTimeout(()=>{if(b?.isConnected&&!b.classList.contains('on'))b.click()},380)}
 function autoBtn(){return ''}
 function bindAuto(){}
 function stopSpeak(){SPQ++;if(curAudio){curAudio.pause();curAudio=null}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.spk.on').forEach(b=>b.classList.remove('on'))}
 let SPQ=0;
 const hasAr=t=>/[؀-ۿ]/.test(t);
-/* أجزاء القراءة: كل جزء بلغته (سؤال إنجليزي وخيارات عربية يُقرأ كلٌّ بصوته) */
-function qSegs(q,qen){
-  const segs=[{t:q.q,l:hasAr(q.q)?'ar':'en'}];
-  q.o.forEach((o,j)=>{o=String(o);const l=hasAr(o)?'ar':(/[A-Za-z]/.test(o)?'en':(qen?'en':'ar'));
-    const dk=qen?'en':'ar', key=l===dk?(l==='ar'?KEYS_AR[j]+'، ':KEYS_EN[j]+', '):'';
-    segs.push({t:key+o,l})});
-  const out=[];for(const g of segs){const last=out[out.length-1];if(last&&last.l===g.l)last.t+=(g.l==='ar'?'. ':'. ')+g.t;else out.push({t:g.t,l:g.l})}
-  return out;
-}
+/* Voice playback is limited to the prompt. Old recordings may include choices. */
+function readPrompt(btn,q){speak(btn,q.q)}
 function speak(btn,segs,mp3){
   if(btn.classList.contains('on')){stopSpeak();return}
   stopSpeak();btn.classList.add('on');const my=SPQ;
@@ -359,7 +364,7 @@ function speak(btn,segs,mp3){
       u.onstart=()=>{st=true};u.onend=()=>setTimeout(next,g.l==='ar'?120:120);u.onerror=()=>setTimeout(next,60);window._utt=u;
       speechSynthesis.speak(u)};
     const go=()=>{if(my!==SPQ)return;try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}next();
-      setTimeout(()=>{if(my===SPQ&&!st&&!speechSynthesis.speaking){done();const ar=segs.some(g=>g.l==='ar');toast(ar?'لا يوجد صوت عربي مثبّت في هذا الجهاز للقراءة. أسئلة الامتحانات تُقرأ بصوت حمدان المسجّل.':'No English voice is installed on this device.',4200)}},2600)};
+      setTimeout(()=>{if(my===SPQ&&!st&&!speechSynthesis.speaking){done();const ar=segs.some(g=>g.l==='ar');toast(ar?'لا يوجد صوت عربي مثبّت في هذا الجهاز للقراءة. يمكنك تثبيت صوت عربي من إعدادات الجهاز.':'No English voice is installed on this device.',4200)}},2600)};
     if(!voices.length)loadVoices();
     if(!voices.length&&!isIOS){let fired=false;const f=()=>{if(fired)return;fired=true;loadVoices();go()};try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){}setTimeout(f,900)}
     else if(isIOS)go();else setTimeout(go,150);
@@ -481,7 +486,7 @@ const TOUR=[
  {bg:'img/hero.webp',ch:'boyFull',t:'أهلًا بك في أفق',p:'منصة عُمانية للتدرّب على امتحانات الفصل الدراسي الأول، من الصف الخامس إلى الثاني عشر.'},
  {bg:'img/map.webp',big:'📝',t:'الامتحانات النهائية',p:'امتحانات الوزارة بصيغة اختيار من متعدد، مع الاستماع في أسئلة اللغة الإنجليزية.'},
  {bg:'img/hero.webp',big:'📚',t:'بنك أسئلة الكتاب',p:'آلاف الأسئلة من دروس كتبك، درسًا درسًا، لتراجع كل وحدة قبل الامتحان.'},
- {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ السؤال بصوت حمدان العربي، والأسئلة الإنجليزية بصوت إنجليزي.'},
+ {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ نص السؤال فقط دون الاختيارات.'},
  {bg:'img/hero.webp',big:'✅',t:'ملخص أخطائك',p:'بعد كل امتحان ترى أخطاءك والإجابة الصحيحة حتى لا تكرر الخطأ مرة أخرى.'},
  {bg:'img/map.webp',ch:'girlFull',t:'جوائز قيّمة للمتفوقين 🏆',p:'كل سؤال صحيح في نماذج الامتحانات = ١٠ نقاط، والسؤال الجديد في بنك الأسئلة = ٣ نقاط، وكل تكرار يزيد نقاطك نقطة، وإتقان الدرس (٨٠٪ صحيحًا من أول محاولة) = +٢٠ نقطة ووسام إتقان. عند تساوي النقاط يتقدّم الأدقّ إجابة. المسابقة أسبوعان، وتُعلن أسماء المتفوقين الفائزين بالجوائز بعد نهايتها.'}
 ];
@@ -615,7 +620,8 @@ async function viewHome(){
    ${examPointsBanner(true)}
    <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>
    <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
-   <h2>📚 بنك الأسئلة – اختر المادة</h2>
+   <h2>📚 التدرّب حسب المادة</h2>
+   <p class="muted" style="margin:0 0 12px">قد يظهر بين أسئلة الدرس سؤال مصوّر من امتحان نهائي لمادتك. الإجابة الصحيحة عنه تمنحك ١٠ نقاط.</p>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nq)} سؤال${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
   </div></div>`;
   const exn=$('#exnBtn');if(exn)exn.onclick=()=>go('exams');
@@ -637,10 +643,36 @@ function lbest(l){if(l.old&&!LS.get('mg-'+l.id,0)){let t=null;for(const o of l.o
   if(t!=null)LS.set('best-'+l.id,Math.min(t,l.q.length));LS.set('mg-'+l.id,1)}return LS.get('best-'+l.id,null)}
 function examCard(s,e){if(e.id.includes("-practice"))return "";const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
 function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const tx=b.textContent;b.textContent='جارٍ التحميل…';try{const d=await getSubject(+b.dataset.g,b.dataset.s);const set=d.exams.find(x=>x.id===b.dataset.e);if(!set)throw 0;examMode(d,set)}catch(e){b.disabled=false;b.textContent=tx;toast('تعذّر فتح الامتحان، تأكد من الاتصال وحاول مرة أخرى')}})}
+function paperLink(file,label){
+  return `<button type="button" class="paperLink" data-paper="${esc(file)}">${esc(label)}</button>`
+}
+function paperView(sec,set){
+  if(!sec?.paper)return '';
+  return `<button type="button" class="paperView" data-paper="${esc(sec.paper)}"><img alt="${esc(sec.title)}" src="data/${esc(sec.paper)}">تكبير الصفحة ⤢</button>
+    ${(set.formulas||[]).map((f,i)=>paperLink(f,'القوانين '+ar(i+1))).join('')}`
+}
+app.addEventListener('click',e=>{
+  const hit=e.target.closest('[data-paper]');
+  if(!hit)return;
+  const file=hit.dataset.paper;
+  if(!/^papers\/[a-z0-9-]+\.webp$/.test(file))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='paperDialog';dialog.setAttribute('aria-label','الورقة الأصلية');
+  dialog.innerHTML=`<header><button class="paperLink" data-close>إغلاق ✕</button><button class="paperLink" data-zoom>تكبير ×٢</button><button class="paperLink" data-fit>عرض كامل</button></header>
+   <div class="paperScroll"><img src="data/${file}" alt="صفحة من ورقة الوزارة"></div>`;
+  document.body.appendChild(dialog);
+  const img=dialog.querySelector('img');
+  dialog.querySelector('[data-zoom]').onclick=()=>{img.style.width='200%'};
+  dialog.querySelector('[data-fit]').onclick=()=>{img.style.width='100%'};
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  dialog.showModal();
+});
 function examMode(d,set){
   stopSpeak();const n=set.sec.reduce((a,x)=>a+x.q.length,0);
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="mbk">→</button><h3 style="font-size:16px">${esc(set.t)}</h3></div><div class="wrap">
    <div class="card center" style="padding:18px"><div style="font-size:40px">📝</div><div style="font-weight:900;font-size:19px;margin:6px 0">كيف تريد حل الامتحان؟</div><div class="muted">${ar(n)} سؤالًا · ⭐ ١٠ نقاط لكل إجابة صحيحة في الطريقتين</div></div>
+   ${set.originalCount?`<div class="card">ورقة الوزارة كاملة من زاويتي · ${ar(set.originalCount)} سؤالًا رئيسيًا مع فروعها. حُوّلت الإجابات الكتابية والرسوم إلى اختيارات، وتُحسب النتيجة بحسب عدد الاختيارات. اضغط على الصفحة لتكبيرها.</div>`:''}
    <button class="mode" data-m="full"><b>📋 حل الامتحان كاملًا ثم النتيجة</b><span>مثل الامتحان الحقيقي: تجيب عن كل الأسئلة وتتنقل بينها، ثم ترى درجتك وملخص أخطائك.</span></button>
    <button class="mode" data-m="instant"><b>✅ النتيجة بعد كل سؤال مع الشرح</b><span>تعرف فورًا إن كانت إجابتك صحيحة، ومع الخطأ ترى الإجابة الصحيحة وشرحها.</span></button>
   </div></div>`;
@@ -654,7 +686,7 @@ async function viewSubject(g,s,tab){
   let units=[];d.lessons.forEach(l=>{const u=l.u||'الدروس';let x=units.find(z=>z.u===u);if(!x)units.push(x={u,l:[]});x.l.push(l)});
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button><button data-tb="scn" class="${tab==='scn'?'on':''}">🎭 المشاهد</button></div>
-   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(examPointsBanner(false)+(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">ورقة زاويتي لهذه المادة قيد الإعداد.</div>')):
+   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(examPointsBanner(false)+(d.exams.map(e=>examCard({icon:'📝',s},e)).join('')||'<div class="card center muted">ورقة زاويتي لهذه المادة قيد الإعداد.</div>')):
    units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map((l,li)=>{const cy=LS.get('cyc-'+l.id,0);return `<button class="item" data-l="${l.id}"><span class="n">${ar(li+1)}</span><span class="t">${esc(l.t)}</span>${mChip(l.id)||(cy?`<span class="s">✓ أكملته</span>`:'')}</button>`}).join('')).join('')}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
@@ -806,6 +838,40 @@ async function playScene(g,s,key){
 
 /* ---------------- مشغّل الأسئلة ---------------- */
 let Q=null;
+// Separate server progress for exam questions in lessons. Retain original exam offsets.
+function pictureItems(exam){
+  let index=0;
+  return exam.sec.flatMap(section=>section.q.map(q=>({
+    q,section,exam,index:index++,id:'mix-'+exam.id
+  }))).filter(x=>x.q.paper||x.q.img||x.section.paper||x.section.img)
+}
+async function includeFinals(session){
+  const sets=session.d.exams.filter(e=>/^x\d+-[a-z]+-(zw)?2526[mef]$/.test(e.id)&&pictureItems(e).length);
+  if(!sets.length)return;
+  if(Math.random()<.5)sets.reverse();
+  for(const exam of sets){
+    const rows=pictureItems(exam);
+    let state;
+    try{state=await rpc('ufuq_ex_bank_state',{p_set:rows[0].id})}catch{return}
+    if(Q!==session)return;
+    const pool=rows.filter(x=>state.st?.[x.index]===0);
+    if(!pool.length)continue;
+    const base=session.bq, mixed=[];
+    for(let i=0;i<base.length;i+=4){
+      const group=base.slice(i,i+4);
+      if(pool.length){
+        const [item]=pool.splice(Math.floor(Math.random()*pool.length),1);
+        const k=session.items.length;
+        session.items.push({...item.q,finalItem:item});
+        session.ans.push(null);
+        group.splice(Math.min(group.length,1+Math.floor(Math.random()*3)),0,{k});
+      }
+      mixed.push(...group);
+    }
+    session.bq=mixed;
+    return;
+  }
+}
 async function startQuiz(d,set,kind,mode){
   stopPoll();stopSpeak();
   const items=[];
@@ -820,6 +886,7 @@ async function startQuiz(d,set,kind,mode){
     if(r.restarted)toast(kind==='exam'?'🔄 بدأت محاولة جديدة لهذا الامتحان':'🔄 بدأت جولة جديدة في هذا الدرس');else if(r.st.some(x=>x))toast('تكمل من حيث توقفت 👍');
     Q.live=true;Q.pts=0;Q.miss=[];Q.key=[];Q.bi=0;
     Q.bq=items.map((_,k)=>({k})).filter(x=>!r.st[x.k]);if(!Q.bq.length)Q.bq=items.map((_,k)=>({k}));
+    if(kind==='bank'){const session=Q;await includeFinals(session);if(Q!==session)return}
     drawB();return}
   const sv=LS.get('exres-'+set.id,null);
   if(sv&&sv.att&&sv.ans&&sv.ans.length===items.length&&Date.now()-sv.t<5*864e5){Q.att=sv.att;Q.ans=sv.ans;Q.i=Math.min(sv.i||0,items.length-1);toast('تكمل الامتحان من حيث توقفت 👍');drawQ();return}
@@ -839,12 +906,12 @@ function drawQ(){saveQ();
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(kind==='exam'?set.t:set.t)}</h3><span class="muted" style="font-weight:800">${ar(i+1)}/${ar(items.length)}</span></div>
    <div class="qbar"><i style="width:${(answered/items.length)*100}%"></i></div><div class="wrap">
    ${showSec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
-     ${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
+     ${paperView(sec,set)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
    <div class="qcard"><div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
-    <div class="${qen?'ltr':''}">${q.o.map((o,j)=>`<button class="opt ${ans[i]===j?'on':''}" data-j="${j}"><span class="k">${qen?KEYS_EN[j]:KEYS_AR[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div class="${qen?'ltr':''}">${q.o.map((o,j)=>`<button class="opt ${ans[i]===j?'on':''}" data-j="${j}"><span class="k">${qen?KEYS_EN[j]:KEYS_AR[j]}</span><span><bdi>${esc(o)}</bdi></span></button>`).join('')}</div>
     <div class="qnav"><button class="btn ghost" id="prev" ${i===0?'disabled':''}>السابق</button>${i<items.length-1?'<button class="btn" id="next">التالي</button>':'<button class="btn gold" id="fin">تسليم ✅</button>'}</div>
    </div>
    <div class="dots">${items.map((_,j)=>`<button class="${ans[j]!=null?'a':''} ${j===i?'c':''}" data-d="${j}">${ar(j+1)}</button>`).join('')}</div>
@@ -861,7 +928,7 @@ function drawQ(){saveQ();
   const f1=$('#fin'),f2=$('#fin2'); if(f1)f1.onclick=fin; if(f2)f2.onclick=fin;
   $('#qx').onclick=()=>{saveQ();stopSpeak();Q=null;$('#nav').hidden=false;toast('حُفظت إجاباتك، وتكمل الامتحان من حيث توقفت عند عودتك');go(TAB)};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
-  $('#spk').onclick=e=>{speak(e.currentTarget,qSegs(q,qen),q.tts)};bindAuto();autoSpeak();
+  $('#spk').onclick=e=>{readPrompt(e.currentTarget,q)};bindAuto();autoSpeak();
 }
 
 /* بنك الأسئلة: تصحيح فوري، شرح بسيط عند الخطأ، ثم يعود السؤال مرة واحدة */
@@ -877,13 +944,19 @@ function explain(q,c){
 function plusOne(el,n,nw){n=n||1;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus1'+(n>1?' new':'');d.textContent='+'+ar(n)+' ⭐'+(nw&&n>1?' جديد':'');
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
   const pc=$('#ptc');if(pc){pc.classList.remove('bump');void pc.offsetWidth;pc.classList.add('bump')}}
+function reviewPicture(q,set){
+ const f=q.finalItem, paper=q.paper||f?.section.paper||set.sec?.[q.si]?.paper;
+ if(paper)return paperLink(paper,'راجع الورقة');
+ const image=q.img||f?.section.img;
+ return f&&image?`<img loading="lazy" class="qimg" src="media/${esc(image)}" alt="صورة السؤال">`:'';
+}
 function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.miss)];
   if(Q.kind!=='exam')LS.set('cyc-'+set.id,(LS.get('cyc-'+set.id,0)||0)+1);
   app.innerHTML=`<div class="scr"><div class="top"><h3>أحسنت! 🎉</h3></div><div class="wrap">
    <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">${Q.kind==='exam'?'أنهيت هذا الامتحان':'أنهيت كل أسئلة هذا الدرس'}</div>
     <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>${Q.kind!=='exam'?`<div id="mpct" style="margin-top:6px;font-size:15px">${Q.mpct!=null?`نسبة الإتقان في هذه الجولة: <b>${ar(Q.mpct)}٪</b>`:''}</div>`:''}
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME?ME.contest_points:0)}</div></div>
-   ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div><div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
+   ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div>${reviewPicture(q,set)}<div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
    <button class="btn" id="again" style="width:100%">🔄 ${Q.kind==='exam'?'أعد الامتحان':'ابدأ الدرس من جديد'}</button>
    <button class="btn ghost" id="back" style="width:100%;margin-top:8px">رجوع للدروس</button></div></div>`;
   const kd=Q.kind,md=Q.mode;
@@ -891,37 +964,41 @@ function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.mi
   $('#back').onclick=()=>{Q=null;$('#nav').hidden=false;viewSubject(d.g,d.s,kd==='exam'?'exam':'bank');refreshMe().catch(()=>{})};
 }
 function drawB(){
-  const {items,bq,bi,set}=Q, cur=bq[bi], q=items[cur.k], en=Q.dir==='ltr', qen=en||isEn(q.q), EX=Q.kind==='exam', sec=EX?set.sec[q.si]:null;
+  const session=Q,{items,bq,bi,set}=session,cur=bq[bi],q=items[cur.k],bonus=q.finalItem;
+  const en=Q.dir==='ltr',qen=en||isEn(q.q),EX=!!bonus||Q.kind==='exam';
+  const sec=bonus?{...bonus.section,paper:bonus.q.paper||bonus.section.paper}:EX?set.sec[q.si]:null;
   const done=bq.slice(0,bi).length, tot=bq.length;
   let ord=q.o.map((_,j)=>j);
   if(cur.rep){for(let t=0;t<12;t++){const o=ord.slice().sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i)&&(o.join()!==(cur.prev||''))){ord=o;break}}cur.prev=ord.join()}
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3>${Q.live?`<span class="ptc" id="ptc">⭐ ${ar(Q.pts)}</span>`:`<span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span>`}</div>
    ${Q.live?'':`<div class="qbar"><i style="width:${done/tot*100}%"></i></div>`}<div class="wrap">
+   ${bonus?`<div class="finalBanner"><b>سؤال امتحان نهائي</b><strong>⭐ ١٠ نقاط</strong><small>${esc(bonus.exam.session)}</small></div>`:''}
    ${sec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
-     ${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
+     ${paperView(sec,bonus?.exam||set)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
    <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
-    <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div>
+    <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span><bdi>${esc(q.o[j])}</bdi></span></button>`).join('')}</div>
     <div id="fb"></div>
    </div></div></div>`;
   let lock=false;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
-    if(lock)return;lock=true;const j=+b.dataset.j;b.classList.add('on');
+    if(lock)return;lock=true;stopSpeak();const j=+b.dataset.j;b.classList.add('on');
     let c=Q.key[cur.k], gotPt=0;
     if(Q.live){let r=null;
-      for(let t=0;t<4&&!r;t++){try{r=await rpc('ufuq_ex_bank_answer',{p_set:set.id,p_i:cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
+      for(let t=0;t<4&&!r;t++){try{r=await rpc('ufuq_ex_bank_answer',{p_set:bonus?.id||set.id,p_i:bonus?.index??cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
+      if(Q!==session)return;
       if(!r){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}
       c=r.c;Q.key[cur.k]=c;gotPt=r.pt;if(!cur.rep){Q.ans[cur.k]=j;if(j!==c)Q.miss.push(cur.k)}
       const tot=(gotPt||0)+(r.bonus||0);if(tot){Q.pts+=tot;if(ME){ME.contest_points=(ME.contest_points||0)+tot;ME.points=(ME.points||0)+tot}ACHP+=tot;achCheck();const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);if(gotPt)plusOne(b,gotPt,r.new)}
-      if(r.fin){Q.mpct=r.pct;const rr=r;setTimeout(()=>masteryPop(rr,set),j===c?950:250)}}
+      if(!bonus&&r.fin){Q.mpct=r.pct;const rr=r;setTimeout(()=>masteryPop(rr,set),j===c?950:250)}}
     else if(!cur.rep){Q.ans[cur.k]=j;
       if(c==null){try{c=await rpc('ufuq_ex_check',{p_attempt:Q.att,p_i:cur.k,p_ans:j});Q.key[cur.k]=c}catch(e){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}}}
     b.classList.remove('on');const fen=qen&&isEn(q.o[c]);
     app.querySelectorAll('.opt').forEach(x=>{const xj=+x.dataset.j;if(xj===c)x.classList.add('ok');else if(xj===j)x.classList.add('no')});
     const fb=$('#fb'), next=()=>{stopSpeak();Q.bi++;if(Q.bi>=Q.bq.length){if(Q.live)bankDone();else submitQ()}else{drawB();scrollTo(0,0)}};
-    if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q&&Q.bi===bi)next()},800);return}
+    if(j===c){fb.innerHTML=`<div class="fb good">✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q===session&&Q.bi===bi)next()},800);return}
     const nrep=EX?9:(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
       <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${esc(q.o[c])}</div><div class="e">💡 ${esc(explain(q,c))}</div>
@@ -935,7 +1012,7 @@ function drawB(){
     if(!EX&&na>0){if(confirm(`إنهاء الدرس الآن؟ ستُحفظ نقاط الأسئلة التي أجبت عنها (${ar(na)} سؤال).`)){stopSpeak();Q.part=true;submitQ()}return}
     if(confirm('الخروج من الاختبار؟ لن تُحتسب نقاط هذه المحاولة.')){stopSpeak();Q=null;$('#nav').hidden=false;go(TAB)}};
   const px=$('#pexp'); if(px) px.onclick=()=>{$('#psg').classList.toggle('open');px.textContent=$('#psg').classList.contains('open')?'تصغير النص':'عرض النص كاملًا'};
-  $('#spk').onclick=e=>{speak(e.currentTarget,qSegs(q,qen),q.tts)};bindAuto();autoSpeak();
+  $('#spk').onclick=e=>{readPrompt(e.currentTarget,q)};bindAuto();autoSpeak();
 }
 async function submitQ(){
   const {items,ans,set}=Q;
@@ -957,7 +1034,7 @@ async function submitQ(){
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME.contest_points)} · دقّتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · مركزك في السلطنة ${ar(ME.rank_oman)} · في صفك ${ar(ME.rank_grade)}</div>
     <div class="qnav"><button class="btn" id="again">🔁 أعد المحاولة</button><button class="btn ghost" id="back">عودة</button></div></div>
    <h2>${wrong.length?`ملخص الأخطاء (${ar(wrong.length)})`:'لا أخطاء 🎉'}</h2>
-   ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${esc(w.q.q)}</div>
+   ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${esc(w.q.q)}</div>${set.sec?.[w.q.si]?.paper?paperLink(set.sec[w.q.si].paper,"راجع الورقة"):""}
      ${w.y!=null&&w.y>=0?`<div class="y">✗ ${qen?'Your answer':'إجابتك'}: ${esc(w.q.o[w.y])}</div>`:`<div class="y">✗ ${qen?'Not answered':'لم تُجب'}</div>`}
      <div class="r">✓ ${qen?'Correct answer':'الإجابة الصحيحة'}: ${esc(w.q.o[w.c])}</div>${w.q.ex?`<div class="e">💡 ${esc(w.q.ex)}</div>`:''}</div>`}).join('')}
    ${wrong.length?'<p class="muted center" style="font-size:14px">راجع هذه الأخطاء ثم أعد المحاولة لتثبيت الإجابة الصحيحة وجمع نقاط أكثر.</p>':''}
