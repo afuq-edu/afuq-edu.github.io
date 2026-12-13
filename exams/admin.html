@@ -7,7 +7,7 @@ h1{font-size:22px}input,button,select{font:inherit;padding:10px;border-radius:10
 .ok{background:#1aa36f}.no{background:#e2475a}.m{color:#62808a;font-size:14px}</style></head><body><div class="w">
 <h1>إيصالات أفق للامتحانات</h1>
 <div class="c"><input id="k" type="password" placeholder="مفتاح الإدارة" style="width:60%"> <select id="st"><option value="pending">قيد المراجعة</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option><option value="all">الكل</option></select> <button id="go">عرض</button></div>
-<div id="out"></div></div>
+<button id="stats">إحصائيات الطلاب والصناديق</button><div id="out"></div></div>
 <script>
 const U='https://jcfjicctftvsmtamvtof.supabase.co',K='sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY',H={'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K};
 const k=document.getElementById('k');k.value=localStorage.getItem('afqx-admin')||'';
@@ -20,4 +20,18 @@ async function load(){localStorage.setItem('afqx-admin',k.value);const o=documen
   d.querySelector('.ok').onclick=()=>set(x.id,'approved',null,d);d.querySelector('.no').onclick=()=>{const n=prompt('سبب الرفض (يظهر للطالب)','الإيصال غير واضح أو المبلغ غير صحيح');if(n!=null)set(x.id,'rejected',n,d)};o.appendChild(d)}}
 async function set(id,s,note,d){const r=await fetch(U+'/rest/v1/rpc/ufuq_ex_admin_set',{method:'POST',headers:H,body:JSON.stringify({p_key:k.value,p_id:id,p_status:s,p_note:note})});d.style.opacity=r.ok?.4:1;if(!r.ok)alert('تعذّر الحفظ')}
 document.getElementById('go').onclick=load;
+document.getElementById('stats').onclick=async()=>{
+ const o=document.getElementById('out');o.textContent='…';
+ try{
+ const r=await fetch(U+'/rest/v1/rpc/ufuq_ex_rewards_admin',{method:'POST',headers:H,body:JSON.stringify({p_key:k.value})});
+ if(!r.ok)throw Error();
+ const {rows}=await r.json();
+ o.innerHTML='<h2>التدريب وصناديق أفق</h2><input type="search" placeholder="اسم الطالب أو الصف" aria-label="اسم الطالب أو الصف"><section></section>';
+ const input=o.querySelector('input'),list=o.querySelector('section');
+ input.oninput=()=>{
+ const q=input.value.trim().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)),a=rows.filter(x=>x.name.includes(q)||String(x.grade)===q),sum=t=>a.reduce((s,x)=>s+x[t],0);
+ list.innerHTML=`<p>الطلاب ${a.length} · النقاط الجديدة ${sum('earned')} · المستخدمة ${sum('spent')} · المقتنيات ${sum('items')}</p>`+a.map(x=>`<div class="c"><b>${esc(x.name)} · الصف ${x.grade}</b><p>الرصيد ${x.earned-x.spent} · المكتسب ${x.earned} · المستخدم ${x.spent} · المقتنيات ${x.items}</p><div>المتتالية ${x.streak} · الأفضل ${x.best} · مكافآت العشر ${x.milestones}</div><div class="m">النقاط الكلية ${x.points} · الإجابات ${x.answers} · المحاولات ${x.attempts}</div></div>`).join('')
+ };input.oninput()
+ }catch{o.textContent='تعذّر تحميل الإحصائيات. تحقق من مفتاح الإدارة والاتصال.'}
+}
 </script></body></html>
