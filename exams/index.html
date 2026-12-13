@@ -520,7 +520,7 @@ async function viewAch(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، وإكمال المشهد واختباره ٢٠٠ نقطة مرة واحدة.</div></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد حتى ٥٠ نقطة أول مرة و٢٠ عند الإعادة.</div></div>
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
    <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
    <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
@@ -1029,7 +1029,7 @@ async function playVideos(g,s,vid,title){
 }
 function vState(){}
 
-const SNOTE='شاهد الدرس وأجب عن ٥ أسئلة قصيرة لتحصل على ٢٠٠ نقطة مرة واحدة لكل مشهد.';
+const SNOTE='شاهد الدرس وأجب عن ٥ أسئلة. أول مرة ١٠ نقاط لكل إجابة صحيحة حتى ٥٠ نقطة، وعند إعادة المشهد واختباره ٢٠ نقطة ثابتة.';
 let SCN=null,studioSession=null,studioTab='';
 function stopScene(){const a=studioSession;studioSession=null;if(a)a.close()}
 async function getScenes(){if(!SCN)SCN=await (await fetch('data/scenes.json?v=72')).json();return SCN}
@@ -1037,7 +1037,7 @@ async function viewScenes(){
  const token=roundToken;
  app.innerHTML='<div class="spin"></div>';
  try{
- const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio').catch(()=>({}))]);
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({}))]);
  if(token!==roundToken)return;
  const subs=idx[ME.grade].filter(s=>S[ME.grade+'/'+s.s]?.length);
  if(!subs.some(s=>s.s===studioTab))studioTab=subs[0].s;
@@ -1051,12 +1051,12 @@ function studioList(s,L,done){
  for(const x of L){
  if(unit!==x.u){unit=x.u;out+='<h3>'+esc(unit)+'</h3>'}
  const ok=Number.isInteger(done[x.k]);
- out+='<button class="vx" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · ٢٠٠ نقطة')+'</small></span></button>'
+ out+='<button class="vx" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ٥٠ نقطة')+'</small></span></button>'
  }
  return '<p>'+ar(L.filter(x=>Number.isInteger(done[x.k])).length)+' / '+ar(L.length)+' مشهد مكتمل</p>'+out
 }
 async function subjectScenesHTML(g,s){
- const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio').catch(()=>({}))]);
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({}))]);
  return '<div class="vnote">'+SNOTE+'</div>'+studioList(idx[g].find(x=>x.s===s),S[g+'/'+s]||[],done)
 }
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
@@ -1079,10 +1079,42 @@ async function playScene(g,s,key){
  stopScene();stopSpeak();studioTab=s;
  const a=studioSession={close:()=>{}},live=()=>studioSession===a;
  app.innerHTML='<div class="spin"></div>';
- const call=(p_seconds=0,p_answers=null)=>rpc('ufuq_ex_studio',{p_key:key,p_seconds,p_answers});
- let d,state;
- try{[d,state]=await Promise.all([fetch('data/studio/'+g+'-'+s+'.json?v=72').then(r=>r.json()).then(data=>data[key]),call()]);if(!d)throw Error()}
- catch{if(live()){toast('تعذّر فتح المشهد، تحقق من اتصالك');go('scenes')}return}
+ const call=async(p_seconds=0,p_answers=null)=>{
+ let timer;
+ try{return await Promise.race([rpc('ufuq_ex_studio73',{p_key:key,p_seconds,...(state.run?{p_run:state.run}:{}),...(p_answers?{p_answers}:{})}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),10000)})])}finally{clearTimeout(timer)}
+ };
+ let d,state={remaining:Infinity,done:false},offline=false;
+ function problem(message){
+ if(!live())return;
+ app.innerHTML='<div class="wrap"><div class="card center" role="alert">'+esc(message)+'<p><button id="stRetryOpen" class="btn">إعادة المحاولة</button></p><button class="btn ghost" id="stListBack">العودة للمشاهد</button></div></div>';
+ $('#stRetryOpen').onclick=()=>playScene(g,s,key);$('#stListBack').onclick=()=>go('scenes')
+ }
+ const file='data/studio/'+g+'-'+s+'.json';
+ async function lesson(url){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+ const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
+ if(response.ok===false)throw Error('file');
+ const row=(await response.json())[key];
+ if(!row?.l?.length||row.q?.length!==5)throw Error('missing');
+ return row
+ }finally{clearTimeout(timeout)}
+ }
+ try{d=await lesson(file+'?v=73')}catch{
+ if(!live())return;
+ try{d=await lesson('data/reading/'+g+'-'+s+'.json?v=73')}catch{return problem('لم يكتمل تحميل محتوى الدرس. أعد المحاولة لتحميله من جديد.')}
+ }
+ if(!live())return;
+ function blocked(e){
+ if(/not_active|42501|PGRST30/.test((e?.message||'')+' '+(e?.code||''))){problem('تعذّر التحقق من صلاحية الحساب. راجع حالة الاشتراك أو أعد تسجيل الدخول.');return true}
+ if(/old_run/.test(e?.message||'')){problem('انتهت هذه المحاولة في نافذة أخرى. افتح المشهد من جديد.');return true}
+ if(/bad_scene/.test(e?.message||'')){problem('المشهد غير متاح لهذا الصف. ارجع إلى قائمة مشاهد صفك.');return true}
+ return false
+ }
+ try{state=await call()}catch(e){
+ if(!live()||blocked(e))return;
+ offline=true
+ }
  if(!live())return;
  const save=studentKey(key),L=d.l;
  let i=Math.min(LS.get(save,0),L.length-1),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,ready=false,review=false;
@@ -1091,7 +1123,7 @@ async function playScene(g,s,key){
  <div class="stSet"><div class="stRail"><b>${icon} <span id="stPart"></span></b><span id="stCount"></span></div>
  <progress id="stProgress" max="${L.length}"></progress><div id="stBoard" dir="auto"></div>
  <div class="stClass">${studioActor(false)}<b id="stSpeaker"></b>${studioActor(true)}</div></div>
- <div id="stControls"><div class="stRow"><button id="stPrev">السابق</button><button id="stPlay">▶ ابدأ</button><button id="stNext">التالي</button></div>
+ <div id="stSync" role="status"></div><div id="stControls"><div class="stRow"><button id="stPrev">السابق</button><button id="stPlay">▶ ابدأ</button><button id="stNext">التالي</button></div>
  <div class="stRow"><select id="stVoice" aria-label="الصوت العربي"><option value="">صوت تلقائي</option><option value="silent">قراءة صامتة</option></select><select id="stRate" aria-label="السرعة"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select></div>
  <p class="muted" id="stStatus"></p>
  ${d.img?'<details class="card" id="stPicture"><summary>🔎 '+esc(d.img[0])+'</summary><img style="width:100%" alt="'+esc(d.img[0])+'" src="'+d.img[1]+'"></details>':''}
@@ -1106,23 +1138,32 @@ async function playScene(g,s,key){
  }
  fillVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',fillVoices);
  function count(){const now=performance.now();if(running&&!document.hidden)elapsed+=Math.min(1500,now-mark);mark=now}
- async function sync(){
- if(busy||elapsed<1000||!state.remaining)return;
- const dt=Math.min(18,Math.floor(elapsed/1000));elapsed-=dt*1000;busy=true;
- try{state=await call(dt)}catch{elapsed+=dt*1000;status.textContent='انقطع الاتصال. سنحاول حفظ التقدم مجددًا.'}finally{busy=false}
+ const notice=$('#stSync');
+ let retryAt=0;
+ function showSync(){
+ notice.innerHTML=offline?'<div class="card">يمكنك متابعة الشرح. لم يتأكد حفظ وقت المشاهدة بعد، وقد تحتاج إلى مراجعة جزء منه للحصول على النقاط. <button class="btn ghost" id="stReconnect">إعادة الاتصال</button></div>':'';
+ if(offline)notice.querySelector('button').onclick=()=>sync(true)
  }
- const pulse=setInterval(()=>{count();if(elapsed>=11000)sync()},500);
+ async function sync(force=false){
+ if(busy||(!offline&&elapsed<1000)||!state.remaining||(!force&&Date.now()<retryAt))return;
+ const dt=Math.min(18,Math.floor(elapsed/1000));elapsed-=dt*1000;busy=true;
+ try{state=await call(dt);offline=false;if(live())showSync()}
+ catch(e){elapsed+=dt*1000;retryAt=Date.now()+10000;offline=true;if(live()){if(blocked(e)){stopScene();return}showSync()}}
+ finally{busy=false}
+ }
+ showSync();
+ const pulse=setInterval(()=>{count();if(elapsed>=11000||offline)sync()},500);
  function pause(){count();running=false;serial++;clearTimeout(timer);clearTimeout(guard);window.speechSynthesis?.cancel();stage.classList.remove('speaking');play.textContent='▶ تشغيل'}
  const hide=()=>{if(document.hidden){pause();sync()}};
  document.addEventListener('visibilitychange',hide);
- a.close=()=>{pause();if(CUR_EMAIL&&ME?.active)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);window.speechSynthesis?.removeEventListener?.('voiceschanged',fillVoices);stopSpeak()};
+ a.close=()=>{pause();if(CUR_EMAIL&&ME?.active&&!offline)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);window.speechSynthesis?.removeEventListener?.('voiceschanged',fillVoices);stopSpeak()};
  function render(){
  const [h,v]=L[i],question=v.includes('⏎')&&!review;
  $('#stPart').textContent=h;$('#stCount').textContent=ar(i+1)+' / '+ar(L.length);$('#stProgress').value=i+1;
  board.textContent=v.split('⏎')[review?1:0];board.classList.remove('arrive');void board.offsetWidth;board.classList.add('arrive');
  $('#stSpeaker').textContent=question?'فكّر قبل الإجابة':review?'إجابة الطالب':'شرح المعلّمة';
- stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);prev.disabled=i===0;next.disabled=!ready&&!state.done;next.textContent=question?'اكشف الحل':i===L.length-1?'اختبار الدرس':'التالي';
- status.textContent=state.done?'حصلت على مكافأة هذا المشهد سابقًا':i?'يمكنك إيقاف المشهد ومتابعته لاحقًا':'اضغط ابدأ لسماع الشرح أو اختر القراءة الصامتة'
+ stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);prev.disabled=i===0;next.disabled=!ready;next.textContent=question?'اكشف الحل':i===L.length-1?'اختبار الدرس':'التالي';
+ status.textContent=state.done?'إعادة المشهد واختباره تمنحك ٢٠ نقطة':i?'يمكنك إيقاف المشهد ومتابعته لاحقًا':'اضغط ابدأ لسماع الشرح أو اختر القراءة الصامتة'
  }
  function start(){
  pause();render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt),speed=+rate.value;
@@ -1177,12 +1218,12 @@ async function playScene(g,s,key){
  try{
  while(busy)await new Promise(r=>setTimeout(r,100));
  if(!live())return;
- const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
+ if(!state.run)state=await call();const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
  if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;ready=review=false;start()};return}
- ME=r.me;LS.set(save,0);
- area.innerHTML='<div class="stAd">'+(r.awarded?'🎉 أضفنا ٢٠٠ نقطة':'اكتمل التدريب · المكافأة محسوبة سابقًا')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
+ state.remaining=0;ME=r.me;LS.set(save,0);
+ area.innerHTML='<div class="stAd">'+(r.awarded?'🎉 أضفنا '+ar(r.awarded)+' نقطة':r.credited?'حُسبت سابقًا '+ar(r.credited)+' نقطة':'لم تحصل على نقاط هذه المرة')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
  $('#stEnd').onclick=()=>go('scenes')
- }catch{if(live()){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
+ }catch(e){if(live()&&!blocked(e)){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
  }
  draw()
  }
