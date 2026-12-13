@@ -1156,7 +1156,7 @@ async function playScene(g,s,key){
  if(original.lines?.length&&original.audio){track={url:original.audio,t:original.t.map(z=>z[0]),cast:original.lines.map(z=>z[0])};d.l=original.lines.map(([who,text])=>['أعضاء الجسم',text])}
  }else{
  const meta=await (await fetch('data/narration/'+g+'-'+s+'.json?v=74')).json();
- if(Array.isArray(meta[key])&&meta[key].length===d.l.length)track={url:'media/voice/'+key+'.m4a',t:meta[key]}
+ if(Array.isArray(meta[key])&&meta[key].length===d.l.length)track={url:'https://afuq-edu.github.io/ufuq-scenes/voice/'+key+'.m4a',t:meta[key]}
  }
  }catch{}
  if(!live())return;
