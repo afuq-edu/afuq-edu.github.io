@@ -289,6 +289,14 @@ audio{width:100%;margin-top:8px}
 .chSpark{width:13px;height:19px;background:#ffe482;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);animation:chBurst 1.45s var(--delay) both}.chSpark:nth-child(odd){background:white}
 @keyframes bobChest{50%{transform:translateY(-8px)}}@keyframes chSpin{to{transform:rotate(1turn)}}@keyframes chKick{25%,65%{transform:rotate(4deg)}45%,80%{transform:rotate(-4deg) scale(.94)}100%{transform:translateY(22px)}}@keyframes chLift{to{transform:translateY(-115px) rotate(-15deg);opacity:0}}@keyframes chFlash{20%,65%{opacity:1}}@keyframes chRise{0%{transform:scale(.1)}42%{transform:translateY(-50px) scale(1.75);opacity:1;filter:drop-shadow(0 0 20px #ffdc68)}100%{transform:translateY(-40px) scale(1.45);opacity:1}}@keyframes chBurst{12%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--turn));opacity:0}}
 @media(prefers-reduced-motion:reduce){.chStage *{animation:none!important}.opening .chLoot{opacity:1}}
+#presence:not(:empty){padding:11px 16px;border-radius:17px;background:#e7faf4;color:#065e59;font-weight:bold;margin:10px 0;cursor:pointer}#presence div,.filters,.chance{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#presence div{max-height:160px;overflow:auto}#presence span,.filters button{padding:6px 9px;border-radius:12px;background:white;color:#146358;font-size:14px}.filters button[aria-pressed=true]{background:#006b68;color:white}.chance{margin-bottom:14px;justify-content:space-evenly;font-size:13px}.chance b{display:block;color:#ffe090;font-size:16px}.again{color:white;background:transparent;padding:12px}.prizeArt{position:relative}.prizeArt i{position:absolute;right:-4px;bottom:-3px;font-size:17px;font-style:normal;color:#ffdc64;text-shadow:0 1px 3px #241450}.prizeArt.tier4{clip-path:polygon(50% 0,100% 15%,90% 76%,50% 100%,10% 76%,0 15%);border-radius:0}.prizeArt.lv2{outline:3px solid #40aeff}.prizeArt.lv3{outline:3px double #a241ed;box-shadow:0 0 15px #c568ff}.prizeArt.lv4{outline:3px solid #ffc02e;box-shadow:0 0 19px #ffbf00}
+#newsToast{position:fixed;z-index:9999;inset:calc(12px + env(safe-area-inset-top)) 12px auto;margin:auto;max-width:410px;max-height:36vh;overflow:auto;background:linear-gradient(135deg,#163772,#251441);color:white;padding:15px;border:1px solid #ffd67a;border-radius:22px;box-shadow:0 14px 34px #01143860}#newsToast button{float:left;position:sticky;top:0;border-radius:50%;width:36px;height:36px;font-size:23px;color:#ffdf84;background:#ffffff20}#newsToast b{color:#ffe190}#newsToast p{font-size:15px;margin:10px 0 0}
+.cosmos{isolation:isolate;overflow:hidden;position:relative;min-height:190px;cursor:pointer;--mx:24%;--my:32%;background:radial-gradient(circle at var(--mx) var(--my),hsl(var(--scene) 100% 70%),transparent 36%),linear-gradient(150deg,#080d2f 20%,hsl(var(--scene) 78% 33%),#160e39);box-shadow:inset 0 0 0 2px #ffe69699,0 9px 24px #131c532e;text-shadow:0 2px 6px #000}
+.sky{position:absolute;inset:0;z-index:-1}.sky em{position:absolute;top:8px;left:9%;font-size:52px;filter:drop-shadow(0 0 16px #fff9);font-style:normal;animation:bobChest 4s infinite}.sky i{position:absolute;animation:twinkle 3s infinite alternate;color:#fff9cf}.sky:after{content:'';position:absolute;inset:60% -10% -10%;background:linear-gradient(120deg,#100d3b,#091534aa);clip-path:polygon(0 60%,20% 5%,36% 48%,52% 20%,67% 60%,81% 0,100% 70%,100% 100%,0 100%)}
+.cosmos.burst .sky:before{content:'';position:absolute;left:var(--mx);top:var(--my);width:130px;height:130px;border-radius:50%;background:repeating-conic-gradient(#fff9a6 0 2deg,transparent 3deg 17deg);animation:skyburst 1s both}
+@keyframes skyburst{from{transform:translate(-50%,-50%) scale(.05)}to{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(60deg)}}@keyframes twinkle{from{opacity:.15;transform:scale(.4)}to{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.sky *,.cosmos.burst .sky:before{animation:none!important}.cosmos.burst .sky:before{display:none}}
+.showcase .prizeArt{display:inline-grid;vertical-align:middle;width:36px;height:36px;font-size:21px}.showcase .petIcon .prizeArt{width:48px;height:48px;font-size:31px}.showcase .prizeArt i{font-size:12px}
 </style>
 </head>
 <body>
@@ -474,7 +482,7 @@ async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذ
   await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});LS.set('lastU','');ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
 
 /* ---------------- البداية ---------------- */
-async function boot(){
+async function boot(){clearInterval(pulseTimer);document.querySelector("#newsToast")?.remove();
   app.innerHTML='<div class="spin"></div>';
   if(!isStandalone()&&!LS.get('skipInstall',false)) return showInstall();
   if(!LS.get('toured',false)) return showTour();
@@ -486,7 +494,7 @@ async function boot(){
   try{await refreshMe()}catch(e){ME=null}
   if(!ME) return showJoin('profile');
   if(!ME.active) return showPay();
-  startMain();
+  CUR_EMAIL=session.user.email;startMain();
 }
 function full(html){document.querySelectorAll('.full').forEach(x=>x.remove());const d=document.createElement('div');d.className='full';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);return d}
 function closeFull(){document.querySelectorAll('.full').forEach(x=>x.remove())}
@@ -632,10 +640,10 @@ function showPay(fromMe){
     }catch(e){console.error(e);$('#er').textContent='تعذّر رفع الإيصال، حاول مرة أخرى';go.disabled=false;go.textContent='تفعيل وابدأ التدريب 🚀'}
   };
 }
-async function logout(){stopPoll();LS.set('lastU','');try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
+async function logout(){clearInterval(pulseTimer);document.removeEventListener("visibilitychange",heartbeat);CUR_EMAIL="";document.querySelector("#newsToast")?.remove();stopPoll();LS.set('lastU','');try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
 
 /* ---------------- الواجهة الرئيسية ---------------- */
-function startMain(){$('#nav').hidden=false;saveAcct();go(TAB||'home');showExam10Notice();claimBadges(true).catch(()=>{})}
+function startMain(){beginPulse();$('#nav').hidden=false;saveAcct();go(TAB||'home');showExam10Notice();claimBadges(true).catch(()=>{})}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function go(t){roundToken++;TAB=t;stopPoll();stopSpeak();stopVid();stopScene();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
   ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,scenes:viewScenes,ach:viewAch,me:viewMe})[t]()}
@@ -645,7 +653,6 @@ const collections=[
  {title:'صندوق الشفق',type:'خلفية',price:500,hue:272,symbols:'🌄 🌌 🌅 🏜️ 🌠 🌋 🪐 🌧️ 🌈 🌊 🌳 🏞️',names:'فجر الجبل|درب التبانة|شروق البحر|رمال الشرقية|ليلة الشهب|وهج البركان|حلقات زحل|خريف ظفار|قوس المطر|مدّ المحيط|غابة اللبان|الوادي الأخضر'},
  {title:'صندوق النجوم',type:'رفيق',price:1000,hue:26,symbols:'🦅 🐆 🦊 🦉 🦌 🐎 🐋 🦜 🐈 🐇 🦚 🐲',names:'صقر القمة|النمر العربي|ثعلب الصحراء|بومة الحكمة|غزال الجبل|الجواد الأصيل|حوت النجوم|ببغاء الألوان|قطّ الفجر|أرنب السحاب|طاووس الضوء|تنين الشفق'}
 ].map((c,i)=>({...c,items:c.names.split('|').map((n,j)=>({id:(i+1)*100+j+1,name:n,icon:c.symbols.split(' ')[j],hue:(c.hue+j*31)%360}))}));
-const prizes=collections.flatMap(c=>c.items),getPrize=id=>prizes.find(x=>x.id===id);
 let chestSerial=0;
 function chestArt(tier){
  const c=collections[tier],id='ch'+(++chestSerial),paint=v=>'url(#'+id+v+')';
@@ -675,15 +682,53 @@ function chestArt(tier){
  <g class="chSeal"><path d="M120 67L147 90 140 119 120 132 100 119 93 90Z" fill="${paint('gold')}" stroke="#8b4e28" stroke-width="3"/>
  <path d="M120 76L138 94 120 117 102 94Z" fill="${paint('enamel')}" stroke="#fff1a6" stroke-width="3"/><path d="M120 77L120 96 104 94Z" fill="white" opacity=".68"/></g>${bands}</svg>`
 }
-function trophy(item,tier){
- return `<span class="prizeArt tier${tier}" style="--tone:${item.hue}">${item.icon}</span>`
-}
+const ranks=['عادي','مميز','نادر','ملحمي','أسطوري'],odds=[[60,25,10,4,1],[40,30,18,9,3],[20,30,27,16,7],[5,15,35,30,15]],types=['أيقونة','إطار','خلفية','رفيق','وسام'];
+const motifs='الشمس القمر الفجر المحيط المرجان اللؤلؤ الواحة الكثبان النجوم السحاب المطر البرق الشلال البركان الكواكب الشهب المجرّة الشفق الغابة الورد النخيل الجبال القلعة السفينة البوصلة الموج الجزيرة الشتاء الربيع الخريف الصيف البلور الياقوت الزمرّد الذهب الفضة القوس الريح الليل النور'.split(' ');
+const glyphs='☀️ 🌙 🌅 🌊 🪸 🦪 🏝️ 🏜️ ⭐ ☁️ 🌧️ ⚡ 🏞️ 🌋 🪐 ☄️ 🌌 🌠 🌲 🌹 🌴 ⛰️ 🏰 ⛵ 🧭 🐚 🏝️ ❄️ 🌷 🍁 🌻 💎 🔴 🟢 🪙 🪞 🌈 🌪️ 🦉 ✨'.split(' ');
+const pets='🐱 🐶 🐼 🐦 🐬 🦭 🦎 🐪 🦁 🐏 🐸 🐆 🐟 🐲 🦖 🦅 🐋 🦄 🦌 🦋 🦜 🐐 🐴 🐢 🐕 🦀 🐠 🐧 🐰 🦊 🦩 🦚 🐞 🦎 🦉 🐇 🐝 🦇 🐈 🕊️'.split(' ');
+const titles=[['رمز','نجمة','جوهرة','تاج','كوكب'],['طوق','قوس','هالة','مدار','عرش'],['أفق','ألوان','سماء','مملكة','بوابة'],['صديق','دليل','حارس','فارس','روح'],['شارة','ميدالية','درع','وسام','راية']];
+const prizes=Array.from({length:1000},(_,j)=>{
+ const rank=Math.floor(j/200),slot=Math.floor(j%200/40),m=j%40,old=!rank&&collections[slot]?.items[m];
+ return {slot,rank,id:1000+j,hue:(j*137+rank*17)%360,name:j===145?'سلطعون المدّ':j===250?'قوس الغيث':titles[slot][rank]+' '+motifs[m],icon:slot===3?pets[m]:glyphs[m],...old}
+}),getPrize=id=>prizes.find(x=>x.id===id);
+function trophy(p){return '<span class="prizeArt tier'+p.slot+' lv'+p.rank+'" style="--tone:'+p.hue+'">'+p.icon+'<i>'+['','✧','✦','♛','💫'][p.rank]+'</i></span>'}
 function studentShowcase(w){
- const [sticker,frame,bg,pet]=w.equipped.map(getPrize);
- return `<div class="showcase" style="--scene:${bg?.hue??185};--rim:${frame?.hue??40}">
- <div class="showAvatar"><img src="${avatar(ME.gender,ME.avatar)}" alt="">${frame?`<span>${frame.icon}</span>`:''}</div>
- <div><b>${esc(ME.name.split(' ')[0])} ${sticker?.icon||''}</b><small>${bg?.name||'مجموعة أفق'} · ${ar(w.owned.length)} / ٤٨</small></div>
- <span class="petIcon">${pet?.icon||''}</span></div>`
+ const [a,f,b,p,m]=w.equipped.map(getPrize),live=b?.rank>=3;
+ return `<div class="showcase ${live?'cosmos':''}" style="--scene:${b?.hue??185};--rim:${f?.hue??40}" ${live?'tabindex="0" role="button" aria-label="المس السماء لإطلاق النجوم"':''}>
+ ${live?'<div class="sky"><em>'+b.icon+'</em>'+Array.from({length:24},(_,i)=>'<i style="left:'+((i*37+b.id)%99)+'%;top:'+((i*i*7+b.id)%94)+'%;animation-delay:-'+i*.35+'s">✦</i>').join('')+'</div>':''}
+ <div class="showAvatar"><img src="${avatar(ME.gender,ME.avatar)}" alt="">${f?'<span>'+f.icon+'</span>':''}</div>
+ <div><b>${esc(ME.name.split(' ')[0])} ${a?trophy(a):''}</b><small>${b?.name||'مجموعة أفق'} · ${ar(w.owned.length)} / ١٠٠٠</small>${m?'<small>🏅 '+m.name+'</small>':''}${live?'<small>المس السماء ✦</small>':''}</div>
+ <span class="petIcon">${p?trophy(p):''}</span></div>`
+}
+function skyBind(){
+ const el=app.querySelector('.cosmos');if(!el)return;
+ const move=e=>{const rect=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-rect.left)/rect.width*100+'%');el.style.setProperty('--my',(e.clientY-rect.top)/rect.height*100+'%')};
+ el.onpointermove=move;el.onclick=e=>{if(e.detail)move(e);el.classList.remove('burst');void el.offsetWidth;el.classList.add('burst')};
+ el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}}
+}
+let pulseTimer,onlineRows=null;
+function renderOnline(){
+ const el=$('#presence');if(!el||!onlineRows)return;
+ el.innerHTML='<summary>🟢 متصلون الآن · '+ar(onlineRows.length)+'</summary><div>'+onlineRows.map(x=>'<span>● '+esc(x.name||'طالب')+(x.me?' (أنت)':'')+'</span>').join('')+'</div>'
+}
+async function heartbeat(){
+ if(!ME?.active||document.hidden)return;
+ const user=CUR_EMAIL;
+ try{const rows=await rpc('ufuq_ex_online');if(user!==CUR_EMAIL)return;onlineRows=rows;renderOnline()}catch{onlineRows=null;const el=$('#presence');if(el)el.innerHTML=''}
+}
+function beginPulse(){
+ clearInterval(pulseTimer);onlineRows=null;heartbeat();pulseTimer=setInterval(heartbeat,30000);
+ document.removeEventListener('visibilitychange',heartbeat);document.addEventListener('visibilitychange',heartbeat);
+ document.querySelector('#newsToast')?.remove();
+ const user=CUR_EMAIL,key='news-'+user;
+ rpc('ufuq_ex_news').then(rows=>{
+ if(!user||user!==CUR_EMAIL)return;
+ const fresh=rows.filter(x=>x.n>LS.get(key,0)&&getPrize(x.item));if(!fresh.length)return;
+ document.querySelector('#newsToast')?.remove();
+ const panel=document.createElement('aside');panel.id='newsToast';panel.setAttribute('role','status');
+ panel.innerHTML='<button aria-label="إغلاق">×</button><b>✦ حصاد أفق النادر</b>'+fresh.map(x=>{const p=getPrize(x.item);return '<p>'+p.icon+' حصل '+esc(x.first_name||'طالب')+' على '+types[p.slot]+' «'+p.name+'» · '+ranks[p.rank]+'</p>'}).join('');
+ document.body.append(panel);panel.querySelector('button').onclick=()=>{LS.set(key,fresh[0].n);panel.remove()}
+ }).catch(()=>{})
 }
 async function loadRewards(){
  const holder=$('#rewardsEntry');if(!holder)return;
@@ -692,7 +737,7 @@ async function loadRewards(){
  try{
   const w=await rpc('ufuq_ex_rewards_me');if(!holder.isConnected||!w)return;
   holder.innerHTML=`${TAB==='me'?studentShowcase(w):''}<button class="boxEntry">${chestArt(0)}<div><b>صناديق أفق</b><small>${ar(w.earned-w.spent)} نقطة متاحة · ${ar(w.owned.length)} مقتنى</small></div><span>←</span></button>`;
-  holder.querySelector('button').onclick=()=>boxes(TAB)
+  skyBind();holder.querySelector('button').onclick=()=>boxes(TAB)
  }catch{}
 }
 async function boxes(back,tab=0){
@@ -703,60 +748,64 @@ async function boxes(back,tab=0){
   if(token===roundToken){toast('تعذّر تحميل المجموعة');go(back)}return
  }
  if(token!==roundToken)return;
+ let won=null,filter=-1,req=null;
  const paint=()=>{
-  const balance=w.earned-w.spent,c=collections[tab],owned=id=>w.owned.includes(id);
-  const pick=c.items.find(i=>i.id===choice)||c.items.find(i=>!owned(i.id))||c.items[0];
-  const equipped=w.equipped[tab]===pick.id,has=owned(pick.id);
-  const action=has?(equipped?'✓ ظاهر في ملفك':'استخدم في ملفي'):balance<c.price?'تحتاج '+ar(c.price-balance)+' نقطة إضافية':'افتح مقابل '+ar(c.price)+' نقطة';
-  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bxBack">→</button><h3>صناديق أفق</h3><b>⭐ ${ar(balance)}</b></div>
-   <div class="wrap boxWrap">${studentShowcase(w)}
-   <div class="boxStats"><span>جمعت <b>${ar(w.earned)}</b></span><span>استخدمت <b>${ar(w.spent)}</b></span><span>متاح <b>${ar(balance)}</b></span></div>
-   <div class="boxChoices">${collections.map((a,i)=>`<button data-tier="${i}" aria-pressed="${i===tab}">${chestArt(i)}<b>${a.title.replace('صندوق ','')}</b><small>${ar(a.price)} نقطة</small></button>`).join('')}</div>
-   <section class="chStage" style="--h:${c.hue}">
-     <div class="chTitle">${c.title} <small>· ${c.type}</small></div>
-     <div class="chWorld"><div class="chRays"></div><div class="chLoot">${trophy(pick,tab)}</div>${chestArt(tab)}</div>
-     <div class="chCaption" aria-live="polite">${trophy(pick,tab)}<span>${has?'من مجموعتك':'ستحصل على'}<b>${pick.name}</b></span></div>
-     <button class="btn gold" id="openChest" ${equipped||(!has&&balance<c.price)?'disabled':''}>${action}</button>
-   </section>
-   <h2>اختر ${['ملصقًا','إطارًا','خلفية','رفيقًا'][tab]} لملفك</h2>
-   <div class="prizeGrid">${c.items.map(o=>`<button data-item="${o.id}" aria-pressed="${pick.id===o.id}">${trophy(o,tab)}<span>${o.name}</span><small>${w.equipped[tab]===o.id?'✓ مستخدم':owned(o.id)?'✓ في مجموعتك':ar(c.price)+' نقطة'}</small></button>`).join('')}</div>
-   <p class="muted center" style="font-size:14px">مقتنيات رقمية فقط. فتحها لا يغيّر نقاط السباق أو ترتيبك. يُحسب الرصيد من النقاط الجديدة منذ ١٣ ديسمبر ٢٠٢٦.</p>
-   </div></div>`;
-  $('#bxBack').onclick=()=>{if(!busy)go(back)};
-  app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{if(!busy){tab=+b.dataset.tier;choice=null;paint()}});
-  app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{if(!busy){choice=+b.dataset.item;paint();app.querySelector('.chStage').scrollIntoView({block:'nearest',behavior:'smooth'})}});
-  $('#openChest').onclick=async()=>{
-   const btn=$('#openChest');if(busy||btn.disabled)return;busy=true;btn.disabled=true;
-   btn.textContent=has?'جارٍ التحديث…':'جارٍ الفتح…';
-   try{
-    w=await rpc('ufuq_ex_box',{p_item:pick.id,p_equip:has});
-    if(!btn.isConnected)return;
-    choice=pick.id;
-    if(!has){
-      const stage=app.querySelector('.chStage');stage.classList.add('opening');
+ const c=collections[tab],balance=w.earned-w.spent,owned=w.owned.map(getPrize).filter(Boolean).reverse(),weights=odds[tab].map((x,i)=>owned.filter(o=>o.rank===i).length===200?0:x),sum=weights.reduce((a,b)=>a+b,0);
+ const show=owned.filter(x=>filter<0||x.slot===filter);
+ const label=!sum?'اكتملت المجموعة':balance<c.price?'تحتاج '+ar(c.price-balance)+' نقطة إضافية':'افتح مقابل '+ar(c.price)+' نقطة';
+ app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bxBack">→</button><h3>صناديق أفق</h3><b>⭐ ${ar(balance)}</b></div><div class="wrap boxWrap">${studentShowcase(w)}
+ <div class="boxChoices">${collections.map((a,i)=>`<button data-tier="${i}" aria-pressed="${i===tab}">${chestArt(i)}<b>${a.title.slice(6)}</b><small>${ar(a.price)} نقطة</small></button>`).join('')}</div>
+ <section class="chStage" style="--h:${c.hue}">
+ <div class="chTitle">${c.title}</div>
+ <div class="chWorld"><div class="chRays"></div><div class="chLoot"></div>${chestArt(tab)}</div>
+ <div class="chCaption" aria-live="polite">${won?trophy(won)+'<span>حصلت على '+types[won.slot]+' · '+ranks[won.rank]+'<b>'+won.name+'</b></span>':'جائزة عشوائية جديدة من أي فئة'}</div>
+ ${won?'<button class="btn gold" id="wearNow">استخدم في ملفي</button><button class="again">العودة للصناديق</button>':`<div class="chance">${weights.map((x,i)=>'<span>'+ranks[i]+'<b>'+ar(sum?Math.round(x*1000/sum)/10:0)+'٪</b></span>').join('')}</div>
+ <button class="btn gold" id="openChest" ${!sum||balance<c.price?'disabled':''}>${label}</button>`}
+ </section>
+ <p class="muted center">جوائز رقمية بلا تكرار. تُوزّع حصة الفئة المكتملة على الفئات المتبقية حسب أوزانها. لا يتأثر ترتيبك.</p>
+ <div class="boxStats"><span>جمعت <b>${ar(w.earned)}</b></span><span>استخدمت <b>${ar(w.spent)}</b></span><span>متاح <b>${ar(balance)}</b></span></div>
+ <h2>مقتنياتي · ${ar(owned.length)}</h2>
+ <div class="filters">${['الكل',...types].map((s,i)=>'<button data-filter="'+(i-1)+'" aria-pressed="'+(filter===i-1)+'">'+s+'</button>').join('')}</div>
+ <div class="prizeGrid">${show.map(o=>`<button data-item="${o.id}" aria-pressed="${w.equipped.includes(o.id)}">${trophy(o)}<span>${o.name}</span><small>${ranks[o.rank]} · ${w.equipped.includes(o.id)?'✓ مستخدم':'استخدم'}</small></button>`).join('')}</div>
+ ${show.length?'':'<p class="center">ستظهر مقتنياتك هنا بعد فتح الصناديق.</p>'}</div></div>`;
+ skyBind();
+ $('#bxBack').onclick=()=>{if(!busy)go(back)};
+ app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{if(!busy){tab=+b.dataset.tier;won=req=null;paint()}});
+ app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(!busy){filter=+b.dataset.filter;paint()}});
+ const wear=async i=>{
+ if(busy)return;busy=true;
+ try{w=await rpc('ufuq_ex_wear',{i});if(token!==roundToken)return;won=null;paint();scrollTo(0,0);toast('تم تحديث ملفك')}catch{toast('تعذّر التحديث')}finally{busy=false}
+ };
+ app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>wear(+b.dataset.item));
+ if(won){$('#wearNow').onclick=()=>wear(won.id);app.querySelector('.again').onclick=()=>{won=null;paint()};return}
+ $('#openChest').onclick=async()=>{
+ const btn=$('#openChest');if(busy||btn.disabled)return;busy=true;btn.disabled=true;btn.textContent='جارٍ الفتح…';
+ try{
+ req=req||crypto.randomUUID();
+ w=await rpc('ufuq_ex_draw',{b:tab+1,r:req});req=null;
+ if(!btn.isConnected)return;
+ won=getPrize(w.item);
+ const stage=app.querySelector('.chStage');stage.querySelector('.chLoot').innerHTML=trophy(won);
+ stage.classList.add('opening');btn.textContent='✦ '+ranks[won.rank];
       const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(!reduced)for(let n=0;n<28;n++){
         const star=document.createElement('i'),angle=Math.PI*2*n/28,dist=68+(n%5)*20;
         star.className='chSpark';star.style.cssText=`--x:${Math.cos(angle)*dist}px;--y:${Math.sin(angle)*dist-28}px;--delay:${520+n%4*55}ms;--turn:${angle}rad`;
         stage.querySelector('.chWorld').append(star)
       }
-      btn.textContent='أضيف إلى مجموعتك · '+pick.name;
       await new Promise(r=>setTimeout(r,reduced?500:2300));
-    }
-    if(btn.isConnected){paint();toast('✓ '+pick.name+' في ملفك')}
-   }catch(e){if(btn.isConnected){toast(/not_enough/.test(e.message)?'رصيد الصندوق غير كافٍ':'تعذّر تأكيد الفتح، راجع مجموعتك');btn.disabled=false;btn.textContent=action}}
-   finally{busy=false}
-  }
+ if(btn.isConnected)paint()
+ }catch(e){if(btn.isConnected){toast('تعذّر تأكيد السحب. راجع مقتنياتك أو أعد المحاولة');btn.disabled=false;btn.textContent=label}}finally{busy=false}
+ }
  };
  paint()
 }
-
 function header(){return `<div class="hero"><div class="who"><img src="${avatar(ME.gender,ME.avatar)}" alt=""><div><h1>أهلًا ${esc(ME.name.split(' ')[0])}</h1><div class="sub">الصف ${GR[ME.grade]}</div></div>
  <div class="pts"><b>${ar(ME.contest_points)}</b><small>نقطة المسابقة</small></div></div></div>`}
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
-   ${contestCard()}<div id="rewardsEntry"></div>
+   <details id="presence"></details>${contestCard()}<div id="rewardsEntry"></div>
    ${examPointsBanner(true)}
    <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>
    <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
@@ -765,7 +814,7 @@ async function viewHome(){
    <p class="muted" style="margin:0 0 12px">قد يظهر بين أسئلة التدريب سؤال مصوّر من امتحان نهائي لمادتك. الإجابة الصحيحة عنه تمنحك ١٠ نقاط.</p>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
   </div></div>`;
-  loadRewards();
+  renderOnline();loadRewards();
   $('#allStudy').onclick=()=>startRound();
   const exn=$('#exnBtn');if(exn)exn.onclick=()=>go('exams');
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
@@ -1303,7 +1352,7 @@ async function viewMe(){
    <a class="btn ghost" style="text-align:center;text-decoration:none;margin-bottom:10px" href="https://wa.me/${WA}" target="_blank">💬 تواصل معنا واتساب</a>
    <div class="center"><button class="lnk" id="out" style="color:var(--bad)">تسجيل الخروج</button></div>
   </div></div>`;
-  loadRewards();
+  renderOnline();loadRewards();
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
   app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>switchAcct(b.dataset.sw));$('#addsib').onclick=addSibling;
   app.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=async()=>{const a=+b.dataset.av;app.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b));
