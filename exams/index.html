@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="أفق">
 <meta property="og:title" content="أفق: امتحانات الفصل الأول">
-<meta property="og:description" content="امتحانات الوزارة ونماذج أفق التدريبية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقاط لكل إجابة صحيحة، وجوائز قيّمة للمتفوقين">
+<meta property="og:description" content="امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، نقاط لكل إجابة صحيحة، وجوائز قيّمة للمتفوقين">
 <meta property="og:url" content="https://afuq-edu.github.io/exams/?s=2">
 <meta property="og:image" content="https://afuq-edu.github.io/exams/og.jpg?v=4">
 <meta property="og:image:secure_url" content="https://afuq-edu.github.io/exams/og.jpg?v=4">
@@ -96,9 +96,6 @@ h2{font-family:var(--f-d);font-size:21px;margin:6px 4px 10px}
 .item .t small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
 .item .s{font-size:12px;color:var(--ok);font-weight:800;white-space:nowrap}
 .unit{font-weight:800;color:var(--deep);margin:14px 4px 8px;font-size:15px}
-.archive summary{cursor:pointer;font-weight:900;color:#0b5965}
-.archive a{display:block;padding:10px 0;color:#075c70;text-decoration:underline;line-height:1.7}
-.archive h3{margin:12px 0 0}
 .exam-c{background:linear-gradient(135deg,#0b3b4a,#0c7c8c);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 10px 24px rgba(11,59,74,.25)}
 .exam-c b{font-family:var(--f-d);font-size:19px;display:block}
 .exam-c .m{opacity:.9;font-size:13.5px;margin:4px 0 12px}
@@ -465,7 +462,7 @@ function showInstall(){
   const d=full(`<div class="install-art"><img class="icn" src="icon-192.png" alt=""></div>
   <div class="wrap" style="margin-top:56px">
    <h2 class="center" style="font-size:27px">ثبّت تطبيق أفق على جهازك</h2>
-   <p class="center muted" style="font-size:16.5px;line-height:1.7">امتحانات الوزارة ونماذج أفق التدريبية وبنك أسئلة الكتاب للصفوف ٥–١٢، وسباق نقاط مع طلاب السلطنة على جوائز قيّمة للمتفوقين</p>
+   <p class="center muted" style="font-size:16.5px;line-height:1.7">امتحانات الوزارة النهائية وبنك أسئلة الكتاب للصفوف ٥–١٢، وسباق نقاط مع طلاب السلطنة على جوائز قيّمة للمتفوقين</p>
    ${inApp?`<div class="steps"><b>أنت داخل متصفح تطبيق (واتساب أو غيره) ولا يمكن التثبيت منه.</b><br>${isIOS?'اضغط ⋯ أو أيقونة البوصلة ثم «فتح في سفاري»':'اضغط ⋮ في الأعلى ثم «فتح في Chrome»'}، أو انسخ الرابط والصقه في ${isIOS?'سفاري':'Chrome'}.</div>
     <button class="btn gold" id="cpLink">📋 نسخ رابط التطبيق</button>`:
    isIOS?`<div class="steps">١. اضغط زر المشاركة <b>⬆️</b> ${/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)?'بجانب شريط العنوان':'في أسفل سفاري'}<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣. افتح أفق من أيقونته على الشاشة</div>`:
@@ -482,7 +479,7 @@ function showInstall(){
 
 const TOUR=[
  {bg:'img/hero.webp',ch:'boyFull',t:'أهلًا بك في أفق',p:'منصة عُمانية للتدرّب على امتحانات الفصل الدراسي الأول، من الصف الخامس إلى الثاني عشر.'},
- {bg:'img/map.webp',big:'📝',t:'الامتحانات النهائية',p:'تدرّب على نماذج أفق، وراجع امتحانات الوزارة المتاحة لصفك.'},
+ {bg:'img/map.webp',big:'📝',t:'الامتحانات النهائية',p:'امتحانات الوزارة بصيغة اختيار من متعدد، مع الاستماع في أسئلة اللغة الإنجليزية.'},
  {bg:'img/hero.webp',big:'📚',t:'بنك أسئلة الكتاب',p:'آلاف الأسئلة من دروس كتبك، درسًا درسًا، لتراجع كل وحدة قبل الامتحان.'},
  {bg:'img/map.webp',big:'🔊',t:'اسمع السؤال',p:'زر 🔊 يقرأ السؤال بصوت حمدان العربي، والأسئلة الإنجليزية بصوت إنجليزي.'},
  {bg:'img/hero.webp',big:'✅',t:'ملخص أخطائك',p:'بعد كل امتحان ترى أخطاءك والإجابة الصحيحة حتى لا تكرر الخطأ مرة أخرى.'},
@@ -624,15 +621,6 @@ async function viewHome(){
   const exn=$('#exnBtn');if(exn)exn.onclick=()=>go('exams');
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
 }
-const ZAWITY={"6":[{"name":"English","s":"english","papers":[["3661","أختبار وإجابة الدور الثاني 2018/2017م"]]},{"name":"الرياضيات","s":"math","papers":[["3750","الاختبار التجريبي ونموذج إجابته للعام الدراسي 2019/2018م"]]},{"name":"الدراسات الاجتماعية","s":"social","papers":[["3660","أختبار وإجابة الدور الثاني 2018/2017م"]]},{"name":"التربية الاسلامية","s":"islamic","papers":[["3659","أختبار وإجابة الدور الثاني 2018/2017م"]]}],"9":[{"name":"English","s":"english","papers":[["3696","أختبار وإجابة الدور الثاني 2018/2017م"],["3450","اختبار ونموذج الدور الأول للعام 2017/2016م"]]},{"name":"لغتي الجميلة","s":"arabic","papers":[["3695","أختبار وإجابة الدور الثاني 2018/2017م"],["3691","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"العلوم","s":"science","papers":[["3694","أختبار وإجابة الدور الثاني 2018/2017م"],["3690","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الرياضيات","s":"math","papers":[["3693","أختبار وإجابة الدور الثاني 2018/2017م"],["3689","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الدراسات الاجتماعية","s":"social","papers":[["3692","أختبار وإجابة الدور الثاني 2018/2017م"],["3688","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"التربية الاسلامية","s":"islamic","papers":[["3703","أختبار وإجابة الدور الثاني 2018/2017م"],["3687","أختبار وإجابة الدور الأول 2018/2017م"]]}],"10":[{"name":"English","s":"english","papers":[["3708","أختبار وإجابة الدور الثاني 2018/2017م"],["3699","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"لغتي الجميلة","s":"arabic","papers":[["3707","أختبار وإجابة الدور الثاني 2018/2017م"],["3701","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الرياضيات","s":"math","papers":[["3705","أختبار وإجابة الدور الثاني 2018/2017م"],["3700","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الدراسات الاجتماعية","s":"social","papers":[["3460","اختبار ونموذج الدور الأول للعام 2017/2016م"],["3400","الامتحان التدريبي للعام الدراسي 2017/2016 لمحافظة شمال الباطنة"]]},{"name":"التربية الاسلامية","s":"islamic","papers":[["3459","اختبار ونموذج الدور الأول للعام 2017/2016م"],["2772","امتحان 2015 - 2016 الدور الثاني الأسئلة والإجابة"]]}],"11":[{"name":"اللغة العربية","s":"arabic","papers":[["3745","أختبار وإجابة الدور الثاني 2018/2017م"],["3725","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الكيمياء","s":"chemistry","papers":[["3748","أختبار وإجابة الدور الثاني 2018/2017م"],["3724","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"هذا وطني","s":"homeland","papers":[["3742","أختبار وإجابة الدور الثاني 2018/2017م"],["3723","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الرياضيات التطبيقية","s":"","papers":[["3721","أختبار وإجابة الدور الأول 2018/2017م"],["3479","اختبار ونموذج الدور الأول للعام 2017/2016م"]]},{"name":"الرياضيات البحتة","s":"","papers":[["3739","أختبار وإجابة الدور الثاني 2018/2017م"],["3720","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الجغرافيا الإقتصادية","s":"geography","papers":[["3733","أختبار وإجابة الدور الثاني 2018/2017م"],["3714","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"التربية الاسلامية","s":"islamic","papers":[["3732","أختبار وإجابة الدور الثاني 2018/2017م"],["3713","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الفيزياء","s":"physics","papers":[["3731","أختبار وإجابة الدور الثاني 2018/2017م"],["3712","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"الأحياء","s":"biology","papers":[["3730","أختبار وإجابة الدور الثاني 2018/2017م"],["3711","أختبار وإجابة الدور الأول 2018/2017م"]]},{"name":"English (A)","s":"english","papers":[["3729","أختبار وإجابة الدور الثاني 2018/2017م"],["3710","أختبار وإجابة الدور الأول 2018/2017م"]]}],"12":[{"name":"اللغة العربية","s":"arabic","papers":[["3497","اختبار الفصل الدراسي الأول -الدور الأول 2016-2017"],["2440","امتحان واجابة الدور الأول 2015 / 2016م"]]},{"name":"الكيمياء","s":"chemistry","papers":[["3499","اختبار الفصل الدراسي الاول -الدور الاول 2016-2017"],["2216","الاختبار التدريبي + الاجابة 2015-2016"]]},{"name":"الفيزياء","s":"physics","papers":[["3495","اختبار الفصل الدراسي الأول -الدور الثاني 2016-2017"],["3494","اختبار الفصل الدراسي الاول الدور الاول 2016-2017"]]},{"name":"العلوم والبيئة","s":"","papers":[["2444","امتحان واجابة الدور الأول 2015 / 2016م"],["2214","الاختبار التدريبي + الاجابة 2015-2016"]]},{"name":"الرياضيات البحتة","s":"","papers":[["2447","امتحان واجابة الدور الأول 2015 / 2016م"],["2307","امتحان 2013 /2014 الدور الثاني أسئلة وإجابة"]]},{"name":"الأحياء","s":"biology","papers":[["3492","اختبار الفصل الدراسي الأول -الدور الاول مع الاجابة 2016-2017"],["3389","اختبار+ اجابة 2015-2016 -الدور الأول"]]},{"name":"English (A)","s":"english","papers":[["3751","امتحان الفصل الدراسي الاول - الدور الاول - 2017-2018"],["3498","اختبار الفصل الدراسي الاول -الدور الاول 2016-2017"]]},{"name":"English (B)","s":"english","papers":[["2441","امتحان واجابة الدور الأول 2015 / 2016م"],["1133","امتحان 2014 /2015 الدور الأول أسئلة وإجابة"]]},{"name":"هذا وطني","s":"homeland","papers":[["3645","امتحان وإجابة الدور الأول للفصل الأول للعام الدراسي 2018/2017"],["2439","امتحان واجابة الدور الأول 2015 / 2016م"]]},{"name":"الرياضيات التطبيقية","s":"","papers":[["2448","امتحان واجابة الدور الأول 2015 / 2016م"],["2213","الاختبار التدريبي + الاجابة 2015-2016"]]},{"name":"التربية الاسلامية","s":"islamic","papers":[["3395","امتحان + اجابة = الدور الأول = 2015-2016"],["2438","امتحان واجابة الدور الأول 2015 / 2016م"]]}]};
-function paperArchive(g,subject){
-  const groups=(ZAWITY[g]||[]).filter(a=>!subject||a.s===subject);
-  if(!groups.length)return '';
-  return `<details class="card archive"><summary>أوراق الوزارة من زاويتي · PDF</summary>
-    <p class="muted">أوراق سابقة للفصل الأول قد تختلف عن المنهج الحالي. تفتح في موقع الوزارة ولا تمنح نقاطًا.</p>
-    ${groups.map(a=>`<h3>${esc(a.name)}</h3>${a.papers.map(([id,title])=>`<a target="_blank" rel="noopener noreferrer" href="https://zawity.moe.gov.om/module.php?module=library-link&amp;ID=${id}">${esc(title)} ↗</a>`).join('')}`).join('')}
-    <a target="_blank" rel="noopener noreferrer" href="https://zawity.moe.gov.om/module.php?module=library-books&amp;CatID=${g}">جميع مواد الصف في زاويتي ↗</a></details>`;
-}
 async function viewExams(){
   const idx=await getIndex();
   app.innerHTML='<div class="spin"></div>';
@@ -640,14 +628,14 @@ async function viewExams(){
   const L=[];for(const s of subs){const ex=s.ex||(await getSubject(ME.grade,s.s)).exams;ex.forEach(e=>L.push([s,e]))}
   app.innerHTML=`<div class="scr"><div class="top"><h3>📝 الامتحانات النهائية – الصف ${GR[ME.grade]}</h3></div><div class="wrap">
   ${examPointsBanner(false)}
-  ${paperArchive(ME.grade)}
-  ${L.map(([s,e])=>examCard(s,e)).join('')||'<div class="card center muted">امتحانات صفك قيد الإعداد، وتصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب من الرئيسية.</div>'}
+  <a class="btn ghost sm" style="margin:0 0 14px" target="_blank" rel="noopener noreferrer" href="https://home.moe.gov.om/ar/zawity/${ME.grade<10?ME.grade-1:ME.grade-9}">أوراق الصف الأصلية في زاويتي ↗</a>
+  ${L.map(([s,e])=>examCard(s,e)).join('')||'<div class="card center muted">نعمل على تحويل أوراق زاويتي لصفك إلى امتحانات تفاعلية.</div>'}
 </div></div>`;
   bindExamCards();
 }
 function lbest(l){if(l.old&&!LS.get('mg-'+l.id,0)){let t=null;for(const o of l.old)for(const id of [o,o+'-1',o+'-2',o+'-3',o+'-4',o+'-5']){const v=LS.get('best-'+id,null);if(v!=null)t=(t||0)+v}
   if(t!=null)LS.set('best-'+l.id,Math.min(t,l.q.length));LS.set('mg-'+l.id,1)}return LS.get('best-'+l.id,null)}
-function examCard(s,e){const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
+function examCard(s,e){if(e.id.includes("-practice"))return "";const best=LS.get('best-'+e.id,null);return `<div class="exam-c"><b>${s.icon} ${esc(e.t)}</b><div class="m">${esc(e.session)} · ${ar(e.n)} سؤال${best!=null?` · أفضل نتيجة ${ar(best)}/${ar(e.n)}`:''}</div><button class="btn gold sm" data-g="${ME.grade}" data-s="${s.s}" data-e="${e.id}">ابدأ الامتحان</button></div>`}
 function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const tx=b.textContent;b.textContent='جارٍ التحميل…';try{const d=await getSubject(+b.dataset.g,b.dataset.s);const set=d.exams.find(x=>x.id===b.dataset.e);if(!set)throw 0;examMode(d,set)}catch(e){b.disabled=false;b.textContent=tx;toast('تعذّر فتح الامتحان، تأكد من الاتصال وحاول مرة أخرى')}})}
 function examMode(d,set){
   stopSpeak();const n=set.sec.reduce((a,x)=>a+x.q.length,0);
@@ -666,7 +654,7 @@ async function viewSubject(g,s,tab){
   let units=[];d.lessons.forEach(l=>{const u=l.u||'الدروس';let x=units.find(z=>z.u===u);if(!x)units.push(x={u,l:[]});x.l.push(l)});
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="bk">→</button><h3>${d.name}</h3></div><div class="wrap">
    <div class="tabs"><button data-tb="bank" class="${tab==='bank'?'on':''}">📚 بنك الأسئلة</button><button data-tb="exam" class="${tab==='exam'?'on':''}">📝 الامتحانات</button><button data-tb="vid" class="${tab==='vid'?'on':''}">🎬 الفيديوهات</button><button data-tb="scn" class="${tab==='scn'?'on':''}">🎭 المشاهد</button></div>
-   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(examPointsBanner(false)+paperArchive(g,s)+(d.exams.map(e=>examCard({icon:'📝',s},e)).join('')||'<div class="card center muted">امتحان هذه المادة قيد الإعداد ويصل قريبًا. تدرّب الآن على بنك أسئلة الكتاب.</div>')):
+   ${tab==='scn'?await subjectScenesHTML(g,s):tab==='vid'?await subjectVideosHTML(g,s):tab==='exam'?(examPointsBanner(false)+(d.exams.map(e=>examCard({icon:'📝'},e)).join('')||'<div class="card center muted">ورقة زاويتي لهذه المادة قيد الإعداد.</div>')):
    units.map(u=>`<div class="unit">${esc(u.u)}</div>`+u.l.map((l,li)=>{const cy=LS.get('cyc-'+l.id,0);return `<button class="item" data-l="${l.id}"><span class="n">${ar(li+1)}</span><span class="t">${esc(l.t)}</span>${mChip(l.id)||(cy?`<span class="s">✓ أكملته</span>`:'')}</button>`}).join('')).join('')}
   </div></div>`;
   $('#bk').onclick=()=>go(TAB);
