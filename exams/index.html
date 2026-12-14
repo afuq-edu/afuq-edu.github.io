@@ -324,7 +324,7 @@ audio{width:100%;margin-top:8px}
 #stBoard mark{background:#ffe599;color:#153d49;border-radius:6px}
 #stRoom.wide{position:fixed;inset:0;margin:auto;width:min(100vw,177.6vh);z-index:1001;box-shadow:0 0 0 150vmax #061d2efa}
 #stRoom .fs{z-index:3;color:white;width:42px;height:37px}
-#stStart{position:absolute;bottom:5%;right:4%;width:50px;height:50px;background:#09776e;color:white;border-radius:50%;border:2px solid white;box-shadow:0 4px 16px #0017;font-size:22px}
+
 #stChalk{overflow-wrap:anywhere;unicode-bidi:plaintext}
 .stRow{margin:12px auto}.stRow>* , .stQuiz button{background:white;color:#15555b;border:1px solid #cce3df;border-radius:14px;font:inherit;font-weight:700;padding:11px;min-width:0;flex:1}
 .stQuiz button{display:block;width:100%;margin:9px 0}.stRow button:disabled{opacity:.45}.stRow #stPlay,.stQuiz button:hover{background:#08716c;color:white}.stRow select:first-child{flex:2}
@@ -516,6 +516,10 @@ audio{width:100%;margin-top:8px}
 
 
  .quick81{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.quick81 button,.more81 summary{font-family:inherit;font-weight:bold;font-size:15px;color:#125653;background:#e5f6f1;border:1px solid #cbe8e1;border-radius:16px;padding:12px 5px;cursor:pointer}.quick81 #toDuel81{background:linear-gradient(120deg,#11395b,#166865);color:white}.quick81 small{display:block;font-size:12px;color:#ffe7a6}.tools81 button,.more81 summary{background:white}.more81 summary{padding:14px;margin:10px 0}.duReview80 small{display:block;line-height:1.8;margin-top:6px}
+#stCheck{scroll-margin:14px}#stCheck .stQuiz{border:1px solid #b7dfd9;margin:10px 0}#stCheck h3{font-size:1.04rem;line-height:1.75}#stCheck button{min-height:48px;text-align:start;white-space:normal;line-height:1.65}#stCheck button:disabled{opacity:1}#stCheck .yes82{background:#dcfce7;color:#135738;border-color:#228757}#stCheck .no82{background:#fff1df;color:#853a0f;border-color:#d88420}#stCheck p{font-weight:700}#stPlay[hidden]{display:none}#stControls .stRow button{min-height:46px;flex:1;padding:9px 3px;font-size:15px}#stPlay{max-width:180px;margin:auto}#stStatus:empty{display:none}
+#presence:not(:empty){border:1px solid #9fdaca;background:linear-gradient(115deg,#e6fff2,#effbf9);margin:12px 0 9px;padding:10px 15px}#presence summary{display:flex;align-items:center;gap:11px;font-size:17px;list-style:none}#presence summary::-webkit-details-marker{display:none}#presence summary:before{content:'';width:10px;height:10px;background:#0caa62;box-shadow:0 0 0 4px #16b76823;border-radius:50%}#presence summary b{border-radius:18px;padding:2px 11px;background:#08695c;color:white;font-size:15px}#presence summary small{margin-inline-start:auto;color:#12645c}#presence summary small:after{content:' ⌄'}#presence[open] summary small:after{content:' ⌃'}#presence div{margin-top:12px}
+.medal82{background:linear-gradient(135deg,#124450,#096968);color:white;border-radius:22px;padding:18px;margin:14px 0;line-height:1.65;overflow:hidden}.medal82 i{float:left;font:36px/1.3 sans-serif;margin-right:8px}.medal82 strong{font-size:19px;color:#ffebaf}.medal82 p{margin:6px 0 10px}.medal82 progress{width:100%;height:12px;border:0;accent-color:#ffd977;border-radius:10px;overflow:hidden}.medal82 progress::-webkit-progress-bar{background:#ffffff30}.medal82 progress::-webkit-progress-value{background:linear-gradient(90deg,#efa648,#ffedaf);border-radius:10px}.medal82 div{display:flex;justify-content:space-between;gap:8px}.medal82 small{display:block;color:#e1f7ef}.medal82 button{display:block;width:100%;background:#fff;border:0;border-radius:14px;font:inherit;font-weight:700;color:#104b50;margin-top:12px;padding:10px}.earned82{background:radial-gradient(ellipse at top left,#80551d,transparent 63%),linear-gradient(110deg,#372955,#18284d);box-shadow:inset 0 0 0 2px #efc061}.earned82>b{font-size:23px;color:#ffe29c}.vx.passed82{border:1px solid #90d7bd;background:#edfaf5}.passed82 .pl{background:#076857;color:white}
+@media(prefers-reduced-motion:no-preference){.pop82 i{animation:unveil82 1s cubic-bezier(.2,1.45,.45,1) both}.pop82{animation:stEnter .55s both}@keyframes unveil82{from{opacity:0;transform:rotate(-50deg) scale(.25)}to{opacity:1;transform:rotate(0) scale(1)}}}
 </style>
 </head>
 <body>
@@ -968,13 +972,13 @@ function skyBind(){
 let pulseTimer,onlineRows=null;
 function renderOnline(){
  const el=$('#presence');if(!el||!onlineRows)return;
- el.innerHTML='<summary>🟢 متصلون الآن · '+ar(onlineRows.length)+'</summary><div>'+onlineRows.map(x=>'<span>● '+esc(x.name||'طالب')+(x.me?' (أنت)':'')+'</span>').join('')+'</div>'
+ el.innerHTML='<summary>متصلون الآن <b>'+ar(onlineRows.length)+'</b><small>الأسماء</small></summary><div>'+onlineRows.map(x=>'<span>● '+esc(x.name||'طالب')+(x.me?' (أنت)':'')+'</span>').join('')+'</div>'
 }
 async function heartbeat(){
  prizeFeed();
  if(!ME?.active||document.hidden)return;
  const user=CUR_EMAIL;
- try{const rows=await rpc('ufuq_ex_online');if(user!==CUR_EMAIL)return;onlineRows=rows;renderOnline()}catch{onlineRows=null;const el=$('#presence');if(el)el.innerHTML=''}
+ try{const rows=await rpc('ufuq_ex_online');if(user!==CUR_EMAIL)return;onlineRows=rows||[];renderOnline()}catch{onlineRows=null;const el=$('#presence');if(el){el.innerHTML='<summary>متصلون الآن <b>تحديث</b></summary>';el.querySelector('summary').onclick=e=>{e.preventDefault();heartbeat()}}}
 }
 function beginPulse(){
  clearInterval(pulseTimer);onlineRows=null;heartbeat();pulseTimer=setInterval(heartbeat,30000);
@@ -1072,12 +1076,13 @@ async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
 <div id="duelInvite80"></div>
+<details id="presence"><summary>متصلون الآن <b>جارٍ التحديث…</b></summary></details>
 <div class="quick81"><button id="toDuel81">⚔️ تحدّي زميل <small>دقيقتان · ١٠٠ نقطة</small></button><button data-center80>🧭 مركز التفوّق</button></div>
 <h2>موادي</h2>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
    <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
 <div class="quick81 tools81"><button id="toBook80">📓 دفتر أخطائي</button><button id="stAd">🎬 مشاهد الدروس</button></div>
-<details id="presence"></details>
+
 <details class="more81"><summary>ترتيبي والمسابقة والمكافآت</summary>   <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>   <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>${contestCard()}<div id="rewardsEntry"></div></details>
   </div></div>`;
   renderOnline();loadRewards();prizeFeed();
@@ -1221,26 +1226,40 @@ async function viewScenes(){
  const token=roundToken;
  app.innerHTML='<div class="spin"></div>';
  try{
- const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({}))]);
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({_offline:true}))]);
  if(token!==roundToken)return;
  const subs=idx[ME.grade].filter(s=>S[ME.grade+'/'+s.s]?.length);
  if(!subs.some(s=>s.s===studioTab))studioTab=subs[0].s;
- app.innerHTML='<div class="scr"><div class="top"><h3>🎬 استوديو أفق · '+GR[ME.grade]+'</h3></div><div class="wrap"><div class="stAd">'+SNOTE+'</div><div class="filters">'+subs.map(s=>'<button data-stsub="'+s.s+'" aria-pressed="'+(studioTab===s.s)+'">'+s.icon+' '+esc(s.name)+'</button>').join('')+'</div><section id="studioList"></section></div></div>';
+ app.innerHTML='<div class="scr"><div class="top"><h3>🎬 استوديو أفق · '+GR[ME.grade]+'</h3></div><div class="wrap"><div class="stAd">'+SNOTE+'</div><div class="filters">'+subs.map(s=>'<button data-stsub="'+s.s+'" aria-pressed="'+(studioTab===s.s)+'">'+(done._medals?.includes(s.s)?'🏅':s.icon)+' '+esc(s.name)+'</button>').join('')+'</div><section id="studioList"></section></div></div>';
+ if(done._bonus){toast('🏅 حصلت على '+ar(done._bonus)+' نقطة لإتقان المشاهد');const owner=CUR_EMAIL;rpc('ufuq_ex_me').then(m=>{if(m&&owner===CUR_EMAIL)ME=m}).catch(()=>{})}
  function paint(){const sub=subs.find(s=>s.s===studioTab);$('#studioList').innerHTML=studioList(sub,S[ME.grade+'/'+studioTab],done);bindScenes()}
  app.querySelectorAll('[data-stsub]').forEach(b=>b.onclick=()=>{studioTab=b.dataset.stsub;app.querySelectorAll('[data-stsub]').forEach(c=>c.setAttribute('aria-pressed',c===b));paint()});paint()
  }catch{if(token===roundToken){app.innerHTML='<button class="btn" id="retryStudio">تعذّر التحميل · أعد المحاولة</button>';$('#retryStudio').onclick=viewScenes}}
+}
+function medalBanner82(name){
+ return '<div class="medal82 earned82 pop82" role="status"><i>🏅</i><strong>أتقنت مشاهد '+esc(name)+'</strong><p>أكملت جميع المشاهد بإتقان ٨٠٪ أو أكثر.</p><b>+ ٥٠٠ نقطة</b></div>'
+}
+function medal82(s,L,done){
+ if(done._offline)return '<p>تعذّر تحديث التقدّم الآن. ستظهر نتائجك عند عودة الاتصال.</p>';
+ const solved=L.filter(x=>Number.isInteger(done[x.k])),n=solved.length,total=L.length;
+ if(!total)return '';
+ const sum=solved.reduce((v,x)=>v+done[x.k],0),pct=n?Math.floor(20*sum/n):0;
+ const earned=done._medals?.includes(s.s),weak=solved.filter(x=>done[x.k]<4).sort((a,b)=>done[a.k]-done[b.k])[0];
+ const goal=L.find(x=>!Number.isInteger(done[x.k]))||weak;
+ const tip=earned?'حصلت على ٥٠٠ نقطة لهذه المادة':n===total&&pct<80?'حسّن مجموعك بمقدار '+ar(total*4-sum)+' إجابات صحيحة لبلوغ ٨٠٪.':'أكمل جميع المشاهد بمتوسط إتقان ٨٠٪ لتحصل على ٥٠٠ نقطة مرة واحدة.';
+ return '<section class="medal82 '+(earned?'earned82':'')+'"><i aria-hidden="true">'+(earned?'🏅':'🎯')+'</i><strong>'+(earned?'وسام إتقان ':'هدف إتقان ')+esc(s.name)+'</strong><p>'+tip+'</p><progress value="'+n+'" max="'+total+'" aria-label="المشاهد المكتملة"></progress><div><b>'+ar(n)+' من '+ar(total)+' مشهدًا</b><b>الإتقان '+(n?ar(pct)+'٪':'—')+'</b></div><small>يُحسب الإتقان من أفضل نتيجة لكل اختبار مشهد مكتمل.</small>'+(!earned&&goal?'<button data-scn="'+esc(goal.k)+'" data-s="'+esc(s.s)+'">'+(n===total?'راجع':'تابع')+' · '+esc(goal.t)+' ←</button>':'')+'</section>'
 }
 function studioList(s,L,done){
  let out='',unit='';
  for(const x of L){
  if(unit!==x.u){unit=x.u;out+='<h3>'+esc(unit)+'</h3>'}
  const ok=Number.isInteger(done[x.k]);
- out+='<button class="vx" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ٥٠ نقطة')+'</small></span></button>'
+ out+='<button class="vx '+(ok?'passed82':'')+'" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · أفضل نتيجة '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ٥٠ نقطة')+'</small></span></button>'
  }
- return '<p>'+ar(L.filter(x=>Number.isInteger(done[x.k])).length)+' / '+ar(L.length)+' مشهد مكتمل</p>'+out
+ return medal82(s,L,done)+out
 }
 async function subjectScenesHTML(g,s){
- const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({}))]);
+ const [S,idx,done]=await Promise.all([getScenes(),getIndex(),rpc('ufuq_ex_studio73').catch(()=>({_offline:true}))]);
  return '<div class="vnote">'+SNOTE+'</div>'+studioList(idx[g].find(x=>x.s===s),S[g+'/'+s]||[],done)
 }
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
@@ -1251,9 +1270,16 @@ function studioVoice(lang){
 function studioSpeech(text){
  // Preserve the display text. Only the spoken copy receives pronunciation rules.
  const dict={'عمان':'عُمان','العماني':'العُماني','العمانية':'العُمانية','عماني':'عُماني','عمانية':'عُمانية','المناخ':'المُناخ','المتغير':'المُتغيّر','اللوغاريتم':'اللُّوغاريتم','المقام':'المَقام','المثلث':'المُثلّث','الرئتان':'الرِّئتان','الكليتان':'الكُلْيتان','مقدار':'مِقدار'};
- const t=text.normalize('NFC').replace(/[ء-ي]+/g,w=>dict[w]||w)
+ Object.assign(dict,{'الأعضاء':'الأَعْضاء','الفاعل':'الفاعِل','المفعول':'المَفْعول','المضارع':'المُضارِع','المبتدأ':'المُبْتَدَأ','الخبر':'الخَبَر','منصوب':'مَنْصوب','مجرور':'مَجْرور','مرفوع':'مَرْفوع','المحيط':'المُحيط','البسط':'البَسْط','الخلايا':'الخَلايا','التنفس':'التَّنَفُّس','القلب':'القَلْب','الجسم':'الجِسْم','الرأس':'الرَّأْس','الجملة':'الجُمْلَة','الفعل':'الفِعْل'});
+ const grammar82=phrase=>phrase
+ .replace(/(^|\s)(إنّ|أنّ) (المعلم|الطالب|الدرس|الكتاب|القلب|الجسم)(?=\s|$)/gu,'$1$2 $3َ')
+ .replace(/(^|\s)(في|إلى|على|من|عن) (المدرسة|الصف|الكتاب|الدرس|القلب|الجسم|البحر|المنزل)(?=\s|$)/gu,'$1$2 $3ِ')
+ .replace(/(^|\s)كان (الطالب|المعلم|الدرس|الجو)(?=\s|$)/gu,'$1كانَ $2ُ')
+ .replace(/(^|\s)لم (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَمْ $2ْ')
+ .replace(/(^|\s)لن (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَنْ $2َ');
+ const t=grammar82(text.normalize('NFC')).replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/([0-9٠-٩])\s*−\s*(?=[0-9٠-٩])/g,'$1 ناقص ').replace(/[:؛—–_•|…\[\]{}()«»\-]/g,' ').replace(/[ء-يً-ْ]+/g,w=>dict[w]||w)
  .replace(/❌/g,' خطأ شائع ').replace(/✅/g,' الصواب ').replace(/⁄/g,' على ').replace(/√/g,' الجذر التربيعي ').replace(/π/g,' باي ')
- .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/\s+/g,' ');
+ .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/[^\p{L}\p{M}\p{N}،,.؟?!'’\s]/gu,' ').replace(/\s+/g,' ');
  return (t.match(/[a-zA-Z]+(?:[’' -]+[a-zA-Z]+)*|[^a-zA-Z]+/g)||[]).filter(v=>/[ء-يa-zA-Z0-9٠-٩]/.test(v)).flatMap(v=>(v.match(/.{1,145}(?:\s|$)|.{1,145}/g)||[]).map(x=>[x,/[a-zA-Z]/.test(x)?'en':'ar']))
 }
 const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
@@ -1336,18 +1362,25 @@ async function playScene(g,s,key){
  offline=true
  }
  if(!live())return;
- let track=null;
+ let track=null,castData={};
+ const originalChoices=[['الخلايا فقط','المواد الغذائية'],['القلب','الكبد'],['الضلوع','العمود الفقري'],['المعدة والأمعاء','الدماغ والكبد'],['هضم الطعام','تنقية الدم من الفضلات'],['ضخ الدم','هضم الطعام'],['الجمجمة','عظام الساق'],['القلب والرئتان','الدماغ والرئتان'],['ضخ الدم','تحريك المفاصل'],['في الصدر لضخ الدم','في الرأس للتحكم في الحركة'],['داخل الجمجمة','أمام القلب'],['إدخال الهواء إلى الجسم','ضخ الدم إلى الجسم'],['يزداد إخراج الفضلات','لا يحدث أي تغير'],['القلب والكبد','المعدة والكبد'],['كل عضو يعمل منفردًا','لا تتعاون الأعضاء إطلاقًا'],['نعم، لدى كل الحيوانات رئتان','نعم، لدى كل الحيوانات قلب كقلب الإنسان']];
+ const castReady=key==='6-science-1'?Promise.resolve():fetch('data/cast82/'+key+'.json').then(r=>r.json()).then(data=>{castData=data}).catch(()=>{});
+
  try{
  if(key==='6-science-1'){
  const original=await (await fetch('data/scenes/6-science-0.json')).json();
- if(original.lines?.length&&original.audio){track={url:original.audio,t:original.t.map(z=>z[0]),cast:original.lines.map(z=>z[0])};d.l=original.lines.map(([who,text])=>['أعضاء الجسم',text])}
+ if(original.lines?.length&&original.audio){
+ const lines=original.lines;
+ track={url:original.audio,t:lines.flatMap(([who],n)=>n%2?[]:[n+1<lines.length?[original.t[n][0],original.t[n+1][0]]:original.t[n][0]]),cast:lines.filter((_,n)=>n%2).map(z=>z[0])};
+ d.l=lines.flatMap(([who,text],n)=>n%2?[]:[['أعضاء الجسم',text+(lines[n+1]?' ⏎ '+lines[n+1][1]:'')]])
+ }
  }else{
  const meta=await (await fetch('data/narration/'+g+'-'+s+'.json?v=79')).json();
  if(Array.isArray(meta[key])&&meta[key].length===d.l.length)track={url:'https://afuq-edu.github.io/ufuq-scenes/voice/'+key+'.m4a',t:meta[key]}
  }
  }catch{}
  if(!live())return;
- const save=studentKey('room74-'+key),L=d.l;let recording=null,clip=null;
+ const save=studentKey((track?.cast?'room82-':'room74-')+key),L=d.l;let recording=null,clip=null;
  let blobUrl='';
  if(track){
  const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),12000);
@@ -1364,7 +1397,7 @@ async function playScene(g,s,key){
  }
  let actual=false,segmentEnd=0;
 
- let i=Math.min(LS.get(save,0),L.length-1),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,ready=false,review=false;
+ let i=Math.max(0,Math.min(LS.get(save,0),L.length-1)),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,review=false;
  const icon=/math/.test(s)?'📐':/science|chemistry|biology|physics/.test(s)?'🔬':/social|homeland/.test(s)?'🌍':'📚';
  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="stBack">→</button><h3>${esc(d.t)}</h3></div><div class="wrap">
  <div class="stSet"><div class="stRail"><b>${icon} <span id="stPart"></span></b><span id="stCount"></span></div>
@@ -1372,17 +1405,58 @@ async function playScene(g,s,key){
  <div class="board"><div class="bwho" id="stSpeaker"></div><div class="btx" id="stChalk" dir="auto"></div></div>
  ${Object.entries(CAST).map(([k,c])=>`<div class="sbub" data-who="${k}" style="left:${c.x}%;top:${c.y}%;--c:${c.c}"><b><i></i><i></i><i></i><i></i></b></div>`).join('')}
  <button class="fs" id="stExpand" aria-label="تكبير الفصل">⛶</button>
- <button id="stStart" aria-label="تشغيل المشهد">▶</button></div>
+ </div>
  <progress id="stProgress" max="${L.length}"></progress><div id="stBoard" dir="auto"></div></div>
- <div id="stSync" role="status"></div><div id="stControls"><div class="stRow"><button id="stPrev">السابق</button><button id="stPlay">▶ ابدأ</button><button id="stNext">التالي</button></div>
- <div class="stRow"><select id="stVoice" aria-label="الصوت العربي"><option value="">${track?(track.cast?"تسجيل الفصل الأصلي":"عائشة · عُمان"):"صوت طبيعي متاح"}</option><option value="silent">قراءة صامتة</option></select><select id="stRate" aria-label="السرعة"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select></div>
+ <div id="stSync" role="status"></div><div id="stControls"><section id="stCheck"></section><div class="stRow"><button id="stPrev">السابق</button><button id="stPlay">Ⅱ إيقاف مؤقت</button><button id="stNext">التالي</button></div>
  <p class="muted" id="stStatus"></p>
  ${d.img?'<details class="card" id="stPicture"><summary>🔎 '+esc(d.img[0])+'</summary><img style="width:100%" alt="'+esc(d.img[0])+'" src="'+d.img[1]+'"></details>':''}
  ${d.url?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(d.url)+'">ورقة سابقة للمادة · ٢٠٢٥–٢٠٢٦ ↗</a>':''}
  <p>${SNOTE}</p></div><section id="stQuiz"></section></div></div>`;
  $('#stBack').onclick=()=>go('scenes');
- const board=$('#stBoard'),stage=$('.stSet'),play=$('#stPlay'),next=$('#stNext'),prev=$('#stPrev'),status=$('#stStatus'),voice=$('#stVoice'),rate=$('#stRate');
- const room=$('#stRoom'),chalk=$('#stChalk'),big=$('#stStart');
+ const stage=$('.stSet'),board=$('#stBoard'),status=$('#stStatus'),play=$('#stPlay'),check=$('#stCheck');
+ const room=$('#stRoom'),chalk=$('#stChalk');
+ const speed=.92,prev=$('#stPrev'),next=$('#stNext');
+ function navigate82(delta){
+ if(!live()||(delta<0&&!i)||(delta>0&&!review&&L[i][1].includes('⏎')))return;
+ pause();waiting=false;check.innerHTML='';play.hidden=false;
+ if(i+delta>=L.length){quiz();return}
+ i+=delta;review=false;LS.set(save,i);start()
+ }
+ prev.onclick=()=>navigate82(-1);next.onclick=()=>navigate82(1);
+
+ let waiting=false,student=null,spokenBy=null;
+ function cleanStudent(){
+ if(!student)return;
+ student.onended=student.onerror=student.onplaying=null;student.pause();student.removeAttribute('src');student=null;
+
+ }
+ function checkAnswer(){
+ waiting=true;play.hidden=true;
+ const [prompt,solution]=L[i][1].split('⏎').map(x=>x.trim());
+ const alternatives=track?.cast?originalChoices[i]:castData[i]?.options;
+ let opts=[solution,...(alternatives||[])];
+ if(opts.length<2){
+ const pool=L.filter((row,n)=>n!==i&&row[1].includes('⏎')).map(row=>row[1].split('⏎')[1].trim()).filter(x=>x!==solution);
+ opts=[solution,...new Set(pool.slice(0,2))];
+ if(opts.length<2)opts.push('لا تنطبق هذه الإجابة')
+ }
+ for(let j=opts.length-1;j>0;j--){const n=Math.floor(Math.random()*(j+1));[opts[j],opts[n]]=[opts[n],opts[j]]}
+ status.textContent='';
+ check.innerHTML='<div class="stQuiz card"><b>اختر الإجابة الواردة في الدرس</b><h3 dir="auto">'+esc(prompt)+'</h3>'+opts.map((o,n)=>'<button type="button" dir="auto" data-pick="'+n+'">'+esc(o)+'</button>').join('')+'<p role="status"></p></div>';
+ check.scrollIntoView?.({block:'nearest',behavior:'smooth'});
+ const buttons=[...check.querySelectorAll('button')];
+ buttons.forEach((b,j)=>b.onclick=()=>{
+ if(!live()||!waiting)return;
+ waiting=false;
+ for(const [n,btn] of buttons.entries()){
+ btn.disabled=true;
+ if(opts[n]===solution){btn.classList.add('yes82');btn.textContent='✓ '+opts[n]}
+ else if(n===j){btn.classList.add('no82');btn.textContent='✕ '+opts[n]}
+ }
+ check.querySelector('p').textContent=opts[j]===solution?'أحسنت، إجابتك صحيحة.':'راجع الإجابة المميّزة بالأخضر.';
+ play.hidden=false;review=true;start()
+ })
+ }
  let typing;
  function fitBoard(){
  let size=3.75;chalk.style.fontSize=size+'cqw';
@@ -1390,26 +1464,19 @@ async function playScene(g,s,key){
  }
  function showBoard(txt,animate=false){
  clearInterval(typing);
- const speaker=track?.cast?.[i]||(review?'FN'[i%2]:'T'),who=CAST[speaker]||CAST.T;
+ const speaker=review?(track?.cast?.[i]||spokenBy||'T'):'T',who=CAST[speaker]||CAST.T;
  $('#stSpeaker').textContent=who.n;$('#stSpeaker').style.background=who.c;
  room.querySelectorAll('[data-who]').forEach(el=>el.classList.toggle('on',el.dataset.who===speaker&&animate));
  room.classList.toggle('paused',!animate);
  const words=txt.split(/\s+/);let slice=words.slice(0,23);
  chalk.textContent=slice.join(' ');fitBoard();
  if(!animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- let n=0;const rateMs=Math.max(85,Math.min(310,350/+rate.value));
+ let n=0;const rateMs=Math.max(85,Math.min(310,350/speed));
  const write=()=>{n++;if(n>words.length){clearInterval(typing);return}
  chalk.textContent=words.slice(Math.floor((n-1)/23)*23,n).join(' ');fitBoard()};
  write();typing=setInterval(write,rateMs)
  }
  $('#stExpand').onclick=()=>{room.classList.toggle('wide');fitBoard()};
- big.onclick=()=>play.click();
- function fillVoices(){
- const chosen=voice.value;voice.options.length=2;
- for(const v of studioVoice('ar').filter(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))voice.add(new Option(v.name,v.name));
- voice.value=[...voice.options].some(o=>o.value===chosen)?chosen:''
- }
- fillVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',fillVoices);
  function count(){const now=performance.now();if(running&&actual&&!document.hidden)elapsed+=Math.min(1500,now-mark);mark=now}
  const notice=$('#stSync');
  let retryAt=0;
@@ -1426,37 +1493,45 @@ async function playScene(g,s,key){
  }
  showSync();
  const pulse=setInterval(()=>{count();if(elapsed>=11000||offline)sync()},500);
- function pause(){count();running=actual=false;serial++;clearInterval(typing);room.classList.remove('wide');room.classList.add('paused');room.querySelectorAll('.sbub').forEach(el=>el.classList.remove('on'));
+ function pause(){cleanStudent();count();running=actual=false;serial++;clearInterval(typing);room.classList.remove('wide');room.classList.add('paused');room.querySelectorAll('.sbub').forEach(el=>el.classList.remove('on'));
  stage.classList.remove('playing80');if(recording){recording.onended=recording.onerror=recording.ontimeupdate=recording.onplaying=recording.onwaiting=recording.onloadedmetadata=null;recording.pause()}
  clearTimeout(timer);clearTimeout(guard);window.speechSynthesis?.cancel();stage.classList.remove('speaking');play.textContent='▶ تشغيل'}
  const hide=()=>{if(document.hidden){pause();sync()}};
  document.addEventListener('visibilitychange',hide);
- a.close=()=>{pause();if(recording){recording.removeAttribute("src");recording.load();if(blobUrl)URL.revokeObjectURL(blobUrl)}if(CUR_EMAIL&&ME?.active&&!offline)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);window.speechSynthesis?.removeEventListener?.('voiceschanged',fillVoices);stopSpeak()};
+ a.close=()=>{pause();if(recording){recording.removeAttribute("src");recording.load();if(blobUrl)URL.revokeObjectURL(blobUrl)}if(CUR_EMAIL&&ME?.active&&!offline)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);stopSpeak()};
  function render(){
  const [h,v]=L[i],question=v.includes('⏎')&&!review;
  $('#stPart').textContent=h;$('#stCount').textContent=ar(i+1)+' / '+ar(L.length);$('#stProgress').value=i+1;
  board.textContent=v.split('⏎')[review?1:0];board.classList.remove('arrive');void board.offsetWidth;board.classList.add('arrive');
  showBoard(board.textContent);
- stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);prev.disabled=i===0;next.disabled=!ready;next.textContent=question?'اكشف الحل':i===L.length-1?'اختبار الدرس':'التالي';
- status.textContent=state.done?'إعادة المشهد واختباره تمنحك ٢٠ نقطة':i?'يمكنك إيقاف المشهد ومتابعته لاحقًا':'اضغط ابدأ لسماع الشرح أو اختر القراءة الصامتة'
+ stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);
+ prev.disabled=i===0;next.disabled=question;next.textContent=i===L.length-1?'الاختبار':'التالي';
  }
  function start(){
- pause();render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt),speed=+rate.value;
- big.hidden=true;stage.classList.add('speaking');play.textContent='Ⅱ إيقاف';status.textContent='';
+ if(!live()||waiting||document.hidden)return;
+ pause();spokenBy=review&&castData[i]?.audio?castData[i].who:null;render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt);
+ stage.classList.add('speaking');play.textContent='Ⅱ إيقاف';status.textContent='';
  const active=()=>live()&&id===serial;
  function finish(){
- if(!active())return;pause();ready=true;next.disabled=false;
- if(L[i][1].includes('⏎')&&!review){status.textContent='حاول الإجابة بنفسك، ثم اكشف الحل';return}
- if(i===L.length-1){status.textContent='أنهيت الشرح. ابدأ اختبار الأسئلة الخمسة.';return}
+ if(!active())return;pause();
+ if(L[i][1].includes('⏎')&&!review){checkAnswer();return}
+ if(review){play.textContent='↻ إعادة الإجابة';timer=setTimeout(()=>{if(live()&&id+1===serial)advance()},1300);return}
  advance()
  }
- const wait=()=>{if(!active())return;stage.classList.remove('speaking');timer=setTimeout(finish,Math.max(4200,txt.split(/\s+/).length*440)/speed)};
  function audioFailure(){
  if(!active())return;
- pause();big.hidden=false;play.textContent='▶ إعادة الصوت';status.textContent='لم يبدأ الصوت. اضغط إعادة الصوت أو اختر صوتًا آخر. لن يتقدّم الدرس بصمت.'
+ pause();play.textContent='▶ تشغيل الصوت';status.textContent='اضغط لتشغيل الصوت ومتابعة الشرح.'
  }
- if(voice.value==='silent'){actual=true;showBoard(txt,true);wait();return}
- if(recording&&!voice.value){
+ if(review&&castData[i]?.audio){
+ const clip82=castData[i];
+ const fallback=()=>{if(!active())return;delete clip82.audio;start()};
+ try{
+ student=new Audio('data:audio/mpeg;base64,'+clip82.audio);
+ student.onplaying=()=>{if(!active())return;clearTimeout(guard);actual=true;mark=performance.now();stage.classList.add('playing80');showBoard(txt,true)};
+ student.onerror=fallback;student.onended=finish;guard=setTimeout(fallback,10000);Promise.resolve(student.play()).catch(fallback);return
+ }catch{fallback();return}
+ }
+ if(recording){
  const timing=track.t[i],from=Array.isArray(timing)?timing[review?1:0]:timing;
  function endTime(){
  const now=track.t[i],after=track.t[i+1];segmentEnd=Array.isArray(now)&&!review?now[1]:Array.isArray(after)?after[0]:after??Infinity
@@ -1464,16 +1539,16 @@ async function playScene(g,s,key){
  endTime();
  const seek=()=>{if(!active())return;try{if(from>0||recording.currentTime>.1)recording.currentTime=from;recording.playbackRate=speed}catch{audioFailure()}};
  if(recording.readyState>=1)seek();else recording.onloadedmetadata=seek;
- recording.onplaying=()=>{if(!active())return;stage.classList.add('playing80');actual=true;mark=performance.now();clearTimeout(guard);showBoard(board.textContent,true);status.textContent=track.cast?'تسجيل الفصل الأصلي':'صوت المعلّمة · عائشة العُمانية'};
+ recording.onplaying=()=>{if(!active())return;stage.classList.add('playing80');actual=true;mark=performance.now();clearTimeout(guard);showBoard(board.textContent,true);status.textContent=''};
  recording.onwaiting=()=>{if(!active())return;stage.classList.remove('playing80');count();actual=false;clearTimeout(guard);guard=setTimeout(audioFailure,18000)};
  recording.onerror=audioFailure;recording.onended=finish;
  recording.ontimeupdate=()=>{
- if(!active()||!actual||recording.currentTime<segmentEnd-.04)return;
- if(Array.isArray(track.t[i])&&!review){finish();return}
- if(i<L.length-1){i++;review=ready=false;LS.set(save,i);render();endTime();showBoard(board.textContent,true);status.textContent=track.cast?'تسجيل الفصل الأصلي':'صوت المعلّمة · عائشة العُمانية'}
+ if(!active()||!actual||recording.currentTime<segmentEnd-(Array.isArray(track.t[i])&&!review ? .24 : .04))return;
+ if(Array.isArray(track.t[i])){finish();return}
+ if(i<L.length-1){i++;review=false;LS.set(save,i);render();endTime();showBoard(board.textContent,true);status.textContent=''}
  };
  guard=setTimeout(audioFailure,18000);
- recording.muted=false;recording.play().catch(audioFailure);return
+ recording.muted=false;Promise.resolve(recording.play()).catch(audioFailure);return
  }
  if(!window.speechSynthesis||!segments.length){audioFailure();return}
  let n=0;
@@ -1481,36 +1556,35 @@ async function playScene(g,s,key){
  if(!active())return;
  if(n===segments.length){if(!actual){audioFailure();return}timer=setTimeout(finish,650);return}
  const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang);
- const pick=(lang==='ar'&&opts.find(o=>o.name===voice.value))||opts.find(o=>/aysha|natural|premium|enhanced|neural|google/i.test(o.name))||(lang==='en'?opts[0]:null);
+ const pick=opts.find(o=>/aysha|natural|premium|enhanced|neural|google/i.test(o.name))||(lang==='en'?opts[0]:null);
  if(lang==='ar'&&!pick){audioFailure();return}
  v.lang=pick?.lang||(lang==='ar'?'ar-OM':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
  let ended=false;
  const complete=bad=>{if(!active()||ended)return;ended=true;clearTimeout(guard);if(bad){audioFailure()}else say()};
- v.onstart=()=>{if(active()&&!actual){actual=true;mark=performance.now();showBoard(txt,true)}if(active())status.textContent='🔊 '+(pick?.name||v.lang)};v.onend=()=>complete(false);v.onerror=()=>complete(true);
+ v.onstart=()=>{if(active()&&!actual){actual=true;mark=performance.now();showBoard(txt,true)}if(active())status.textContent=''};v.onend=()=>complete(false);v.onerror=()=>complete(true);
  v.onboundary=e=>{if(!active()||e.name!=='word')return;const j=txt.indexOf(part);if(j<0)return;const b=j+e.charIndex,end=b+(e.charLength||part.slice(e.charIndex).split(' ')[0].length);board.innerHTML=esc(txt.slice(0,b))+'<mark>'+esc(txt.slice(b,end))+'</mark>'+esc(txt.slice(end))};
  guard=setTimeout(()=>complete(true),Math.max(12000,part.length*230));a.utter=v;speechSynthesis.resume();speechSynthesis.speak(v)
  }
  say()
  }
  function advance(){
- pause();
- if(!review&&L[i][1].includes('⏎'))review=true;
- else if(i===L.length-1){quiz();return}
+ pause();check.innerHTML="";
+ if(i===L.length-1){quiz();return}
  else{i++;review=false;LS.set(save,i)}
- ready=false;start()
+ start()
  }
- prev.onclick=()=>{pause();i=Math.max(0,i-1);review=ready=false;render()};
- next.onclick=advance;play.onclick=()=>running?pause():start();
- rate.onchange=()=>{if(running)start()};voice.onchange=()=>{if(running)start()};
- render();
+ play.onclick=()=>running?pause():start();
+ await Promise.race([castReady,new Promise(resolve=>setTimeout(resolve,2200))]);
+ if(!live())return;
+ if(!document.hidden)start();else{render();play.textContent='▶ متابعة'}
  function quiz(){
  const area=$('#stQuiz');$('#stControls').hidden=true;stage.hidden=true;
  let j=0,answers=[];
  function draw(){
  const [q,opts]=d.q[j];scrollTo(0,0);
  area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
- $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;render()};
- $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l})));if(voice.value!=='silent'&&studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))$('#stRead').click();
+ $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;i=0;review=false;LS.set(save,0);start()};
+ $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))$('#stRead').click();
  area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
  }
  async function submit(){
@@ -1519,9 +1593,9 @@ async function playScene(g,s,key){
  while(busy)await new Promise(r=>setTimeout(r,100));
  if(!live())return;
  if(!state.run)state=await call();const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
- if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;ready=review=false;start()};return}
+ if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;review=false;start()};return}
  state.remaining=0;ME=r.me;LS.set(save,0);
- area.innerHTML='<div class="stAd">'+(r.awarded?'🎉 أضفنا '+ar(r.awarded)+' نقطة':r.credited?'حُسبت سابقًا '+ar(r.credited)+' نقطة':'لم تحصل على نقاط هذه المرة')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
+ area.innerHTML=(r.medal===500?medalBanner82(INDEX?.[g]?.find(sub=>sub.s===s)?.name||'المادة'):'')+'<div class="stAd">'+(r.awarded?'🎉 أضفنا '+ar(r.awarded)+' نقطة':r.credited?'حُسبت سابقًا '+ar(r.credited)+' نقطة':'لم تحصل على نقاط هذه المرة')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
  $('#stEnd').onclick=()=>go('scenes')
  }catch(e){if(live()&&!blocked(e)){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
  }
@@ -1933,7 +2007,7 @@ function measure80(){
   if(!user||user!==CUR_EMAIL||!ME?.active){clearInterval(tick80);return}
   if(document.hidden||dt>3)return;
   const media=!!app.querySelector('.stSet.playing80')||Array.from(app.querySelectorAll('audio,video')).some(m=>!m.paused);
-  const learning=app.querySelector('.qcard,.stQuiz,.duQuestion80,.h80question,.a80exam,.iq80,[data-ft-answer],[data-learning80],#stRoom,#vst')||Q&&$('#nav').hidden;
+  const learning=app.querySelector('.qcard,.stQuiz,.duQuestion80,.h80question,.a80exam,.iq80,[data-pick],[data-learning80],#stRoom,#vst')||Q&&$('#nav').hidden;
   if(media||learning&&now-last80<75000)working80+=dt;
   if(working80>=15){const s=Math.floor(working80);working80-=s;send(Math.min(30,s))}
  },1000)
