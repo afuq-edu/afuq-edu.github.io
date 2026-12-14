@@ -626,7 +626,7 @@ function speak(btn,segs,mp3){
     let st=false,k=0;
     const next=()=>{if(my!==SPQ)return;if(k>=segs.length){done();return}
       const g=segs[k++];const u=new SpeechSynthesisUtterance(g.t.replace(/[﴿﴾«»_]+/g,' '));
-      u.lang=g.l==='ar'?'ar-AE':'en-GB';const v=pickVoice(g.l);if(v)u.voice=v;u.rate=g.l==='ar'?.95:.9;
+      const v=g.teacher?studioVoice(g.l)[0]:pickVoice(g.l);u.lang=v?.lang||(g.l==='ar'?(g.teacher?'ar-SA':'ar-AE'):'en-GB');if(v)u.voice=v;u.rate=g.l==='ar'?.95:.9;
       u.onstart=()=>{st=true};u.onend=()=>setTimeout(next,g.l==='ar'?120:120);u.onerror=()=>setTimeout(next,60);window._utt=u;
       speechSynthesis.speak(u)};
     const go=()=>{if(my!==SPQ)return;try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}next();
@@ -1342,8 +1342,15 @@ async function subjectScenesHTML(g,s){
 }
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
 function studioVoice(lang){
- const rank=v=> (/natural|premium|enhanced|neural/i.test(v.name)?50:0)+(/ar-OM|en-GB/i.test(v.lang)?12:0)+(/google|microsoft/i.test(v.name)?6:0)+(v.localService?4:0);
- return voices.filter(v=>v.lang?.toLowerCase().startsWith(lang)).sort((a,b)=>rank(b)-rank(a))
+ const list=window.speechSynthesis?.getVoices?.()||[];
+ const rank=v=>{
+  const name=v.name||'',locale=(v.lang||'').toLowerCase().replace(/_/g,'-');
+  const preferred=lang==='ar'?/zariyah|زري[ةّ]|زارية/i:/sonia|سونيا/i;
+  const female=lang==='ar'?/sana|salma|laila|hoda|zeina|mariam/i:/libby|samantha|serena/i;
+  return (preferred.test(name)?180:0)+(/natural|premium|enhanced|neural/i.test(name)?40:0)+
+   (female.test(name)?30:0)+(locale===(lang==='ar'?'ar-sa':'en-gb')?20:0)+(/google|microsoft/i.test(name)?5:0)
+ };
+ return (list.length?list:voices).filter(v=>v.lang?.toLowerCase().split(/[-_]/)[0]===lang).sort((a,b)=>rank(b)-rank(a))
 }
 function studioSpeech(text){
  // Preserve the display text. Only the spoken copy receives pronunciation rules.
@@ -1355,10 +1362,43 @@ function studioSpeech(text){
  .replace(/(^|\s)كان (الطالب|المعلم|الدرس|الجو)(?=\s|$)/gu,'$1كانَ $2ُ')
  .replace(/(^|\s)لم (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَمْ $2ْ')
  .replace(/(^|\s)لن (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَنْ $2َ');
- const t=grammar82(text.normalize('NFC')).replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/([0-9٠-٩])\s*−\s*(?=[0-9٠-٩])/g,'$1 ناقص ').replace(/[:؛—–_•|…\[\]{}()«»\-]/g,' ').replace(/[ء-يً-ْ]+/g,w=>dict[w]||w)
+ const t=grammar82(text.normalize('NFC')).replace(/([0-9٠-٩])([:٫])(?=[0-9٠-٩])/g,(_,digit,sep)=>digit+(sep===':'?'∶':'.')).replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/([0-9٠-٩])\s*−\s*(?=[0-9٠-٩])/g,'$1 ناقص ').replace(/[:؛—–_•|…\[\]{}()«»\-]/g,' ').replace(/[ء-يً-ْ]+/g,w=>dict[w]||w)
  .replace(/❌/g,' خطأ شائع ').replace(/✅/g,' الصواب ').replace(/⁄/g,' على ').replace(/√/g,' الجذر التربيعي ').replace(/π/g,' باي ')
- .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/[^\p{L}\p{M}\p{N}،,.؟?!'’\s]/gu,' ').replace(/\s+/g,' ');
- return (t.match(/[a-zA-Z]+(?:[’' -]+[a-zA-Z]+)*|[^a-zA-Z]+/g)||[]).filter(v=>/[ء-يa-zA-Z0-9٠-٩]/.test(v)).flatMap(v=>(v.match(/.{1,145}(?:\s|$)|.{1,145}/g)||[]).map(x=>[x,/[a-zA-Z]/.test(x)?'en':'ar']))
+ .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/[^\p{L}\p{M}\p{N}∶،,.؟?!'’\s]/gu,' ').replace(/\s+/g,' ');
+ // Keep numbers, contractions and punctuation in the surrounding language run.
+ const runs=[];let end=0;
+ for(const match of t.matchAll(/\p{Script=Latin}[\p{Script=Latin}\p{M}]*|(?=\p{L})\p{Script=Arabic}[\p{M}]*/gu)){
+  const lang=/\p{Script=Latin}/u.test(match[0])?'en':'ar',gap=t.slice(end,match.index),previous=runs[runs.length-1];
+  if(previous&&previous[1]===lang)previous[0]+=gap+match[0];
+  else if(previous){previous[0]+=gap;runs.push([match[0],lang])}
+  else runs.push([gap+match[0],lang]);
+  end=match.index+match[0].length
+ }
+ if(!runs.length)runs.push(['','ar']);runs[runs.length-1][0]+=t.slice(end);
+ return runs.flatMap(([phrase,lang])=>{
+  if(lang==='en')phrase=phrase.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c>='۰'?1776:1632))).replace(/٫/g,'.');
+  const pieces=phrase.replace(/∶/g,':').trim().match(/.{1,145}(?:\s|$)|.{1,145}/gu)||[];
+  return pieces.filter(x=>/[\p{L}\p{N}]/u.test(x)).map(x=>[x.trim(),lang])
+ })
+}
+const TEACHER_AUDIO87='/ufuq-scene-audio/v87/';
+async function teacherTrack87(key,lines){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5500);
+ try{
+  const url=TEACHER_AUDIO87+encodeURIComponent(key);
+  const response=await fetch(url+'.json',{signal:controller.signal});
+  if(!response.ok)return null;
+  const t=await response.json();let previous=-1;
+  if(!Array.isArray(t)||t.length!==lines.length)return null;
+  for(let i=0;i<t.length;i++){
+   const pair=lines[i][1].includes('⏎'),entry=t[i];
+   if(pair?(!Array.isArray(entry)||entry.length!==2):Array.isArray(entry))return null;
+   for(const n of pair?entry:[entry]){
+    if(!Number.isFinite(n)||n<0||n<=previous)return null;previous=n
+   }
+  }
+  return {url:url+'.m4a',t,bilingual:true}
+ }catch{return null}finally{clearTimeout(timeout)}
 }
 const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
 function classroomPlayer(data,url){
@@ -1452,7 +1492,10 @@ async function playScene(g,s,key){
  track={url:original.audio,t:lines.flatMap(([who],n)=>n%2?[]:[n+1<lines.length?[original.t[n][0],original.t[n+1][0]]:original.t[n][0]]),cast:lines.filter((_,n)=>n%2).map(z=>z[0])};
  d.l=lines.flatMap(([who,text],n)=>n%2?[]:[['أعضاء الجسم',text+(lines[n+1]?' ⏎ '+lines[n+1][1]:'')]])
  }
- }else{
+ }
+ const updated=await teacherTrack87(key,d.l);
+ if(updated){track={...track,...updated}}
+ else if(!track){
  const meta=await (await fetch('data/narration/'+g+'-'+s+'.json?v=79')).json();
  if(Array.isArray(meta[key])&&meta[key].length===d.l.length)track={url:'https://afuq-edu.github.io/ufuq-scenes/voice/'+key+'.m4a',t:meta[key]}
  }
@@ -1473,7 +1516,7 @@ async function playScene(g,s,key){
  if(!live())return;
  recording=classroomPlayer(clip,track.url);recording.preload='auto';recording.src=blobUrl||track.url
  }
- let actual=false,segmentEnd=0;
+ let actual=false,segmentEnd=0,deviceNarration=false;
 
  let i=Math.max(0,Math.min(LS.get(save,0),L.length-1)),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,review=false;
  const icon=/math/.test(s)?'📐':/science|chemistry|biology|physics/.test(s)?'🔬':/social|homeland/.test(s)?'🌍':'📚';
@@ -1493,7 +1536,7 @@ async function playScene(g,s,key){
  $('#stBack').onclick=()=>go('scenes');
  const stage=$('.stSet'),board=$('#stBoard'),status=$('#stStatus'),play=$('#stPlay'),check=$('#stCheck');
  const room=$('#stRoom'),chalk=$('#stChalk');
- const speed=.92,prev=$('#stPrev'),next=$('#stNext');
+ const speed=track?.bilingual?1:.92,prev=$('#stPrev'),next=$('#stNext');
  function navigate82(delta){
  if(!live()||(delta<0&&!i)||(delta>0&&!review&&L[i][1].includes('⏎')))return;
  pause();waiting=false;check.innerHTML='';play.hidden=false;
@@ -1600,7 +1643,7 @@ async function playScene(g,s,key){
  if(!active())return;
  pause();play.textContent='▶ تشغيل الصوت';status.textContent='اضغط لتشغيل الصوت ومتابعة الشرح.'
  }
- if(review&&castData[i]?.audio){
+ if(review&&castData[i]?.audio&&!(segments.some(x=>x[1]==='en')&&segments.some(x=>x[1]==='ar'))){
  const clip82=castData[i];
  const fallback=()=>{if(!active())return;delete clip82.audio;start()};
  try{
@@ -1609,7 +1652,15 @@ async function playScene(g,s,key){
  student.onerror=fallback;student.onended=finish;guard=setTimeout(fallback,10000);Promise.resolve(student.play()).catch(fallback);return
  }catch{fallback();return}
  }
- if(recording){
+ const hasDeviceSpeech=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+ const preferDevice=!track?.bilingual&&!review&&hasDeviceSpeech&&
+  (segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)));
+ if(recording&&!deviceNarration&&!preferDevice){
+ const switchToDevice=()=>{
+  if(!active())return;
+  if(!hasDeviceSpeech){audioFailure();return}
+  deviceNarration=true;start()
+ };
  const timing=track.t[i],from=Array.isArray(timing)?timing[review?1:0]:timing;
  function endTime(){
  const now=track.t[i],after=track.t[i+1];segmentEnd=Array.isArray(now)&&!review?now[1]:Array.isArray(after)?after[0]:after??Infinity
@@ -1618,15 +1669,17 @@ async function playScene(g,s,key){
  const seek=()=>{if(!active())return;try{if(from>0||recording.currentTime>.1)recording.currentTime=from;recording.playbackRate=speed}catch{audioFailure()}};
  if(recording.readyState>=1)seek();else recording.onloadedmetadata=seek;
  recording.onplaying=()=>{if(!active())return;stage.classList.add('playing80');actual=true;mark=performance.now();clearTimeout(guard);showBoard(board.textContent,true);status.textContent=''};
- recording.onwaiting=()=>{if(!active())return;stage.classList.remove('playing80');count();actual=false;clearTimeout(guard);guard=setTimeout(audioFailure,18000)};
- recording.onerror=audioFailure;recording.onended=finish;
+ recording.onwaiting=()=>{if(!active())return;stage.classList.remove('playing80');count();actual=false;clearTimeout(guard);guard=setTimeout(switchToDevice,18000)};
+ recording.onerror=switchToDevice;recording.onended=finish;
  recording.ontimeupdate=()=>{
- if(!active()||!actual||recording.currentTime<segmentEnd-(Array.isArray(track.t[i])&&!review ? .24 : .04))return;
- if(Array.isArray(track.t[i])){finish();return}
- if(i<L.length-1){i++;review=false;LS.set(save,i);render();endTime();showBoard(board.textContent,true);status.textContent=''}
+ if(!active()||!actual||recording.currentTime<segmentEnd-(Array.isArray(track.t[i])&&!review ? .14 : .04))return;
+ if(track.bilingual&&!Array.isArray(track.t[i])&&i+1<L.length){
+  i++;review=false;LS.set(save,i);render();endTime();showBoard(board.textContent,true);return
+ }
+ finish()
  };
- guard=setTimeout(audioFailure,18000);
- recording.muted=false;Promise.resolve(recording.play()).catch(audioFailure);return
+ guard=setTimeout(switchToDevice,18000);
+ recording.muted=false;Promise.resolve(recording.play()).catch(e=>{if(e?.name==='NotAllowedError')audioFailure();else switchToDevice()});return
  }
  if(!window.speechSynthesis||!segments.length){audioFailure();return}
  let n=0;
@@ -1634,9 +1687,8 @@ async function playScene(g,s,key){
  if(!active())return;
  if(n===segments.length){if(!actual){audioFailure();return}timer=setTimeout(finish,650);return}
  const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang);
- const pick=opts.find(o=>/aysha|natural|premium|enhanced|neural|google/i.test(o.name))||(lang==='en'?opts[0]:null);
- if(lang==='ar'&&!pick){audioFailure();return}
- v.lang=pick?.lang||(lang==='ar'?'ar-OM':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
+ const pick=opts[0];
+ v.lang=pick?.lang||(lang==='ar'?'ar-SA':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
  let ended=false;
  const complete=bad=>{if(!active()||ended)return;ended=true;clearTimeout(guard);if(bad){audioFailure()}else say()};
  v.onstart=()=>{if(active()&&!actual){actual=true;mark=performance.now();showBoard(txt,true)}if(active())status.textContent=''};v.onend=()=>complete(false);v.onerror=()=>complete(true);
@@ -1662,7 +1714,7 @@ async function playScene(g,s,key){
  const [q,opts]=d.q[j];scrollTo(0,0);
  area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
  $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;i=0;review=false;LS.set(save,0);start()};
- $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))$('#stRead').click();
+ $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))$('#stRead').click();
  area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
  }
  async function submit(){

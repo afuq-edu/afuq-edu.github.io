@@ -1,10 +1,21 @@
-const C='afq-exams-v86';
+const C='afq-exams-v87';
 const CORE=['./','index.html','supabase.js','manifest.webmanifest','icon-192.png','img/hero.webp','img/map.webp','img/boyPortrait.webp','img/girlPortrait.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('k.bin'))return;
+  if(u.pathname.startsWith('/ufuq-scene-audio/v87/')&&!e.request.headers.has('Range')){
+    e.respondWith((async()=>{
+      const cache=await caches.open(C),cached=await cache.match(e.request);
+      if(cached)return cached;
+      const response=await fetch(e.request);
+      if(response.status===200&&/^(audio\/|application\/json)/i.test(response.headers.get('content-type')||'')){
+        try{await cache.put(e.request,response.clone())}catch{}
+      }
+      return response
+    })());return
+  }
   if(u.pathname.startsWith('/exams/media/voice/')){
     e.respondWith(fetch('/ufuq-scenes/voice/'+u.pathname.split('/').pop()));return
   }
