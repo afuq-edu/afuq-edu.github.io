@@ -462,7 +462,17 @@ audio{width:100%;margin-top:8px}
 .iq80help{line-height:1.7;margin-top:12px;white-space:pre-line;font-size:15px}
 .iq80 .opt span+span{min-width:0;white-space:pre-line}
 
-.duNotice80{width:100%;margin:9px auto;padding:15px 13px;border-radius:18px;background:linear-gradient(125deg,#164977,#3a317f);font-weight:800;color:#fff3b5;box-shadow:0 7px 16px #19386e24}
+.duNotice80{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12000;width:min(calc(100% - 24px),440px);margin:0;padding:14px 16px;border-radius:18px;background:linear-gradient(125deg,#164977,#3a317f);font-weight:800;color:#fff3b5;box-shadow:0 7px 20px #071a2b55}
+.duInviteShade80{position:fixed;inset:0;z-index:12001;display:grid;place-items:center;padding:20px;background:#071a2bd9;backdrop-filter:blur(7px);animation:fade .2s}
+.duInviteCard80{width:min(100%,420px);padding:26px 22px 21px;text-align:center;border:1px solid #c5e7df;border-radius:28px;background:radial-gradient(ellipse at 50% 0,#dff8f1,transparent 62%),#fff;box-shadow:0 24px 80px #0008;animation:duInvitePop80 .25s ease-out}
+@keyframes duInvitePop80{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.duInviteIcon80{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 14px;border-radius:25px;background:linear-gradient(145deg,#d7f5e9,#e5e7ff);font-size:38px}
+.duInviteCard80 h2{margin:4px 0 8px;color:#12394a;font-size:25px}
+.duInviteCard80 p{margin:8px 0 17px;color:#496572;line-height:1.8}
+.duInviteCard80 .duInviteName80{display:block;color:#174f6c;font-size:21px;font-weight:900}
+.duInviteActions80{display:grid;gap:10px}
+.duInviteActions80 .btn{width:100%;min-height:52px;font-size:17px}
+.duInviteActions80 .ghost{background:#edf3f5;color:#365564}
 .du80{overflow-wrap:anywhere;line-height:1.65}
 .du80 button:focus-visible,.duNotice80:focus-visible{outline:3px solid #f1a426;outline-offset:3px}
 .du80 small{display:block;font-size:14px;line-height:1.7}
@@ -729,7 +739,7 @@ async function addSibling(){if(!confirm('إضافة أخ أو أخت على هذ
   await saveAcct();const ph=ME&&ME.phone;await sb.auth.signOut().catch(()=>{});LS.set('lastU','');ME=null;BHAVE=null;LS.set('name','');LS.set('av',null);if(ph)LS.set('phone',ph);TAB='home';closeFull();showJoin()}
 
 /* ---------------- البداية ---------------- */
-async function boot(){leave80();clearInterval(tick80);clearInterval(pulseTimer);clearRace83();document.querySelector("#newsToast")?.remove();
+async function boot(){leave80();closeDuelInvite80(false);document.getElementById('duelNotice80')?.remove();clearInterval(pulse80);pulse80=0;clearInterval(tick80);clearInterval(pulseTimer);clearRace83();document.querySelector("#newsToast")?.remove();
   app.innerHTML='<div class="spin"></div>';
   clearTimeout(trialTimer);VDONE=null;MAST=null;BHAVE=null;Q=null;roundToken++;ME=null;CUR_EMAIL='';
   await hydrateLS().catch(()=>{});
@@ -890,10 +900,10 @@ function showPay(fromMe){
     }catch(e){console.error(e);$('#er').textContent='تعذّر رفع الإيصال، حاول مرة أخرى';go.disabled=false;go.textContent='تفعيل وابدأ التدريب 🚀'}
   };
 }
-async function logout(){leave80();clearInterval(tick80);clearInterval(pulseTimer);clearRace83();document.removeEventListener("visibilitychange",heartbeat);CUR_EMAIL="";document.querySelector("#newsToast")?.remove();stopPoll();LS.set('lastU','');try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
+async function logout(){leave80();closeDuelInvite80(false);document.getElementById('duelNotice80')?.remove();clearInterval(pulse80);pulse80=0;clearInterval(tick80);clearInterval(pulseTimer);clearRace83();document.removeEventListener("visibilitychange",heartbeat);CUR_EMAIL="";document.querySelector("#newsToast")?.remove();stopPoll();LS.set('lastU','');try{const {data:{session}}=await sb.auth.getSession();if(session)LS.set('accts',LS.get('accts',[]).filter(a=>a.u!==session.user.email))}catch(e){}await sb.auth.signOut();ME=null;closeFull();boot()}
 
 /* ---------------- الواجهة الرئيسية ---------------- */
-function startMain(){beginPulse();measure80();$('#nav').hidden=false;saveAcct();go(TAB||'home');claimBadges(true).catch(()=>{})}
+function startMain(){beginPulse();measure80();welcome80();$('#nav').hidden=false;saveAcct();go(TAB||'home');claimBadges(true).catch(()=>{})}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function go(t){leave80();document.querySelector("#newsToast")?.remove();roundToken++;TAB=t;stopPoll();stopSpeak();stopVid();stopScene();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);
   ({home:viewHome,race:viewRace,exams:viewExams,videos:viewVideos,scenes:viewScenes,ach:viewAch,me:viewMe})[t]()}
@@ -1135,7 +1145,7 @@ async function viewHome(){
 <details class="more81"><summary>ترتيبي والمسابقة والمكافآت</summary>   <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>   <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>${contestCard()}<div id="rewardsEntry"></div></details>
   </div></div>`;
   renderOnline();loadRewards();prizeFeed();
-  $('[data-center80]').onclick=hub80;$('#toDuel81').onclick=()=>{leave80();duel80()};$('#toBook80').onclick=()=>book80();welcome80();
+  $('[data-center80]').onclick=hub80;$('#toDuel81').onclick=()=>{leave80();duel80()};$('#toBook80').onclick=()=>book80();
   $('#stAd').onclick=()=>go('scenes');$('#allStudy').onclick=()=>startRound();
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
 }
@@ -2039,11 +2049,9 @@ function homeLink80(){
  return '<button class="hubLaunch80" data-center80><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ecfff6" stroke="#edbd67" stroke-width="4"/><path fill="#99dfd2" d="M32 6l5 21 21 5-21 5-5 21-5-21-21-5 21-5Z"/><path d="M49 13L37 38 14 50l12-24Z" fill="#0a5562"/><path d="M49 13L37 38 26 26Z" fill="#ed8642"/><circle cx="32" cy="32" r="4" fill="white"/></svg><span><b>مركز التفوّق</b><small>رحلتي · أخطائي · استعدادي · التحديات</small></span><i>←</i></button>'
 }
 let pulse80=0,tick80=0,working80=0,last80=0;
-function leave80(){
- stopDuel80();clearInterval(pulse80);pulse80=0
-}
+function leave80(){stopDuel80()}
 function welcome80(){
- clearInterval(pulse80);duelPulse80();pulse80=setInterval(()=>{if(!$('#duelInvite80')){clearInterval(pulse80);return}duelPulse80()},10000)
+ clearInterval(pulse80);duelPulse80();pulse80=setInterval(duelPulse80,6000)
 }
 function measure80(){
  clearInterval(tick80);working80=0;last80=performance.now();
@@ -2084,7 +2092,7 @@ async function hub80(){
  const tiles=[['📓','دفتر أخطائي','مراجعات متباعدة وشرح الحل','#fff1d8',()=>book80()],['🎯','استعدادي للنهائي','تغطية المنهج وخطة المراجعة','#dcf6ec',()=>readiness80()],['🏝️','رحلة التفوّق','اجتز الجزر واكتشف كنوزك','#ddf1ff',()=>journey80()],['⚔️','تحدّي زميل','٥ أسئلة في دقيقتين','#ffebdf',()=>duel80()],['🔐','تقرير وليّ الأمر','مشاركة خاصة لمدة ٧ أيام','#eeeaff',()=>guardian80()]];
  root.innerHTML='<div id="duelInvite80"></div><div class="h80head"><div><small>الصف '+esc(GR[ME.grade])+' · الفصل الأول</small><strong>خطوتك التالية</strong><small id="h80line">اختر تدريبًا من مساراتك</small></div><button class="h80mini" id="h80start">ابدأ</button></div><div class="h80tiles">'+tiles.map(([icon,t,d,bg],i)=>'<button data-tile80="'+i+'"><em style="--tint:'+bg+'">'+icon+'</em><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div><div id="h80badges"></div>';
  root.querySelectorAll('[data-tile80]').forEach(b=>b.onclick=()=>{leave80();tiles[+b.dataset.tile80][4]()});
- $('#h80start').onclick=()=>readiness80();welcome80();
+ $('#h80start').onclick=()=>readiness80();
  try{const h=await rpc('ufuq_ex_hub80');if(!root.isConnected)return;
  const least=h.subjects.slice().sort((a,b)=>(a.readiness??-1)-(b.readiness??-1))[0];
  $('#h80line').textContent=h.due?'حان موعد مراجعة '+ar(h.due)+' من أخطائك':'جرّب تدريبًا في '+least.name;
@@ -2454,27 +2462,120 @@ async function startIsland80(subject,unitIndex){
 
 /* Direct, opt-in matches. The server owns the timer and grants each result once. */
 let activeDuel80=null,pulseDuel80=false;
+let duelInviteDismissed80='',duelInviteRestore80=null;
+let duelNoticeVersion80=0;
+function trackSentInvite80(d,user){
+ const key='sent-duel-'+user;
+ if(d.phase==='invite'&&d.host){
+  if(LS.get(key,null)!==d.id)LS.set(key,d.id)
+ }else if(d.id&&LS.get(key,null)===d.id){
+  LS.set(key,null);
+  if(d.phase==='declined')toast('رُفضت دعوتك للتحدّي من '+(d.peer||'زميلك'),6500)
+ }
+}
+function closeDuelInvite80(remember=true){
+ const modal=document.getElementById('duInviteModal80');
+ if(!modal)return;
+ if(remember)duelInviteDismissed80=modal.dataset.key||'';
+ document.removeEventListener('keydown',duelInviteKeys80);
+ modal.remove();
+ const restore=duelInviteRestore80;duelInviteRestore80=null;
+ if(restore?.isConnected)restore.focus({preventScroll:true})
+}
+function duelInviteKeys80(e){
+ const modal=document.getElementById('duInviteModal80');if(!modal)return;
+ if(e.key==='Escape'){e.preventDefault();closeDuelInvite80();return}
+ if(e.key==='Tab'){
+  const items=[...modal.querySelectorAll('button:not([disabled])')],first=items[0],last=items.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
+ }
+}
+function showDuelInvite80(d){
+ const owner=CUR_EMAIL,key=d.id;
+ let notice=$('#duelNotice80');
+ if(duelInviteDismissed80===key){
+  closeDuelInvite80(false);
+  if(!notice){notice=document.createElement('button');notice.id='duelNotice80';notice.className='duNotice80';document.body.append(notice)}
+  notice.onclick=()=>{duelInviteDismissed80='';showDuelInvite80(d)};
+  notice.textContent='⚔️ دعوة تحدٍّ من '+(d.peer||'زميل')+' · عرض الدعوة';return
+ }
+ notice?.remove();
+ if($('#duInviteModal80')?.dataset.key===key)return;
+ closeDuelInvite80(false);duelInviteRestore80=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ const modal=document.createElement('div');modal.id='duInviteModal80';modal.className='duInviteShade80';modal.dataset.key=key;modal.setAttribute('role','presentation');
+ const card=document.createElement('section');card.className='duInviteCard80';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','duInviteTitle80');
+ const icon=document.createElement('div');icon.className='duInviteIcon80';icon.setAttribute('aria-hidden','true');icon.textContent='⚔️';
+ const title=document.createElement('h2');title.id='duInviteTitle80';title.textContent='دعوة تحدٍّ جديدة';
+ const desc=document.createElement('p');desc.append('دعوة من');
+ const name=document.createElement('strong');name.className='duInviteName80';name.textContent=d.peer||'زميل';
+ desc.append(name,'٥ أسئلة مشتركة · دقيقتان');
+ const actions=document.createElement('div');actions.className='duInviteActions80';
+ const accept=document.createElement('button');accept.type='button';accept.className='btn';accept.textContent='قبول الدعوة';
+ accept.onclick=()=>{
+  if(owner!==CUR_EMAIL)return;
+  closeDuelInvite80(false);closeFull();duel80(key)
+ };
+ const later=document.createElement('button');later.type='button';later.className='btn ghost';later.textContent='حفظ الدعوة';
+ later.onclick=()=>{closeDuelInvite80();showDuelInvite80(d)};
+ const decline=document.createElement('button');decline.type='button';decline.className='btn ghost';decline.textContent='رفض الدعوة';
+ const status=document.createElement('small');status.setAttribute('role','status');
+ decline.onclick=async()=>{
+  if(owner!==CUR_EMAIL||decline.disabled)return;
+  for(const button of actions.children)button.disabled=true;
+  status.textContent='جارٍ إرسال الرفض…';
+  ++duelNoticeVersion80;
+  try{
+   const reply=await rpc('ufuq_ex_duel80',{p_op:'decline',p_match:key});
+   if(owner!==CUR_EMAIL)return;
+   ++duelNoticeVersion80;
+   if(modal.isConnected)closeDuelInvite80(false);
+   toast(reply.phase==='declined'?'تم رفض الدعوة':'لم تعد الدعوة متاحة')
+  }catch{
+   status.textContent='تعذّر إرسال الرفض. حاول مرة أخرى.';
+   for(const button of actions.children)button.disabled=false
+  }
+ };
+ actions.append(accept,later,decline);card.append(icon,title,desc,actions,status);modal.append(card);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeDuelInvite80()});document.body.append(modal);document.addEventListener('keydown',duelInviteKeys80);accept.focus({preventScroll:true})
+}
 function stopDuel80(){
  const old=activeDuel80;activeDuel80=null;
  if(old){clearTimeout(old.poll);clearInterval(old.clock);old.abort?.abort();stopSpeak()}
- document.getElementById('duelNotice80')?.remove()
 }
 async function duelPulse80(){
  if(activeDuel80||pulseDuel80||document.hidden||!ME?.active||!CUR_EMAIL)return;
- const anchor=$('#duelInvite80')||$('#presence');
- if(!anchor)return;
- const user=CUR_EMAIL;
+ const user=CUR_EMAIL,version=duelNoticeVersion80;
  pulseDuel80=true;
  try{
- const d=await rpc('ufuq_ex_duel80',{p_op:'pulse'});
- if(user!==CUR_EMAIL||!anchor.isConnected||activeDuel80||document.hidden)return;
+ const pending=LS.get('sent-duel-'+user,null);
+ const current=()=>user===CUR_EMAIL&&version===duelNoticeVersion80&&!activeDuel80&&!document.hidden&&ME?.active;
+ let d;
+ if(pending){
+  try{
+   const sent=await rpc('ufuq_ex_duel80',{p_op:'poll',p_match:pending});
+   if(!current())return;
+   trackSentInvite80(sent,user);
+   if(['invite','play','load'].includes(sent.phase))d=sent
+  }catch(e){
+   if(!current())return;
+   if(e?.message==='no_duel')LS.set('sent-duel-'+user,null)
+  }
+ }
+ if(!current())return;
+ if(!d)d=await rpc('ufuq_ex_duel80',{p_op:'pulse'});
+ if(!current())return;
+ trackSentInvite80(d,user);
  let box=$('#duelNotice80');
- if(d.phase==='room'){box?.remove();return}
- if(!box){box=document.createElement('button');box.id='duelNotice80';box.className='duNotice80';box.onclick=()=>duel80();anchor.before(box)}
- box.textContent='⚔️ '+(d.phase==='invite'&&!d.host?'دعوة تحدٍّ من '+(d.peer||'زميل')+' · عرض الدعوة':'لديك تحدٍّ جارٍ · متابعة')
+ if(d.phase==='room'){box?.remove();closeDuelInvite80(false);duelInviteDismissed80='';return}
+ if(d.phase==='invite'&&!d.host){showDuelInvite80(d);return}
+ closeDuelInvite80(false);
+ if(!box){box=document.createElement('button');box.id='duelNotice80';box.className='duNotice80';document.body.append(box)}
+ box.onclick=()=>{closeFull();duel80()};box.textContent='⚔️ لديك تحدٍّ جارٍ · متابعة'
  }catch{}finally{pulseDuel80=false}
 }
-async function duel80(){
+async function duel80(invitationId=null){
+ ++duelNoticeVersion80;closeDuelInvite80(false);$('#duelNotice80')?.remove();
  stopDuel80();stopSpeak();stopPoll();stopVid();stopScene();$('#newsToast')?.remove();
  const token=++roundToken,user=CUR_EMAIL,session=activeDuel80={};
  const live=()=>activeDuel80===session&&roundToken===token&&CUR_EMAIL===user;
@@ -2521,6 +2622,7 @@ async function duel80(){
   return
  }
  lastView=version;stopSpeak();
+ if(d.phase!=='invite'||d.host){closeDuelInvite80(false);$('#duelNotice80')?.remove()}
  const head='<div class="duScore80"><div>'+face('أ','duMe80')+'<b>أنت</b><small>'+ar(d.n||0)+' / ٥</small></div><div><small>'+sub+'</small><strong id="duTime80" role="timer">'+timeText(seconds(until))+'</strong></div><div>'+face(d.peer,'')+'<b>'+peer+'</b><small id="duPeer80">'+ar(d.vs||0)+' / ٥</small></div></div>';
  if(d.phase==='room'){
  const explain='<div class="duIntro80"><span>⚔️</span><strong>اختر مادة وزميلًا</strong>'+info+'<p>الأسئلة من صفّ صاحب الدعوة. يفوز الأكثر إجابات صحيحة بـ١٠٠ نقطة إذا أجاب الطرفان. لا نقاط للتعادل.</p></div>';
@@ -2543,8 +2645,8 @@ async function duel80(){
  }
  if(d.phase==='invite'||d.phase==='load'){
  const waiting=d.phase==='load',invited=!waiting&&!d.host;
- box.innerHTML=head+'<div class="duCenter80"><div class="duBeacon80">⚔️</div><h3>'+(waiting?'استعداد الطرفين':invited?'دعوة من '+peer:'بانتظار قبول '+peer)+'</h3>'+info+'<p>'+(waiting?'سيبدأ العدّ التنازلي بعد تحميل الأسئلة لدى الطرفين.':'المادة المختارة · '+sub+' · الصف '+ar(d.grade))+'</p>'+(invited?'<button class="btn" id="duAccept80">قبول التحدّي</button>':'')+'<button class="btn ghost" id="duStop80">'+(invited?'رفض الدعوة':'إلغاء')+'</button></div>';
- if(invited)$('#duAccept80').onclick=()=>send('accept');
+ box.innerHTML=head+'<div class="duCenter80"><div class="duBeacon80">⚔️</div><h3>'+(waiting?'استعداد الطرفين':invited?'دعوة من '+peer:'بانتظار قبول '+peer)+'</h3>'+info+'<p>'+(waiting?'سيبدأ العدّ التنازلي بعد تحميل الأسئلة لدى الطرفين.':'المادة المختارة · '+sub+' · الصف '+ar(d.grade))+'</p>'+(invited?'<button class="btn" id="duAccept80">قبول الدعوة</button>':'')+'<button class="btn ghost" id="duStop80">'+(invited?'رفض الدعوة':'إلغاء')+'</button></div>';
+ if(invited){$('#duAccept80').onclick=()=>send('accept');showDuelInvite80(d)}
  $('#duStop80').onclick=()=>send(invited?'decline':'cancel');
  return
  }
@@ -2575,7 +2677,7 @@ async function duel80(){
  if(lastResult!==d.id){lastResult=d.id;rpc('ufuq_ex_me').then(x=>{if(x&&user===CUR_EMAIL)ME=x}).catch(()=>{})}
  return
  }
- box.innerHTML='<div class="duCenter80"><h3>'+({declined:'رُفضت الدعوة',expired:'انتهت مهلة الانتظار',cancelled:'أُلغي التحدّي'}[d.phase]||'انتهت المواجهة')+'</h3><button class="btn" id="duAgain80">عودة إلى التحديات</button></div>';
+ box.innerHTML='<div class="duCenter80"><h3>'+({declined:d.host?'رُفضت دعوتك للتحدّي من '+peer:'تم رفض الدعوة',expired:'انتهت مهلة الانتظار',cancelled:'أُلغي التحدّي'}[d.phase]||'انتهت المواجهة')+'</h3><button class="btn" id="duAgain80">عودة إلى التحديات</button></div>';
  $('#duAgain80').onclick=back
  }
  async function send(op,extra={}){
@@ -2593,7 +2695,9 @@ async function duel80(){
  }
  if(!live())return;
  const d=await rpc('ufuq_ex_duel80',{p_op:op,...(state?.id?{p_match:state.id}:{}),...extra});
+ if(user===CUR_EMAIL&&op==='invite')trackSentInvite80(d,user);
  if(!live())return;
+ trackSentInvite80(d,user);
  state=d;until=performance.now()+(+d.left_ms||0);starts=performance.now()+(+d.delay_ms||0);
  if(d.scene&&loaded!==d.scene){
   box.innerHTML='<div class="duEmpty80">جارٍ تحميل الأسئلة…</div>';lastView='';
@@ -2610,7 +2714,7 @@ async function duel80(){
  const messages={duel_busy:'أحد الطرفين في تحدٍّ آخر.',peer_offline:'زميلك غير متاح حاليًا.',duel_wait:'انتظر دقيقة قبل إرسال دعوة أخرى.',duel_subject:'تعذّر اختيار المادة.',not_active:'راجع حالة الاشتراك.',duel_data:'تعذّر تحميل الأسئلة.',no_duel:'انتهت هذه الدعوة.',duel_order:'نحدّث توقيت التحدّي.'};
  error.textContent=messages[e?.message]||'تعذّر تأكيد الحالة. سنعيد المحاولة تلقائيًا.';
  reload=true;
- if(e?.message==='no_duel')state=null;
+ if(e?.message==='no_duel'){state=null;if(extra.p_match===LS.get('sent-duel-'+user,null))LS.set('sent-duel-'+user,null)}
  if(e?.message!=='not_active')later(3000)
  }finally{
  lock=false;
@@ -2620,7 +2724,11 @@ async function duel80(){
  if(q&&live()&&state?.id===q.id&&state.phase==='play'&&state.n===q.n&&seconds(until)>0)send('answer',{p_index:q.n,p_choice:q.choice})
  }
  }
- session.clock=setInterval(timer,250);await send('room')
+ session.clock=setInterval(timer,250);
+ const pending=LS.get('sent-duel-'+user,null);
+ if(invitationId)await send('accept',{p_match:invitationId});
+ else if(pending)await send('poll',{p_match:pending});
+ else await send('room')
 }
 
 
