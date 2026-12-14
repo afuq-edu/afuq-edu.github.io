@@ -200,7 +200,7 @@ audio{width:100%;margin-top:8px}
 .steps{background:#fff;border-radius:16px;padding:12px 14px;margin:12px 0;line-height:1.9;font-size:15.5px}
 .vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:10px}
 .vbox iframe,.vbox>div{position:absolute;inset:0;width:100%;height:100%;border:0}
-.stage{position:relative;width:100%;aspect-ratio:1672/941;border-radius:16px;overflow:hidden;background:#f3e6e6 url(img/class.webp) center/cover;container-type:inline-size;margin-bottom:10px;box-shadow:0 4px 14px rgba(12,60,72,.12)}
+.stage{position:relative;width:100%;aspect-ratio:1672/941;border-radius:16px;overflow:hidden;background:#f3e6e6 url(img/class-hamdan.jpg) center/cover;container-type:inline-size;margin-bottom:10px;box-shadow:0 4px 14px rgba(12,60,72,.12)}
 .stage .board{position:absolute;left:22.4%;top:6%;width:55.6%;height:40%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.2cqw 2cqw;overflow:hidden}
 .stage .bwho{font-weight:900;font-size:2.5cqw;margin-bottom:.6cqw;padding:.2cqw 1.4cqw;border-radius:2cqw;color:#fff}
 .stage .btx{font-family:inherit;font-weight:800;color:#1d2b4a;line-height:1.55;font-size:3cqw}
@@ -1519,15 +1519,23 @@ async function subjectScenesHTML(g,s){
  return '<div class="vnote">'+SNOTE+'</div>'+studioList(idx[g].find(x=>x.s===s),S[g+'/'+s]||[],done)
 }
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
-const fatimaVoice=/fatima|فاطمة/i;
-function studioVoice(lang){
+const classroomVoices={
+ T:[/hamdan|حمدان/i,/ryan|رايان/i],
+ F:[/fatima|فاطمة/i,/sonia|سونيا/i],
+ H:[/abdullah|عبد الله|عبدالله/i,/guy/i],
+ M:[/hamed|حامد/i,/guy/i]
+};
+function studioVoice(lang,speaker='T'){
  const list=window.speechSynthesis?.getVoices?.()||[];
+ const girl=speaker==='F'||speaker==='N';
+ const preferred=(girl?classroomVoices.F:classroomVoices[speaker]||classroomVoices.T)[lang==='ar'?0:1];
+ const alternatives=girl?/fatima|فاطمة|sana|salma|laila|hoda|zeina|mariam|sonia|libby|samantha|serena|noura/i:
+  /hamdan|حمدان|hamed|حامد|abdullah|عبدالله|majed|maajed|ماجد|maged|tarik|guy|ryan|daniel|david|alex/i;
  const rank=v=>{
   const name=v.name||'',locale=(v.lang||'').toLowerCase().replace(/_/g,'-');
-  const preferred=lang==='ar'?fatimaVoice:/sonia|سونيا/i;
-  const female=lang==='ar'?/sana|salma|laila|hoda|zeina|mariam/i:/libby|samantha|serena/i;
-  return (preferred.test(name)?180:0)+(/natural|premium|enhanced|neural/i.test(name)?40:0)+
-   (female.test(name)?30:0)+(locale===(lang==='ar'?'ar-ae':'en-gb')?20:0)+(/google|microsoft/i.test(name)?5:0)
+  return (preferred.test(name)?250:0)+(alternatives.test(name)?100:0)+
+   (/natural|premium|enhanced|neural/i.test(name)?40:0)+
+   (locale===(lang==='ar'?'ar-ae':'en-gb')?20:0)+(/google|microsoft/i.test(name)?5:0)
  };
  return (list.length?list:voices).filter(v=>v.lang?.toLowerCase().split(/[-_]/)[0]===lang).sort((a,b)=>rank(b)-rank(a))
 }
@@ -1566,11 +1574,11 @@ async function teacherTrack(key,lines){
  try{
   const file=encodeURIComponent(key);
   const url=teacherAudioRoot+'v87/'+file;
-  // The new timing file and its Fatima narration are published in the same batch.
+  // The new timing file and its Hamdan classroom dialogue are published in the same batch.
   // Give the updated audio a distinct cache key on devices with older recordings.
-  const timing=await fetch(teacherAudioRoot+'v94/'+file+'.json',{signal:controller.signal}).catch(()=>null);
-  const fatima=!!timing?.ok;
-  const response=fatima?timing:await fetch(url+'.json',{signal:controller.signal});
+  const timing=await fetch(teacherAudioRoot+'v95/'+file+'.json',{signal:controller.signal}).catch(()=>null);
+  const hamdan=!!timing?.ok;
+  const response=hamdan?timing:await fetch(url+'.json',{signal:controller.signal});
   if(!response.ok)return null;
   const t=await response.json();let previous=-1;
   if(!Array.isArray(t)||t.length!==lines.length)return null;
@@ -1581,10 +1589,10 @@ async function teacherTrack(key,lines){
     if(!Number.isFinite(n)||n<0||n<=previous)return null;previous=n
    }
   }
-  return {url:url+'.m4a'+(fatima?'?voice=fatima94':''),t,bilingual:true,fatima}
+  return {url:url+'.m4a'+(hamdan?'?voice=hamdan95':''),t,bilingual:true,hamdan}
  }catch{return null}finally{clearTimeout(timeout)}
 }
-const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
+const CAST={T:{n:'المعلّم حمدان',c:'#0e7c7b',x:89,y:28},H:{n:'عبدالله',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
 function classroomPlayer(data,url){
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
  if(!data||!AudioEngine)return new Audio();
@@ -1670,7 +1678,7 @@ async function playScene(g,s,key){
 
  try{
  if(key==='6-science-1'){
- const original=await (await fetch('data/scenes/6-science-0.json')).json();
+ const original=await (await fetch('data/scenes/6-science-0.json?v=95')).json();
  if(original.lines?.length&&original.audio){
  const lines=original.lines;
  track={url:original.audio,t:lines.flatMap(([who],n)=>n%2?[]:[n+1<lines.length?[original.t[n][0],original.t[n+1][0]]:original.t[n][0]]),cast:lines.filter((_,n)=>n%2).map(z=>z[0])};
@@ -1814,7 +1822,7 @@ async function playScene(g,s,key){
  }
  function start(){
  if(!live()||waiting||document.hidden)return;
- pause();spokenBy=review&&castData[i]?.audio?castData[i].who:null;render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt);
+ pause();spokenBy=review?(track?.cast?.[i]||castData[i]?.who||'F'):'T';render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt);
  stage.classList.add('speaking');play.textContent='Ⅱ إيقاف';status.textContent='';
  const active=()=>live()&&id===serial;
  function finish(){
@@ -1827,7 +1835,13 @@ async function playScene(g,s,key){
  if(!active())return;
  pause();play.textContent='▶ تشغيل الصوت';status.textContent='اضغط لتشغيل الصوت ومتابعة الشرح.'
  }
- if(review&&castData[i]?.audio&&!(segments.some(x=>x[1]==='en')&&segments.some(x=>x[1]==='ar'))){
+ const hasDeviceSpeech=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+ const preferred=(spokenBy==='N'?classroomVoices.F:classroomVoices[spokenBy]||classroomVoices.T);
+ const useRoleVoice=!track?.hamdan&&segments.length&&segments.every(([,lang])=>
+  preferred[lang==='ar'?0:1].test(studioVoice(lang,spokenBy)[0]?.name||''));
+ const preferDevice=hasDeviceSpeech&&(useRoleVoice||(!review&&!track?.bilingual&&
+  (segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)))));
+ if(review&&!preferDevice&&(!track?.hamdan||deviceNarration)&&castData[i]?.audio&&!(segments.some(x=>x[1]==='en')&&segments.some(x=>x[1]==='ar'))){
  const clip82=castData[i];
  const fallback=()=>{if(!active())return;delete clip82.audio;start()};
  try{
@@ -1836,11 +1850,6 @@ async function playScene(g,s,key){
  student.onerror=fallback;student.onended=finish;guard=setTimeout(fallback,10000);Promise.resolve(student.play()).catch(fallback);return
  }catch{fallback();return}
  }
- const hasDeviceSpeech=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
- const useFatima=!track?.fatima&&fatimaVoice.test(studioVoice('ar')[0]?.name||'')&&
-  segments.some(x=>x[1]==='ar')&&(!segments.some(x=>x[1]==='en')||studioVoice('en').length>0);
- const preferDevice=!review&&hasDeviceSpeech&&(useFatima||
-  (!track?.bilingual&&(segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)))));
  if(recording&&!deviceNarration&&!preferDevice){
  const switchToDevice=()=>{
   if(!active())return;
@@ -1872,7 +1881,7 @@ async function playScene(g,s,key){
  function say(){
  if(!active())return;
  if(n===segments.length){if(!actual){audioFailure();return}timer=setTimeout(finish,650);return}
- const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang);
+ const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang,spokenBy);
  const pick=opts[0];
  v.lang=pick?.lang||(lang==='ar'?'ar-AE':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
  let ended=false;
@@ -1900,7 +1909,7 @@ async function playScene(g,s,key){
  const [q,opts]=d.q[j];scrollTo(0,0);
  area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
  $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;i=0;review=false;LS.set(save,0);start()};
- $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha|fatima|فاطمة/i.test(v.name)))$('#stRead').click();
+ $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|hamdan|حمدان/i.test(v.name)))$('#stRead').click();
  area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
  }
  async function submit(){
