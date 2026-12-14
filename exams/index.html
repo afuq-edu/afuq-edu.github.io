@@ -414,8 +414,14 @@ audio{width:100%;margin-top:8px}
 .subjectHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .subjectHeading h2{margin-block:0}
 .subjectHeading button{color:#08695f;background:transparent;font-size:14px;font-weight:800;padding:10px 4px}
+@property --pct{syntax:"<percentage>";inherits:false;initial-value:0%}
+@media(prefers-reduced-motion:no-preference){
+ .readySubject .h80ring,.readyHead .h80ring{animation:fillReadiness .75s ease-out}
+ @keyframes fillReadiness{from{--pct:0%}}
+}
+.readySubject .h80ring span{font-size:14px}
 .readyHead .h80ring{background:conic-gradient(var(--tone) var(--pct),#ffffff38 0);width:86px;height:86px}
-.readyHead .h80ring span{background:#10565a;width:71px;height:71px;font-size:22px}
+.readyHead .h80ring span{background:#10565a;width:71px;height:71px;font-size:16px}
 .readyHelp{color:#285869;padding-inline:5px;font-size:14px}
 .readyHelp p,.readyLessons p{margin:6px 0}
 .readySubject summary{display:block;list-style:none}
@@ -716,7 +722,7 @@ function speak(btn,segs,mp3){
     let st=false,k=0;
     const next=()=>{if(my!==SPQ)return;if(k>=segs.length){done();return}
       const g=segs[k++];const u=new SpeechSynthesisUtterance(g.t.replace(/[﴿﴾«»_]+/g,' '));
-      const v=g.teacher?studioVoice(g.l)[0]:pickVoice(g.l);u.lang=v?.lang||(g.l==='ar'?(g.teacher?'ar-SA':'ar-AE'):'en-GB');if(v)u.voice=v;u.rate=g.l==='ar'?.95:.9;
+      const v=g.teacher?studioVoice(g.l)[0]:pickVoice(g.l);u.lang=v?.lang||(g.l==='ar'?'ar-AE':'en-GB');if(v)u.voice=v;u.rate=g.l==='ar'?.95:.9;
       u.onstart=()=>{st=true};u.onend=()=>setTimeout(next,g.l==='ar'?120:120);u.onerror=()=>setTimeout(next,60);window._utt=u;
       speechSynthesis.speak(u)};
     const go=()=>{if(my!==SPQ)return;try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}next();
@@ -1513,14 +1519,15 @@ async function subjectScenesHTML(g,s){
  return '<div class="vnote">'+SNOTE+'</div>'+studioList(idx[g].find(x=>x.s===s),S[g+'/'+s]||[],done)
 }
 function bindScenes(){app.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>playScene(ME.grade,b.dataset.s,b.dataset.scn))}
+const fatimaVoice=/fatima|فاطمة/i;
 function studioVoice(lang){
  const list=window.speechSynthesis?.getVoices?.()||[];
  const rank=v=>{
   const name=v.name||'',locale=(v.lang||'').toLowerCase().replace(/_/g,'-');
-  const preferred=lang==='ar'?/zariyah|زري[ةّ]|زارية/i:/sonia|سونيا/i;
+  const preferred=lang==='ar'?fatimaVoice:/sonia|سونيا/i;
   const female=lang==='ar'?/sana|salma|laila|hoda|zeina|mariam/i:/libby|samantha|serena/i;
   return (preferred.test(name)?180:0)+(/natural|premium|enhanced|neural/i.test(name)?40:0)+
-   (female.test(name)?30:0)+(locale===(lang==='ar'?'ar-sa':'en-gb')?20:0)+(/google|microsoft/i.test(name)?5:0)
+   (female.test(name)?30:0)+(locale===(lang==='ar'?'ar-ae':'en-gb')?20:0)+(/google|microsoft/i.test(name)?5:0)
  };
  return (list.length?list:voices).filter(v=>v.lang?.toLowerCase().split(/[-_]/)[0]===lang).sort((a,b)=>rank(b)-rank(a))
 }
@@ -1553,12 +1560,17 @@ function studioSpeech(text){
   return pieces.filter(x=>/[\p{L}\p{N}]/u.test(x)).map(x=>[x.trim(),lang])
  })
 }
-const TEACHER_AUDIO87='/ufuq-scene-audio/v87/';
-async function teacherTrack87(key,lines){
+const teacherAudioRoot='/ufuq-scene-audio/';
+async function teacherTrack(key,lines){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5500);
  try{
-  const url=TEACHER_AUDIO87+encodeURIComponent(key);
-  const response=await fetch(url+'.json',{signal:controller.signal});
+  const file=encodeURIComponent(key);
+  const url=teacherAudioRoot+'v87/'+file;
+  // The new timing file and its Fatima narration are published in the same batch.
+  // Give the updated audio a distinct cache key on devices with older recordings.
+  const timing=await fetch(teacherAudioRoot+'v94/'+file+'.json',{signal:controller.signal}).catch(()=>null);
+  const fatima=!!timing?.ok;
+  const response=fatima?timing:await fetch(url+'.json',{signal:controller.signal});
   if(!response.ok)return null;
   const t=await response.json();let previous=-1;
   if(!Array.isArray(t)||t.length!==lines.length)return null;
@@ -1569,7 +1581,7 @@ async function teacherTrack87(key,lines){
     if(!Number.isFinite(n)||n<0||n<=previous)return null;previous=n
    }
   }
-  return {url:url+'.m4a',t,bilingual:true}
+  return {url:url+'.m4a'+(fatima?'?voice=fatima94':''),t,bilingual:true,fatima}
  }catch{return null}finally{clearTimeout(timeout)}
 }
 const CAST={T:{n:'المعلمة',c:'#0e7c7b',x:89,y:31},H:{n:'حمدان',c:'#2a6fdb',x:19.6,y:61},M:{n:'حامد',c:'#7a4fd6',x:30.6,y:54.5},F:{n:'فاطمة',c:'#d6457a',x:51,y:62},N:{n:'نورة',c:'#e07a1f',x:70.6,y:62.5}};
@@ -1665,7 +1677,7 @@ async function playScene(g,s,key){
  d.l=lines.flatMap(([who,text],n)=>n%2?[]:[['أعضاء الجسم',text+(lines[n+1]?' ⏎ '+lines[n+1][1]:'')]])
  }
  }
- const updated=await teacherTrack87(key,d.l);
+ const updated=await teacherTrack(key,d.l);
  if(updated){track={...track,...updated}}
  else if(!track){
  const meta=await (await fetch('data/narration/'+g+'-'+s+'.json?v=79')).json();
@@ -1825,8 +1837,10 @@ async function playScene(g,s,key){
  }catch{fallback();return}
  }
  const hasDeviceSpeech=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
- const preferDevice=!track?.bilingual&&!review&&hasDeviceSpeech&&
-  (segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)));
+ const useFatima=!track?.fatima&&fatimaVoice.test(studioVoice('ar')[0]?.name||'')&&
+  segments.some(x=>x[1]==='ar')&&(!segments.some(x=>x[1]==='en')||studioVoice('en').length>0);
+ const preferDevice=!review&&hasDeviceSpeech&&(useFatima||
+  (!track?.bilingual&&(segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)))));
  if(recording&&!deviceNarration&&!preferDevice){
  const switchToDevice=()=>{
   if(!active())return;
@@ -1860,7 +1874,7 @@ async function playScene(g,s,key){
  if(n===segments.length){if(!actual){audioFailure();return}timer=setTimeout(finish,650);return}
  const [part,lang]=segments[n++],v=new SpeechSynthesisUtterance(part),opts=studioVoice(lang);
  const pick=opts[0];
- v.lang=pick?.lang||(lang==='ar'?'ar-SA':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
+ v.lang=pick?.lang||(lang==='ar'?'ar-AE':'en-GB');if(pick)v.voice=pick;v.volume=1;v.rate=.94*speed;v.pitch=review?1.08:1;
  let ended=false;
  const complete=bad=>{if(!active()||ended)return;ended=true;clearTimeout(guard);if(bad){audioFailure()}else say()};
  v.onstart=()=>{if(active()&&!actual){actual=true;mark=performance.now();showBoard(txt,true)}if(active())status.textContent=''};v.onend=()=>complete(false);v.onerror=()=>complete(true);
@@ -1886,7 +1900,7 @@ async function playScene(g,s,key){
  const [q,opts]=d.q[j];scrollTo(0,0);
  area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
  $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;i=0;review=false;LS.set(save,0);start()};
- $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha/i.test(v.name)))$('#stRead').click();
+ $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|aysha|fatima|فاطمة/i.test(v.name)))$('#stRead').click();
  area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
  }
  async function submit(){
@@ -2344,11 +2358,16 @@ async function hub80(){
  $('#h80badges').innerHTML='<div class="h80tile"><b>إنجازاتي</b><div class="h80line"><span class="h80pill">🏝️ '+ar(h.islands)+' جزر مجتازة</span><span class="h80pill">'+(h.mastered?'🏅 متقن المراجعة':'📓 المراجعة')+' · '+ar(h.mastered)+' أسئلة متقنة</span></div><small>تحصل على وسام متقن المراجعة بعد تجاوز المراحل الثلاث لسؤال واحد.</small></div>'
  }catch{if(root.isConnected)$('#h80line').textContent='تعذّر تحديث ملخصك، اختر مسارًا للمحاولة.'}
 }
+function readinessRing(value,color){
+ const digits=value>0&&value<0.01||value>99.99&&value<100?3:2;
+ const label=value.toLocaleString('ar-EG',{maximumFractionDigits:digits})+'٪';
+ return `<span class="h80ring" style="--tone:${color};--pct:${value}%" role="meter" aria-label="نسبة الاستعداد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span>${label}</span></span>`
+}
 function readinessCard(subject,icon){
  const {name,readiness,scene_done,scene_total,answered,exercises,finished,lessons}=subject;
- const status=readiness==null?'بانتظار إكمال المادة':
-   readiness>=80?'استعداد مرتفع':readiness>=55?'استعداد متوسط':'تحتاج إلى تدريب';
- const color=readiness>=80?'#128663':readiness>=55?'#c17b10':'#cb6040';
+ const attempts=subject.correct+subject.wrong;
+ const accuracy=attempts?ar(Math.round(subject.correct*100/attempts))+'٪':'—';
+ const color=readiness>=80?'#128663':readiness>=55?'#c17b10':'#3277ab';
  function progress(title,done,total){
   return `<span>${title} <b>${ar(done)} من ${ar(total)}</b>
    <span class="h80bar"><i style="width:${total?100*done/total:0}%"></i></span>
@@ -2358,8 +2377,8 @@ function readinessCard(subject,icon){
  return `<details class="h80tile readySubject">
   <summary>
    <span class="h80top">
-    <span class="readyName"><b>${esc(icon)} ${esc(name)}</b><small>${status}</small></span>
-    ${readiness==null?'':'<span class="h80ring" style="--tone:'+color+';--pct:'+readiness+'%"><span>'+ar(readiness)+'٪</span></span>'}
+    <span class="readyName"><b>${esc(icon)} ${esc(name)}</b><small>دقّة الإجابات · ${accuracy}</small></span>
+    ${readinessRing(readiness,color)}
    </span>
    <span class="readyMetrics">
     ${progress('المشاهد واختباراتها',scene_done,scene_total)}
@@ -2426,22 +2445,20 @@ async function readiness80(back=hub80){
  try{
   const [h,index]=await Promise.all([rpc('ufuq_ex_hub80'),getIndex()]);
   if(!root.isConnected)return;
-  const subjects=h.subjects.slice().sort((a,b)=>(a.readiness??101)-(b.readiness??101));
-  const measured=subjects.filter(v=>v.readiness!=null);
-  const allDone=subjects.length>0&&measured.length===subjects.length;
-  const average=allDone?Math.floor(measured.reduce((sum,v)=>sum+v.readiness,0)/subjects.length):null;
+  const subjects=h.subjects.slice().sort((a,b)=>a.readiness-b.readiness);
+  const completed=subjects.filter(v=>v.readiness===100).length;
+  const average=subjects.length?Number((subjects.reduce((sum,v)=>sum+v.readiness,0)/subjects.length).toFixed(5)):0;
   const icons=new Map(index[ME.grade].map(s=>[s.s,s.icon]));
   root.innerHTML=`<div class="h80head readyHead">
-   <div><strong>${average==null?'تقدّمك في المنهج':'متوسط الاستعداد'}</strong>
-    <small>المواد المكتملة · ${ar(measured.length)} من ${ar(subjects.length)}</small>
-    ${allDone?'':'<small>لتظهر نسبة استعدادك للمادة، أكمل كل مشاهدها واختباراتها وحلّ جميع تمارين البنك في كل درس.</small>'}
+   <div><strong>متوسط الاستعداد</strong>
+    <small>المواد المكتملة · ${ar(completed)} من ${ar(subjects.length)}</small>
+    <small>تزداد النسبة مع كل مشهد تكمله باختباره وكل تمرين جديد تحلّه.</small>
    </div>
-   ${average==null?'':'<span class="h80ring" style="--tone:#ffd581;--pct:'+average+'%"><span>'+ar(average)+'٪</span></span>'}
+   ${readinessRing(average,'#ffd581')}
   </div>
   <details class="readyHelp"><summary>كيف يُحسب المؤشر؟</summary>
-   <p>يكتمل المشهد بعد مشاهدته والإجابة عن أسئلة اختباره الخمسة. ويكتمل درس البنك بعد الإجابة عن جميع تمارينه المتاحة. تكرار السؤال يُحسب مرة واحدة.</p>
-   <p>بعد إكمال المادة، تقيس النسبة دقّة آخر إجابة لكل سؤال في التمارين واختبارات المشاهد والامتحانات التي حللتها. تظهر ١٠٠٪ عند صحّة جميع الإجابات.</p>
-   <p>يظهر المتوسط العام بعد إكمال جميع المواد، ولكل مادة الوزن نفسه.</p>
+   <p>نصف النسبة للمشاهد التي أكملتها مع اختباراتها، والنصف الآخر للتمارين التي أجبت عنها من مجموع تمارين البنك في المادة. يُحسب كل مشهد وكل تمرين مرة واحدة.</p>
+   <p>دقّة الإجابات تبيّن نسبة الإجابات الصحيحة من آخر إجابة لكل سؤال، وتشمل أسئلة الامتحانات. تُحسب كل مادة بالوزن نفسه في المتوسط العام.</p>
   </details>
   ${subjects.map(v=>readinessCard(v,icons.get(v.s)||'📚')).join('')}`;
   root.querySelectorAll('.readySubject').forEach((card,i)=>{

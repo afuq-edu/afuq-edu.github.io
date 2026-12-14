@@ -1,11 +1,11 @@
-const C='afq-exams-v93';
+const C='afq-exams-v94';
 const CORE=['./','index.html','supabase.js','manifest.webmanifest','icon-192.png','img/hero.webp','img/map.webp','img/boyPortrait.webp','img/girlPortrait.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('k.bin'))return;
-  if(u.pathname.startsWith('/ufuq-scene-audio/v87/')&&!e.request.headers.has('Range')){
+  if(u.pathname.startsWith('/ufuq-scene-audio/')&&!e.request.headers.has('Range')){
     e.respondWith((async()=>{
       const cache=await caches.open(C),cached=await cache.match(e.request);
       if(cached)return cached;
