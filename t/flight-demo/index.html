@@ -1,0 +1,159 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>سرب الحرية | أفق التعليمية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{height:100dvh;margin:0;font:bold 18px/1.5 Tahoma,Arial,sans-serif;color:white;background:linear-gradient(#3286d4,#9ceef6 41%,#ffe0a2 62%,#36bcba);overflow:hidden;user-select:none}main,canvas{position:fixed;inset:0;width:100%;height:100%}main{pointer-events:none}button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;border:none;border-radius:22px;padding:11px 18px;background:#16335be8;box-shadow:0 5px #0a2549,inset 0 2px #ffffff45;touch-action:manipulation}button:active{transform:translateY(4px)}button:focus-visible{outline:4px solid white}button:disabled{opacity:.55}nav{display:flex;align-items:center;gap:10px;padding:14px;position:relative;z-index:4}nav button{font-size:15px;padding:9px 13px}#sound{margin-inline-start:auto}.center{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:min(96%,740px)}#title{top:10%;text-shadow:0 3px 3px #0c3c77}h1{font-size:clamp(52px,min(10vw,11vh),108px);margin:0;line-height:1.34;color:#fffdee;-webkit-text-stroke:2px #103568;text-shadow:0 5px #23467d,0 9px #0a2a5e,0 12px 20px #18427660}h1 span{color:#ffda46}small{display:block;font-size:16px}#title b{display:inline-block;background:#196297;padding:4px 22px;border-radius:50px;border:2px solid #ffffff64;font-size:16px}#bottom{bottom:6%;display:grid;justify-items:center;gap:15px}.gold{background:linear-gradient(#fff497,#ffbf24 70%);color:#562706;border:3px solid #fff1a8;box-shadow:0 6px #cf641f,0 10px 0 #743426aa,0 14px 25px #102e5880;font-size:24px;min-width:230px}.pill{display:inline-block;background:#102d51ec;border-radius:20px;padding:10px 17px;font-size:clamp(14px,2.3vw,18px)}#mission{top:11%}#question{background:#fffcf2;color:#142952;box-shadow:0 6px #87c1e5,0 10px 20px #21386640;border:3px solid white;border-radius:23px;margin:10px auto;padding:10px;font-size:clamp(20px,3.3vw,32px);max-width:620px}#targets{position:absolute;inset:0;direction:ltr}#targets button{position:absolute;transform:translate(-50%,-50%);width:clamp(100px,35vw,214px);padding:10px 3px;direction:rtl;font-size:clamp(16px,3vw,25px);background:#fffdf4;color:#173465;border:3px solid #fdb535;box-shadow:0 5px #a45122,0 9px 20px #082b5577}#targets .wrong{background:#ffccc2;border-color:#ce4438}#targets .yes{background:#adffd4;border-color:#1aba88}#tip{bottom:5%;width:max-content;max-width:95%}#hud{font-size:15px;text-shadow:0 2px #173465}#panel{top:50%;background:#122f55f5;transform:translate(-50%,-50%);border-radius:30px;border:3px solid #ffffff66;padding:24px;width:min(94%,520px);pointer-events:auto;max-height:94%;overflow:auto}#panel button{margin:10px 4px}#panel h2{margin:0;color:#ffdc56}#panel p{margin:14px 0}#pad{position:absolute;bottom:15%;left:5%;width:90%;display:flex;justify-content:space-between;direction:ltr}#pad button{font-size:32px;padding:4px 24px} [hidden]{display:none!important}
+@media(max-height:550px){#title{top:2%}#bottom{bottom:3%;gap:7px}button,.gold{font-size:16px;padding:5px 13px}#mission{top:1%;width:60%}#question{font-size:17px;padding:4px;margin:3px auto}.pill{padding:4px 10px}nav{padding:6px}#hud{position:absolute;right:10px;top:58px;font-size:12px}#title small{display:none}#tip{bottom:2%}}
+#hud:not(:empty){background:#173456da;border-radius:20px;padding:5px 10px}#pad button{pointer-events:auto}
+@media(max-height:550px){#pad{bottom:5%}#tip{max-width:59%}#title b{display:none}}
+</style>
+<main><nav><button id="pause" hidden>Ⅱ توقّف</button><span id="hud"></span><button id="sound" aria-label="الصوت">♫ الصوت</button></nav>
+<div class="center" id="title"><b>أفق التعليمية ✦ الصف الثالث</b><h1>سِرْبُ <span>الحُرِّيَّة</span></h1><small>مغامرة الحمامة المطوّقة</small></div>
+<div class="center" id="bottom"><button class="gold" id="solo" disabled>جارٍ التحميل…</button><button id="duo" disabled>تحدّي فريقين</button></div>
+<div class="center" id="mission" hidden><div class="pill" id="stage"></div><div id="question" aria-live="polite"></div></div>
+<div id="targets"></div><div id="pad" hidden><button aria-label="يسار">←</button><button aria-label="يمين">→</button></div>
+<div class="center pill" id="tip" hidden role="status"></div><div id="panel" class="center" hidden></div></main>
+<script>window.onerror=()=>{document.getElementById('bottom').innerHTML='<div class="pill">تعذّر تشغيل المشهد. جرّب متصفحًا يدعم WebGL.</div>'}</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O"></script>
+<script>
+const T=THREE,$=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.1,130),r=new T.WebGLRenderer({alpha:true,antialias:true});
+document.body.prepend(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.5));scene.fog=new T.FogExp2(0xb6edea,.022);
+const mat={},geo={};
+function group(p,x=0,y=0,z=0){let o=new T.Group();p.add(o);o.position.set(x,y,z);return o}
+function obj(p,g,c,x,y,z,a=1,b=a,d=a){let o=new T.Mesh(g,mat[c]??=new T.MeshStandardMaterial({color:c,roughness:.68}));o.position.set(x,y,z);o.scale.set(a,b,d);p.add(o);return o}
+const ball=new T.SphereGeometry(1,24,16),rock=new T.DodecahedronGeometry(1),cone=new T.ConeGeometry(1,1,8),box=new T.BoxGeometry(),ring=new T.TorusGeometry(1,.095,10,48);
+const oval=(p,c,...v)=>obj(p,ball,c,...v);
+scene.add(new T.HemisphereLight(0xfffaff,0xb3c4ff,1.95));let sun=new T.DirectionalLight(0xffe2a6,2.2);sun.position.set(-6,10,4);scene.add(sun);
+let rim=new T.DirectionalLight(0xacefff,1.5);rim.position.set(4,4,-5);scene.add(rim);
+let seed=700;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const birds=[];
+function dove(size){
+ let p=group(scene),w=[];p.scale.setScalar(size);
+ oval(p,0xe4eaff,0,0,0,.76,.75,1.08);
+ oval(p,0x355895,0,.5,.38,.72,.27,.705);
+ oval(p,0x29aba3,0,.62,.4,.71,.21,.69);
+ oval(p,0xfffdf6,0,1,.46,.8,.783,.79);
+ for(let s of [-1,1]){
+ let eye=oval(p,0x182343,s*.416,1.09,1.105,.14,.193,.115);
+ oval(p,0xffffff,s*.416-.022,1.166,1.194,.047);
+ oval(p,0xff9a91,s*.577,.855,.97,.108,.053,.062);
+ let f=group(p,s*.54,.14,-.03);w.push(f);
+ oval(f,0xf9fdff,s*.53,0,0,.75,.24,.68);
+ for(let j=0;j<5;j++){let feather=oval(f,j%2?0xe6eeff:0xffffff,s*(1.17-j*.115),0,.34-j*.29,.87-j*.034,.147,.21);feather.rotation.y=-s*(.18+j*.12)}
+ oval(p,0xff8920,s*.26,-.61,-.4,.16,.1,.28);
+ }
+ for(let j=-1;j<=1;j++)oval(p,0xdce9ff,j*.24,.05,-1.14,.23,.13,.65).rotation.y=-j*.28;
+ obj(p,cone,0xff9120,0,.92,1.334,.214,.43,.164).rotation.x=Math.PI/2;
+ for(let j=0;j<3;j++)oval(p,0xffffff,.08*j,1.68,.22-j*.12,.119,.25,.16).rotation.x=-.89;
+ birds.push({p,w});return p
+}
+const hero=dove(1),mates=[dove(.44),dove(.44),dove(.4),dove(.4)];
+const world=group(scene),pieces=[];
+obj(scene,box,0x16bed0,0,-3.6,-30,145,.25,120);
+for(let i=0;i<22;i++){
+ let s=i%2?1:-1,x=s*(10+rand()*25),y=rand()*8;
+ obj(scene,cone,0x688cb3,x,-4,-36-rand()*24,14,21+y,14);
+ obj(scene,cone,0xf0fbff,x,4.55+y*.39,-36-i,3,4,3).visible=false;
+}
+for(let i=0;i<15;i++){
+ let cloud=group(scene,(i%2?1:-1)*(4+rand()*32),4+rand()*10,-14-rand()*29);
+ for(let j=-1;j<=1;j++)oval(cloud,0xffffff,j*2.2,0,0,2.8,j?1.1:2.1,2)
+}
+for(let i=0;i<14;i++){
+ let tile=group(world,0,0,8-i*6);pieces.push(tile);
+ for(let s of [-1,1]){
+ let x=s*(7.6+rand()*3),y=rand()*3-2.6;
+ obj(tile,rock,0x886b72,x,y-4,0,5,5,5);
+ obj(tile,rock,i%2?0x71ca58:0x8dd353,x,y-.2,0,5.22,1.93,5.2);
+ for(let j=0;j<3;j++){
+ let tree=group(tile,x+s*(rand()*4-1),y+1.22,rand()*4-2);tree.scale.setScalar(.55+rand()*.75);
+ obj(tree,box,0x824338,0,.3,0,.38,1.9,.38);
+ for(let k=0;k<3;k++)obj(tree,cone,[0x097966,0x14a46e,0x54c95d][k],0,1.5+k*.87,0,1.48-k*.26,2.5,1.48-k*.26)
+ }
+ if(i%3===0){obj(tile,box,0x57eafd,x-s*4.53,y-1.5,0,.85,4.7,1.25);for(let j=0;j<4;j++)obj(tile,rock,0xddffff,x-s*4.95,-3.42,j*.5-.77,.63)}
+ }
+ for(let j=0;j<5;j++)obj(tile,box,0x89f7f8,rand()*9-4.5,-3.46,rand()*6,.5+rand(),.035,.09)
+}
+for(const tile of pieces){
+ tile.updateMatrixWorld(true);
+ let buckets=new Map(),inverse=tile.matrixWorld.clone().invert();
+ tile.traverse(o=>{if(o.isMesh){if(!buckets.has(o.geometry))buckets.set(o.geometry,[]);buckets.get(o.geometry).push(o)}});
+ tile.clear();
+ for(const [geometry,list] of buckets){
+ let batch=new T.InstancedMesh(geometry,new T.MeshStandardMaterial(),list.length);
+ list.forEach((o,i)=>{batch.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld));batch.setColorAt(i,o.material.color)});
+ tile.add(batch)
+ }
+}
+const gates=[-1,1].map(s=>{let p=group(scene);obj(p,ring,0xffad14,0,0,0);obj(p,ring,0xfff789,0,0,.05,.94);return p});
+let path=new T.Shape();for(let i=0;i<10;i++){let a=i*Math.PI/5,d=i%2?.5:1;path[i?'lineTo':'moveTo'](Math.sin(a)*d,Math.cos(a)*d)}path.closePath();
+let starShape=new T.ExtrudeGeometry(path,{depth:.18,bevelThickness:.07,bevelSize:.07,bevelSegments:2});
+let star=obj(scene,starShape,0xffbd05,0,0,0,.55);
+let sparks=Array.from({length:26},()=>obj(scene,rock,0xffda32,0,0,0,.09));
+const quiz=[
+['أين بنى الغراب عُشَّه؟','على شجرة','داخل جُحر','كان يراقب المكان من أعلى الأغصان.'],
+['ماذا نثر الصيّاد فوق الشبكة؟','الحَبّ','الحصى','نثر طعامًا يجذب الحمام.'],
+['ماذا طلبت المطوّقة من رفيقاتها؟','أن يَطِرْنَ معًا','أن ينتظرن','لا تستطيع حمامة واحدة رفع الشبكة.'],
+['أيّ كلمة تعني «المصيدة»؟','الشَّرَك','السَّرْب','تُستعمل للإيقاع بالطير.'],
+['من قطع خيوط الشبكة؟','الجُرَذ','الغُراب','له أسنان حادّة ويعيش في جحر.'],
+['ما سرّ نجاة الحمامات؟','التعاون','التنافس','عملت الحمامات كأنها طائر واحد.']];
+let mode='menu',paused=false,teams=false,n=0,points=[0,0],lane=0,target=0,phase=0,t=0,choice=0,miss=false,sky=0,burst=0,side=0,unit=1,sound=true,ac;
+function tone(f,d=.22){if(!sound)return;try{ac??=new AudioContext();ac.resume();let a=ac.createOscillator(),v=ac.createGain();a.type='sine';a.frequency.value=f;v.gain.value=.095;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);a.connect(v).connect(ac.destination);a.start();a.stop(ac.currentTime+d)}catch{}}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ الصوت':'صامت';tone(650)};
+function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);unit=Math.min(1,cam.aspect/.96);cam.position.set(0,2.45,10);cam.rotation.x=-.193;cam.updateMatrixWorld()}
+resize();onresize=resize;
+function show(id,on){$(id).hidden=!on}
+function score(){ $('hud').textContent=teams?'البرق '+points[0]+' ⚡  |  الموج '+points[1]+' ≋':'★ '+points[0]+' نقطة'}
+function tip(txt){$('tip').textContent=txt;show('tip',!!txt)}
+function start(two){teams=two;n=0;points=[0,0];paused=false;show('title',false);show('bottom',false);show('panel',false);show('pause',true);show('mission',true);tone(530);turn()}
+function turn(){
+ mode='stars';lane=0;phase=0;sky=0;miss=false;target=n%2?1:-1;
+ score();$('stage').innerHTML=(teams?'دور فريق '+(n%2?'الموج':'البرق')+' · ':'')+['وادي الغراب','جسر التعاون','ضفّة الأمان'][n>>1]+'  ✦  '+'<bdi>'+(n+1)+' / 6</bdi>';
+ $('question').textContent='حلّق نحو النجمتين';show('pad',true);tip('المس جهة النجمة أو استخدم السهمين');
+}
+function question(){
+ mode='ask';lane=0;phase=0;show('pad',false);tip('اختر بوابة الإجابة الصحيحة');$('question').textContent=quiz[n][0];choice=Math.random()<.5?0:1;
+ for(let j=0;j<2;j++){let b=document.createElement('button');b.textContent=quiz[n][j===choice?1:2];b.onclick=()=>answer(j);$('targets').append(b)}
+}
+function answer(j){
+ if(paused||mode!=='ask')return;
+ const b=$('targets').children[j];
+ if(j!==choice){miss=true;tone(180);b.className='wrong';b.disabled=true;tip(quiz[n][3]);return}
+ b.className='yes';lane=j?1:-1;points[teams?n%2:0]+=miss?5:10;score();mode='pass';phase=0;tone(780);tip(miss?'أحسنت المحاولة!  +٥':'إجابة موفّقة!  +١٠');
+}
+function done(){
+ mode='end';show('mission',false);show('pause',false);show('pad',false);tip('');tone(980,.6);show('panel',true);
+ let win=points[0]===points[1]?'تعادل الفريقان':'فاز فريق '+(points[0]>points[1]?'البرق':'الموج');
+ $('panel').innerHTML='<h2>★ تحرّر السرب! ★</h2><p>'+(teams?win+'<br>البرق '+points[0]+' · الموج '+points[1]:'جمعت '+points[0]+' من ٧٢ نقطة')+'</p><small>رفعت الحمامات الشبكة معًا، ثمّ قطع الجرذ خيوطها.</small><button class="gold" id="again">العب من جديد</button><button id="home">الرئيسية</button>';
+ $('again').onclick=()=>start(teams);$('home').onclick=()=>location.reload()
+}
+function pause(){if(paused||['end','menu'].includes(mode))return;paused=true;show('panel',true);$('panel').innerHTML='<h2>استراحة السرب</h2><p>لكل نجمة نقطة. الإجابة الصحيحة من المحاولة الأولى بعشر نقاط، وبعد التلميح بخمس.</p><button class="gold" id="resume">متابعة</button><button id="home">الرئيسية</button>';$('resume').onclick=()=>{paused=false;show('panel',false)};$('home').onclick=()=>location.reload()}
+$('pause').onclick=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()};
+function move(s){if(paused)return;if(mode==='stars')lane=s;else if(mode==='ask'&&s)answer(s===1?1:0)}
+$('pad').children[0].onclick=()=>move(-1);$('pad').children[1].onclick=()=>move(1);
+r.domElement.onpointerdown=e=>{if(mode==='stars')move(e.clientX<innerWidth/2?-1:1)};
+onkeydown=e=>{if(e.repeat)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.key==='Escape')pause()};
+$('solo').onclick=()=>start(false);$('duo').onclick=()=>start(true);
+$('solo').disabled=$('duo').disabled=false;$('solo').textContent='ابدأ المغامرة';
+let clock=new T.Clock(),project=new T.Vector3();
+function frame(){
+ requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta());if(paused)return;t+=dt;phase+=dt;
+ const intro=mode==='menu'||mode==='end',width=Math.min(cam.aspect,1.4),dist=width*1.47;
+ if(mode==='stars'&&phase>=2.85){
+ if(Math.abs(hero.position.x-target*dist)<dist*.46){points[teams?n%2:0]++;burst=.55;tone(960);score();tip('★ نجمة ذهبية!')}else tip('تابع الطيران!');
+ sky++;phase=0;target=-target;if(sky===2)question()
+ }
+ if(mode==='pass'&&phase>1.55){$('targets').replaceChildren();n++;if(n===6)done();else turn()}
+ const flight=mode==='pass'?Math.min(1,phase/1.25):0;
+ let z=3.35-6.35*flight,goal=lane*dist*(1+flight),y=intro?.73:-.25;
+ hero.position.x+=(goal-hero.position.x)*(1-Math.exp(-dt*6));hero.position.y=y+.11*Math.sin(t*3.4)+(mode==='pass'?flight*.52:0);hero.position.z=z;
+ hero.rotation.y=intro?-.38+Math.sin(t*.8)*.17:Math.PI;hero.rotation.z=Math.max(-.45,Math.min(.45,(hero.position.x-goal)*.33));hero.scale.setScalar((intro?1.04:.56)*Math.max(.46,unit));
+ birds.forEach(({p,w},j)=>{for(let k=0;k<2;k++)w[k].rotation.z=(k?1:-1)*(.19+Math.sin(t*(intro?4:7)+j*.45)*.52);
+ if(j){p.visible=intro||j<=Math.floor(n/2);p.position.set((j%2?1:-1)*(intro?3.3+j*.34:1.5+j*.3)*unit+hero.position.x*.35,1.05+Math.cos(t*2+j)*.42+(j>2?1.25:0),intro?-1-j*.6:-2-j*.42);p.rotation.y=intro?-.3:Math.PI;p.scale.setScalar(.41*unit)}});
+ for(let tile of pieces){tile.position.z+=dt*(intro?1.3:mode==='ask'?1:7);if(tile.position.z>12)tile.position.z-=84}
+ star.visible=mode==='stars';star.position.set(target*dist,-.25,-12+15.35*phase/2.85);star.scale.setScalar(.59*unit);star.rotation.y=Math.sin(t*4)*.65;star.rotation.z=Math.sin(t*3)*.16;
+ gates.forEach((g,j)=>{g.visible=mode==='ask'||mode==='pass';g.position.set((j?1:-1)*dist*2,.27,-3);g.scale.setScalar(1.34*unit);let b=$('targets').children[j];if(b){project.copy(g.position).project(cam);b.style.left=(project.x+1)*50+'%';b.style.top=(1-project.y)*50+'%';b.hidden=flight>.36}});
+ if(mode==='pass'&&phase>.91&&phase-dt<=.91){burst=.63;tone(1040)}
+ burst-=dt;sparks.forEach((p,j)=>{p.visible=burst>0;if(p.visible){let a=j*2.4,m=(.65-burst)*4*unit;p.position.set(hero.position.x+Math.cos(a)*m,hero.position.y+Math.sin(a)*m,z+.25);p.scale.setScalar(burst*.24)}});
+ r.render(scene,cam)
+}
+frame()
+</script></html>
