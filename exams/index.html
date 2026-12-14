@@ -106,7 +106,10 @@ h2{font-family:var(--f-d);font-size:21px;margin:6px 4px 10px}
 .finalBanner small{width:100%;margin-top:5px}
 .finalBanner strong{color:#ffdc81}
 .paperView{display:block;width:100%;padding:0;background:white;color:var(--teal);font:inherit;cursor:zoom-in;border:0}
-.paperView img{width:100%;height:auto;display:block;margin:6px auto}
+.paperView img{width:100%;height:auto;display:block;margin:0}
+.paperFrame{display:block;overflow:hidden;position:relative;margin:8px 0}
+.paperFrame.cropped img{position:absolute;inset:0 0 auto;transform:translateY(var(--paper-offset))}
+.paperView:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .paperLink{font:inherit;font-size:14px;font-weight:800;color:var(--teal);padding:7px 10px;background:#edf8f6;border:0;border-radius:10px;margin:4px 2px;cursor:pointer}
 .paperDialog{position:fixed;inset:0;width:min(100%,1040px);height:96dvh;max-height:100%;max-width:100%;padding:0;border:0;border-radius:14px;background:white;color:var(--ink);margin:auto}
 .paperDialog[open]{display:flex;flex-direction:column}
@@ -1168,11 +1171,27 @@ function bindExamCards(){app.querySelectorAll('[data-e]').forEach(b=>b.onclick=a
 function paperLink(file,label){
   return `<button type="button" class="paperLink" data-paper="${esc(file)}">${esc(label)}</button>`
 }
-function paperView(sec,set){
-  if(!sec?.paper)return '';
-  return `<button type="button" class="paperView" data-paper="${esc(sec.paper)}"><img alt="${esc(sec.title)}" src="data/${esc(sec.paper)}">تكبير الصفحة ⤢</button>
+function paperView(sec,set,q={},lazy=false){
+  const file=q.paper||sec?.paper;
+  if(!file)return '';
+  const band=q.paperBand;
+  const cropped=Array.isArray(band)&&band.length===2&&band.every(Number.isFinite)&&band[0]>=0&&band[0]<band[1]&&band[1]<=100;
+  const range=cropped?` data-top="${band[0]}" data-bottom="${band[1]}"`:'';
+  return `<button type="button" class="paperView" data-paper="${esc(file)}"><span class="paperFrame"${range}><img${lazy?' loading="lazy"':''} src="data/${esc(file)}" alt="صورة السؤال من ورقة الامتحان"></span><span>عرض الصفحة كاملة ⤢</span></button>
     ${(set.formulas||[]).map((f,i)=>paperLink(f,'القوانين '+ar(i+1))).join('')}`
 }
+app.addEventListener('load',e=>{
+  const img=e.target,frame=img.parentElement;
+  if(!frame?.matches('.paperFrame[data-top]')||!img.naturalHeight)return;
+  const top=Number(frame.dataset.top),fraction=(Number(frame.dataset.bottom)-top)/100;
+  frame.style.aspectRatio=String(img.naturalWidth/(img.naturalHeight*fraction));
+  frame.style.setProperty('--paper-offset',-top+'%');frame.classList.add('cropped')
+},true);
+app.addEventListener('error',e=>{
+  const frame=e.target.parentElement;
+  if(!frame?.classList.contains('paperFrame'))return;
+  frame.closest('button').lastElementChild.textContent='تعذّر تحميل الصورة · افتح الصفحة الأصلية'
+},true);
 app.addEventListener('click',e=>{
   const hit=e.target.closest('[data-paper]');
   if(!hit)return;
@@ -1808,7 +1827,7 @@ function drawQ(){saveQ();const session=Q;
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(kind==='exam'?set.t:set.t)}</h3><span class="muted" style="font-weight:800">${ar(i+1)}/${ar(items.length)}</span></div>
    <div class="qbar"><i style="width:${(answered/items.length)*100}%"></i></div><div class="wrap">
    ${showSec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
-     ${paperView(sec,set)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
+     ${paperView(sec,set,q)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
    <div class="qcard"><div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
@@ -1848,7 +1867,7 @@ function plusOne(el,n,nw){n=n||1;const r=el.getBoundingClientRect(),d=document.c
   const pc=$('#ptc');if(pc){pc.classList.remove('bump');void pc.offsetWidth;pc.classList.add('bump')}}
 function reviewPicture(q,set){
  const f=q.finalItem, paper=q.paper||f?.section.paper||set.sec?.[q.si]?.paper;
- if(paper)return paperLink(paper,'راجع الورقة');
+ if(paper)return paperView({paper},{},q,true);
  const image=q.img||f?.section.img||set.sec?.[q.si]?.img;
  return image?`<img loading="lazy" class="qimg" src="media/${esc(image)}" alt="صورة السؤال">`:'';
 }
@@ -1904,7 +1923,7 @@ async function drawB(){
    ${Q.mix?`<div class="mixTop"><b>${esc(q.subject)} · ${ar(bi+1)}/${ar(tot)}</b><span>${esc(q.origin?.t||'ورقة الوزارة')}</span></div><div id="chainBox">${streakBar(Q)}</div>`:''}
    ${bonus?`<div class="finalBanner"><b>سؤال امتحان نهائي</b><strong>⭐ ١٠ نقاط</strong><small>${esc(bonus.exam.session)}</small></div>`:''}
    ${sec?`<div class="sec ${en?'ltr':''}"><div class="st">${esc(sec.title)}</div>${sec.instr?`<div class="si">${esc(sec.instr)}</div>`:''}
-     ${paperView(sec,bonus?.exam||set)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
+     ${paperView(sec,bonus?.exam||set,q)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
    <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
@@ -2163,7 +2182,7 @@ async function note80(r,back){
  const attempt=r.ready&&r.step<3;
  const text=sec?.text||q.text,photo=q.img||sec?.img,sound=sec?.audio||q.audio;
  root.innerHTML='<div class="h80tile h80question"><b>'+esc(title)+'</b> <small>· '+ar(r.i+1)+'</small>'+
- (sec?.instr?'<p>'+esc(sec.instr)+'</p>':'')+paperView(q.paper?q:sec,exam||{})+
+ (sec?.instr?'<p>'+esc(sec.instr)+'</p>':'')+paperView(sec,exam||{},q)+
  (text?'<div class="passage" dir="auto">'+esc(text)+'</div>':'')+
  (photo?'<img class="qimg" alt="صورة السؤال" src="media/'+esc(photo)+'">':'')+
  (sound?'<audio controls preload="none" src="media/'+esc(sound)+'"></audio>':'')+
