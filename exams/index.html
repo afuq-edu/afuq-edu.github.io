@@ -393,6 +393,9 @@ audio{width:100%;margin-top:8px}
 .expr97 bdo{direction:ltr;unicode-bidi:bidi-override}
 .expr97 bdi{direction:rtl;unicode-bidi:isolate}
 .sign97{min-width:1.65em;text-align:center;font:bold 1.25em system-ui}
+.pair99{display:block;unicode-bidi:isolate;text-align:center;font-size:1.1em;line-height:1.7;margin:.35em auto 0;overflow-wrap:anywhere}
+.pair99 .expr97{font-weight:800;word-break:normal}
+.qtext,.opt>span:last-child{min-width:0;overflow-wrap:anywhere}
 #stBoard mark{background:#ffe599;color:#153d49;border-radius:6px}
 #stRoom.wide{position:fixed;inset:0;margin:auto;width:min(100vw,177.6vh);z-index:1001;box-shadow:0 0 0 150vmax #061d2efa}
 #stRoom .fs{z-index:3;color:white;width:42px;height:37px}
@@ -731,7 +734,7 @@ let SPQ=0;
 const hasAr=t=>/[؀-ۿ]/.test(t);
 /* Voice playback is limited to the prompt. Old recordings may include choices. */
 function readPrompt(btn,q){
- const spoken=q.q.replace(/١٠‎?‏?([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,power)=>'عشرة أس '+[...power].map(c=>c==='⁻'?'سالب ':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
+ const spoken=spoken99(q).replace(/١٠‎?‏?([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,power)=>'عشرة أس '+[...power].map(c=>c==='⁻'?'سالب ':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
  speak(btn,spoken)
 }
 function speak(btn,segs,mp3){
@@ -1520,28 +1523,71 @@ async function lessonRef96(key,row,dialogue){
 }
 // Keep the order and glyphs of a comparison independent of the surrounding RTL sentence.
 // Keep Arabic words shaped right-to-left inside the left-to-right mathematical expression.
-const signs97={'<':'أصغر من','>':'أكبر من','≤':'أصغر من أو يساوي','≥':'أكبر من أو يساوي','=':'يساوي','+':'زائد'};
+const signs97={'≠':'لا يساوي','≈':'يساوي تقريبًا','<':'أصغر من','>':'أكبر من','≤':'أصغر من أو يساوي','≥':'أكبر من أو يساوي','=':'يساوي','+':'زائد'};
 function comparison97(text,option=false){
- const s=String(text??'');
+ let s=String(text??'');
+ // A question may carry a legacy RTL mark before an exponent.
+ if(/[٠-٩0-9]/.test(s)&&/[<>≤≥≠≈=×÷−⁻□☐○²³]/.test(s))s=s.replace(/[\u200e\u200f]/g,'');
+ if(/^[٠-٩0-9]{1,3}(?:[ \u202f\u00a0][٠-٩0-9]{3})+(?:[٫,.][٠-٩0-9]+)?$/.test(s.trim()))return '<bdi class="expr97" dir="ltr"><bdo dir="ltr">'+esc(s)+'</bdo></bdi>';
  if(option&&Object.prototype.hasOwnProperty.call(signs97,s.trim()))return '<bdi dir="ltr" class="sign97">'+esc(s.trim())+'</bdi> '+signs97[s.trim()];
- if(!/[<>≤≥☐□⁻]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(s))return esc(s);
- const formula=/^(?:[أابجدسصعفلنهمكحرتقيطهـ]|جا|جتا|ظا|جـ|هـ|أجـ|ءس|ءص|حادة|منفرجة|منعكسة|الحد الأدنى|الحد الأعلى|صفر|البسط|المقام|الوسط|الوسيط|العدد|طن|كغم|المضاعفات|العوامل|[a-zA-Zπ]+)$/u;
+ if(!/[<>≤≥≠≈☐□○⁻]|[٠-٩0-9][^،؟\n]*[=×÷−]|[−][٠-٩0-9]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(s))return esc(s);
+ const formula=/^(?:[أابجدسصعفلنهمكحرتقيطهـ]|جا|جتا|ظا|جـ|هـ|أجـ|ءس|ءص|حادة|منفرجة|منعكسة|الحد الأدنى|الحد الأعلى|صفر|البسط|المقام|الوسط|الوسيط|العدد|مئات|مل|لتر|ملم|سم|طن|كغم|غم|المضاعفات|العوامل|[a-zA-Zπ]+)$/u;
  const tokens=s.match(/الحد (?:الأدنى|الأعلى)|[\p{L}\p{M}]+|[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)*|\s+|./gu)||[];
  let out='',run='';
  function flush(){
   if(!run)return;
   const part=run.trim();
-  if(/[<>≤≥☐□⁻]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(part)){
+  if(/[<>≤≥≠≈☐□○⁻]|[٠-٩0-9].*[=×÷−]|[−][٠-٩0-9]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(part)){
    const expr=esc(part).replace(/الحد (?:الأدنى|الأعلى)|[ء-ي]+/gu,w=>'<bdi dir="rtl">'+w+'</bdi>');
    out+=run.slice(0,run.indexOf(part))+'<bdi class="expr97" dir="ltr"><bdo dir="ltr">'+expr+'</bdo></bdi>'+run.slice(run.indexOf(part)+part.length)
   }else out+=esc(run);
   run=''
  }
  for(const t of tokens){
-  if(formula.test(t)||/^[\d٠-٩\s+−=÷×<>²³≤≥π°()⁄√∛^☐□⁻…′|%٪-]/u.test(t))run+=t;
+  if(formula.test(t)||/^[\d٠-٩\s+−=÷×<>²³≤≥π°()⁄/√∛^☐□○⁻…≠≈′|%٪-]/u.test(t))run+=t;
   else{flush();out+=esc(t)}
  }
  flush();return out
+}
+// Preserve source indexes through filtering, shuffling, saving, and server grading.
+function relation99(q){
+ const o=q?.o;
+ if(!o?.some(x=>x==='<'||x==='>'||x==='≠')||o.some(x=>/^[≤≥≈]$/.test(x)))return null;
+ const t=q.q.replace(/[\u200e\u200f\u2066-\u2069]/g,'').trim();
+ const pair=t.match(/^= أم ≠ ؟ «(.+) و (.+)»$/u);
+ const halves=pair?pair.slice(1):t.replace(/^٥\)\s*/,'').split(':').pop().trim().split(/\s*(?:_{2,}|[☐□○؟]|…+)\s*/u);
+ if(halves.length!==2||!halves.every(x=>/^[٠-٩0-9(√⁻−]/.test(x)))return null;
+ const equality=o.includes('≠')&&!(o.includes('<')&&o.includes('>'));
+ const allowed=equality?['=','≠']:t.includes('(> أو <)')?['<','>']:['<','>','='];
+ return {halves,allowed,instruction:equality?'هل القيمتان متساويتان؟':'اختر علامة المقارنة المناسبة'}
+}
+function choiceIndexes99(q){
+ const pair=relation99(q);
+ return q.o.map((_,i)=>i).filter(i=>!pair||pair.allowed.includes(q.o[i]))
+}
+function prompt99(q){
+ const pair=relation99(q);
+ if(!pair)return comparison97(q.q);
+ return pair.instruction+'<span class="pair99" dir="ltr">'+comparison97(pair.halves.join(' □ '))+'</span>'
+}
+function correction99(q,c){
+ const pair=relation99(q),symbol=q.o[c];
+ return comparison97(symbol,true)+(pair?'<span class="pair99" dir="ltr">'+comparison97(pair.halves.join(' '+symbol+' '))+'</span>':'')
+}
+function spoken99(q){
+ const pair=relation99(q);
+ let t=pair?pair.instruction+' '+pair.halves.join('، فراغ، '):q.q;
+ if(!pair&&!/[<>≥≤≠≈]/.test(t))return t;
+ return t.replace(/[\u200e\u200f\u2066-\u2069]/g,'').replace(/([٠-٩0-9])[\u202f\u00a0 ](?=[٠-٩0-9]{3}(?![٠-٩0-9]))/g,'$1')
+ .replace(/([٠-٩0-9])[,٫.](?=[٠-٩0-9])/g,'$1 فاصلة ').replace(/([٠-٩0-9])\s+(?=[٠-٩0-9]+[/⁄])/g,'$1 و ')
+ .replace(/([٠-٩0-9])\s*−/g,'$1 ناقص ').replace(/[⁻−]/g,' سالب ').replace(/[<>≥≤≠≈=+]/g,c=>' '+signs97[c]+' ')
+ .replace(/[⁄/]/g,' على ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/√/g,' الجذر التربيعي للعدد ').replace(/²/g,' تربيع ')
+}
+function verifiedFive99(rows,answers,keys,score){
+ return Array.isArray(rows)&&rows.length===5&&Array.isArray(keys)&&keys.length===5&&Array.isArray(answers)&&answers.length<=5&&
+ rows.every(([,opts],i)=>Number.isInteger(keys[i])&&keys[i]>=0&&keys[i]<opts.length&&
+ (i>=answers.length||(Number.isInteger(answers[i])&&answers[i]>=0&&answers[i]<opts.length)))&&
+ answers.filter((a,i)=>a===keys[i]).length===score
 }
 function sceneResult96(r){
  const n=r.correct,earned=r.awarded>0,inline=Number(r.inline_total)||0,total=inline+Number(r.awarded||r.credited||0);
@@ -2074,6 +2120,10 @@ async function playScene(g,s,key){
  if(!live())return;
  if(!state.run)state=await call();const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
  if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;review=false;start()};return}
+ if(!verifiedFive99(d.q,answers,r.keys,r.correct)){
+ area.innerHTML='<div class="card" role="alert">تعذّر التحقّق من التصحيح. افتح المشهد مجددًا لمراجعة النتيجة.</div><button class="btn" id="stEnd">العودة إلى المشاهد</button>';
+ $('#stEnd').onclick=()=>go('scenes');return
+ }
  state.remaining=0;ME=r.me;LS.set(save,0);
  if(r.awarded||r.medal){ACHP+=(r.awarded||0)+(r.medal||0);achCheck()}
  area.innerHTML=sceneResult96(r)+(r.medal===500?medalBanner82(INDEX?.[g]?.find(sub=>sub.s===s)?.name||'المادة'):'')+
@@ -2158,7 +2208,7 @@ async function startRound(subject=null,selected=[]){
   const finals=selected.length?[]:data.map(d=>({d,exam:shuffle(d.exams.filter(e=>/^x\d+-[a-z]+-(zw)?2526[mef]$/.test(e.id)&&pictureItems(e).length))[0]})).filter(t=>t.exam);
   const sets=[...lessons.map(x=>x.l.id),...finals.map(x=>'mix-'+x.exam.id)];
   if(!lessons.length)throw Error('no_items');
-  const [{states,streak},blocked]=await Promise.all([rpc('ufuq_ex_training_state',{p_sets:sets}),rpc('ufuq_ex_view_limit',{p_hash:null})]);
+  const [{states,streak=0},blocked]=await Promise.all([rpc('ufuq_ex_training_state',{p_sets:sets}),rpc('ufuq_ex_view_limit',{p_hash:null})]);
   if(token!==roundToken)return;
   const seen=new Set(blocked);
   const bankGroup=({l,ds,usable})=>{
@@ -2203,14 +2253,14 @@ function streakBar(q){
  return `<div class="streakBar"><div><b>🔥 ${ar(q.streak)} متتالية</b><span>كل ١٠ صحيحة متتالية +٢٠</span></div><div class="chain">${Array.from({length:10},(_,i)=>`<i class="${i<q.streak%10?'lit':''}"></i>`).join('')}</div></div>`
 }
 async function startQuiz(d,set,kind,mode){
-  stopPoll();stopSpeak();
+  stopPoll();stopSpeak();++roundToken;
   const items=[];
   if(kind==='exam') set.sec.forEach((sec,si)=>sec.q.forEach(q=>items.push({...q,si})));
   else set.q.forEach(q=>items.push(q));
-  Q={d,set,kind,mode:mode||'full',items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
+  const started=Q={d,set,kind,mode:mode||'full',items,ans:new Array(items.length).fill(null),i:0,att:null,dir:kind==='exam'?(set.dir||d.dir):d.dir};
   app.innerHTML='<div class="spin"></div>';$('#nav').hidden=true;
   if(kind==='bank'||Q.mode==='instant'){let r;
-    try{r=await rpc('ufuq_ex_bank_state',{p_set:set.id})}catch(e){$('#nav').hidden=false;
+    try{r=await rpc('ufuq_ex_bank_state',{p_set:set.id});if(Q!==started)return}catch(e){if(Q!==started)return;$('#nav').hidden=false;
       if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
       toast('تعذّر فتح الدرس، تأكد من الاتصال');go(TAB);return}
     if(r.restarted)toast(kind==='exam'?'🔄 بدأت محاولة جديدة لهذا الامتحان':'🔄 بدأت جولة جديدة في هذا الدرس');else if(r.st.some(x=>x))toast('تكمل من حيث توقفت 👍');
@@ -2220,7 +2270,8 @@ async function startQuiz(d,set,kind,mode){
     drawB();return}
   const sv=LS.get(studentKey('exres-'+set.id),null);
   if(sv&&sv.att&&Array.isArray(sv.ans)&&sv.ans.length===items.length&&sv.ans.every((v,j)=>v===null||(Number.isInteger(v)&&v>=0&&v<items[j].o.length))&&Number.isInteger(sv.i)&&sv.i>=0&&Date.now()-sv.t<5*864e5){Q.att=sv.att;Q.ans=sv.ans;Q.i=Math.min(sv.i||0,items.length-1);toast('تكمل الامتحان من حيث توقفت 👍');drawQ();return}
-  try{Q.att=await rpc('ufuq_ex_start',{p_set:set.id})}catch(e){
+  try{started.att=await rpc('ufuq_ex_start',{p_set:set.id});if(Q!==started)return}catch(e){
+    if(Q!==started)return;
     $('#nav').hidden=false;
     if(/not_active/.test(e.message)){await refreshMe().catch(()=>{});showPay();return}
     toast('تعذّر بدء الاختبار، تأكد من الاتصال');go(TAB);return}
@@ -2239,9 +2290,9 @@ function drawQ(){saveQ();const session=Q;
      ${paperView(sec,set,q)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
-   <div class="qcard"><div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
+   <div class="qcard"><div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${prompt99(q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
-    <div class="${qen?'ltr':''}">${q.o.map((o,j)=>`<button class="opt ${ans[i]===j?'on':''}" data-j="${j}"><span class="k">${qen?KEYS_EN[j]:KEYS_AR[j]}</span><span><bdi>${esc(o)}</bdi></span></button>`).join('')}</div>
+    <div class="${qen?'ltr':''}">${choiceIndexes99(q).map((j,pos)=>`<button class="opt ${ans[i]===j?'on':''}" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span><bdi>${comparison97(q.o[j],true)}</bdi></span></button>`).join('')}</div>
     <div class="qnav"><button class="btn ghost" id="prev" ${i===0?'disabled':''}>السابق</button>${i<items.length-1?'<button class="btn" id="next">التالي</button>':'<button class="btn gold" id="fin">تسليم ✅</button>'}</div>
    </div>
    <div class="dots">${items.map((_,j)=>`<button class="${ans[j]!=null?'a':''} ${j===i?'c':''}" data-d="${j}">${ar(j+1)}</button>`).join('')}</div>
@@ -2265,6 +2316,7 @@ function drawQ(){saveQ();const session=Q;
 const isEn=t=>/^[\x00-\x7F\s…_’‘“”'"–—]+$/.test(t);
 function explain(q,c){
   if(q.ex)return q.ex;
+  if(relation99(q))return '';
   const ans=q.o[c], en=isEn(q.q);
   if(/^[A-Za-z][A-Za-z' -]{0,30}$/.test(q.q.trim())&&!isEn(ans)) return `كلمة «${q.q.trim()}» معناها: ${ans}`;
   if((q.q.match(/_{2,}/g)||[]).length===1&&!/…|\.\.\./.test(q.q)) {const full=q.q.replace(/_{2,}|…|\.\.\./,'«'+ans+'»');return (en?'The correct sentence: ':'الجملة الصحيحة: ')+full}
@@ -2286,7 +2338,7 @@ function bankDone(){const {items,set,d}=Q,en=Q.dir==='ltr',miss=[...new Set(Q.mi
    <div class="card res"><div style="font-size:46px">🏅</div><div style="font-weight:800;font-size:18px">${Q.kind==='exam'?'أنهيت هذا الامتحان':Q.mix?'أتممت الجولة':'أنهيت كل أسئلة هذا الدرس'}</div>
     <div class="plus">+${ar(Q.pts)} نقطة في هذه الجلسة</div>${Q.kind!=='exam'?`<div id="mpct" style="margin-top:6px;font-size:15px">${Q.mpct!=null?`نسبة الإتقان في هذه الجولة: <b>${ar(Q.mpct)}٪</b>`:''}</div>`:''}
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME?ME.contest_points:0)}</div></div>
-   ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${esc(q.q)}</div>${reviewPicture(q,set)}<div style="color:var(--ok);font-weight:800">✓ ${esc(q.o[Q.key[k]])}</div></div>`}).join('')}</div>`:''}
+   ${miss.length?`<div class="card"><b>راجع هذه الأسئلة</b>${miss.map(k=>{const q=items[k];return `<div class="${en?'ltr':''}" style="border-top:1px solid #eee;padding:8px 0"><div>${prompt99(q)}</div>${reviewPicture(q,set)}<div style="color:var(--ok);font-weight:800">✓ ${correction99(q,Q.key[k])}</div></div>`}).join('')}</div>`:''}
    <button class="btn" id="again" style="width:100%">🔄 ${Q.kind==='exam'?'أعد الامتحان':Q.mix?'جولة جديدة':'ابدأ الدرس من جديد'}</button>
    <button class="btn ghost" id="back" style="width:100%;margin-top:8px">رجوع</button></div></div>`;
   if(Q.mix){
@@ -2325,7 +2377,7 @@ async function drawB(){
   const en=(q.direction||Q.dir)==='ltr',qen=en||isEn(q.q),EX=!!bonus||Q.kind==='exam';
   const sec=bonus?{...bonus.section,paper:bonus.q.paper||bonus.section.paper}:EX?{...set.sec[q.si],paper:q.paper||set.sec[q.si].paper}:null;
   const done=bq.slice(0,bi).length, tot=bq.length;
-  let ord=q.o.map((_,j)=>j);
+  let ord=choiceIndexes99(q);
   if(cur.rep){for(let t=0;t<12;t++){const o=ord.slice().sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i)&&(o.join()!==(cur.prev||''))){ord=o;break}}cur.prev=ord.join()}
   app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="qx">✕</button><h3 style="font-size:16px">${esc(set.t)}</h3>${Q.live?`<span class="ptc" id="ptc">⭐ ${ar(Q.pts)}</span>`:`<span class="muted" style="font-weight:800">${ar(bi+1)}/${ar(tot)}</span>`}</div>
    ${Q.live?'':`<div class="qbar"><i style="width:${done/tot*100}%"></i></div>`}<div class="wrap">
@@ -2335,22 +2387,22 @@ async function drawB(){
      ${paperView(sec,bonus?.exam||set,q)}${sec.audio?`<audio controls preload="none" src="media/${sec.audio}"></audio>`:''}
      ${sec.img?`<img class="qimg" src="media/${sec.img}" alt="">`:''}
      ${sec.text?`<div class="passage" id="psg">${esc(sec.text)}</div><button class="lnk" id="pexp" style="font-size:13px">عرض النص كاملًا</button>`:''}</div>`:''}
-   <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${esc(q.q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
+   <div class="qcard">${cur.rep?'<span class="rep">🔁 أجب عنه مرة أخرى</span>':''}<div class="row" style="align-items:flex-start"><div class="qtext ${qen?'ltr':''}" style="flex:1">${prompt99(q)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="spk" id="spk" title="استمع">🔊</button>${autoBtn()}</div></div>
     ${q.img?`<img class="qimg" src="media/${q.img}" alt="">`:''}
-    <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span><bdi>${esc(q.o[j])}</bdi></span></button>`).join('')}</div>
+    <div class="${qen?'ltr':''}">${ord.map((j,pos)=>`<button class="opt" data-j="${j}"><span class="k">${qen?KEYS_EN[pos]:KEYS_AR[pos]}</span><span><bdi>${comparison97(q.o[j],true)}</bdi></span></button>`).join('')}</div>
     <div id="fb"></div>
    </div></div></div>`;
   let lock=false;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
-    if(lock)return;lock=true;stopSpeak();const j=+b.dataset.j;b.classList.add('on');
+    if(lock||Q!==session||!b.isConnected)return;lock=true;stopSpeak();const j=+b.dataset.j;b.classList.add('on');
     let c=Q.key[cur.k], gotPt=0,streakGift=0;
     if(Q.live){let r=null;
-      for(let t=0;t<4&&!r;t++){try{r=await rpc(session.mix?'ufuq_ex_training_answer':'ufuq_ex_bank_answer',{p_set:bonus?.id||q.origin?.id||set.id,p_i:bonus?.index??q.sourceIndex??cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
+      for(let t=0;t<4&&!r&&Q===session;t++){try{r=await rpc(session.mix?'ufuq_ex_training_answer':'ufuq_ex_bank_answer',{p_set:bonus?.id||q.origin?.id||set.id,p_i:bonus?.index??q.sourceIndex??cur.k,p_ans:j})}catch(e){if(/too_fast/.test(e.message)){await new Promise(z=>setTimeout(z,1100));continue}break}}
       if(Q!==session)return;
       if(!r){lock=false;b.classList.remove('on');toast('تعذّر التصحيح، تأكد من الاتصال');return}
-      if(!Number.isInteger(r.c)||r.c<0||r.c>=q.o.length){b.classList.remove('on');toast('تعذّر التحقق من الإجابة. ارجع لاختيار تدريب آخر.');return}
+      if(!ord.includes(r.c)){b.classList.remove('on');$('#fb').innerHTML='<div class="fb bad" role="alert">تعذّر التحقق من الإجابة. ارجع لاختيار تدريب آخر.</div>';return}
       c=r.c;Q.key[cur.k]=c;gotPt=r.pt;if(!cur.rep){Q.ans[cur.k]=j;if(j!==c)Q.miss.push(cur.k)}
-      if(Q.mix){Q.streak=r.streak;streakGift=r.streak_bonus||0;$('#chainBox').innerHTML=streakBar(Q)}
+      if(Q.mix){if(Number.isInteger(r.streak)&&r.streak>=0)Q.streak=r.streak;streakGift=r.streak_bonus||0;$('#chainBox').innerHTML=streakBar(Q)}
       const tot=(gotPt||0)+(r.bonus||0)+streakGift;if(tot){Q.pts+=tot;if(ME){if(ME.contest&&Date.now()>=Date.parse(ME.contest.starts_at)&&Date.now()<Date.parse(ME.contest.ends_at))ME.contest_points=(ME.contest_points||0)+tot;ME.points=(ME.points||0)+tot}ACHP+=tot;achCheck();const pc=$('#ptc');if(pc)pc.textContent='⭐ '+ar(Q.pts);if(gotPt)plusOne(b,gotPt,r.new)}
       if(!bonus&&r.fin){Q.mpct=r.pct;const rr=r;setTimeout(()=>masteryPop(rr,q.origin||set),j===c?950:250)}}
     else if(!cur.rep){Q.ans[cur.k]=j;
@@ -2361,7 +2413,7 @@ async function drawB(){
     if(j===c){fb.innerHTML=`<div class="fb good">${streakGift?'<b>🔥 ١٠ إجابات صحيحة متتالية · +٢٠ نقطة إضافية</b><br>':''}✓ ${fen?'Correct!':'إجابة صحيحة، أحسنت!'}</div>`;if(navigator.vibrate)navigator.vibrate(30);setTimeout(()=>{if(Q===session&&Q.bi===bi)next()},streakGift?2200:800);return}
     const nrep=EX||Q.mix?9:(cur.n||0)+1; if(nrep<=3) Q.bq.splice(bi+1,0,{k:cur.k,rep:true,n:nrep,prev:cur.prev});
     fb.innerHTML=`<div class="fb bad ${fen?'ltr':''}"><div class="h">✗ ${fen?'Not correct':'إجابة خاطئة'}</div>
-      <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${esc(q.o[c])}</div>${explain(q,c)?'<div class="e">💡 '+esc(explain(q,c))+'</div>':''}
+      <div class="r">✓ ${fen?'Correct answer':'الصحيح'}: ${correction99(q,c)}</div>${explain(q,c)?'<div class="e">💡 '+comparison97(explain(q,c))+'</div>':''}
       ${!EX&&!Q.mix&&(cur.n||0)<3?`<div class="muted" style="font-size:13px;margin-top:6px">${fen?'Now answer it again (choices are shuffled).':'الآن أجب عنه مرة أخرى، والخيارات بترتيب جديد.'}</div>`:''}</div>
       <button class="btn" id="bnext" style="width:100%">${!EX&&!Q.mix&&(cur.n||0)<3?(fen?'Try again 🔁':'أعد المحاولة 🔁'):(fen?'Next':'التالي')} ←</button>`;
     if(navigator.vibrate)navigator.vibrate([40,40,40]);
@@ -2382,7 +2434,7 @@ async function submitQ(){
   try{r=await rpc('ufuq_ex_submit',{p_attempt:Q.att,p_answers:ans.map(a=>a==null?-1:a)})}
   catch(e){if(Q!==session)return;session.submitting=false;toast('تعذّر التسليم، تأكد من الاتصال وحاول مرة أخرى');if(Q.bq){Q.bi=Q.bq.length-1;drawB()}else drawQ();return}
   if(Q!==session)return;
-  if(!r||!Array.isArray(r.answers)||r.answers.length!==items.length||r.answers.some((v,i)=>!Number.isInteger(v)||v<0||v>=items[i].o.length)||r.total!==items.length||r.correct!==r.answers.filter((c,j)=>c===ans[j]).length){
+  if(!r||!Array.isArray(r.answers)||r.answers.length!==items.length||r.answers.some((v,i)=>!choiceIndexes99(items[i]).includes(v))||r.total!==items.length||r.correct!==r.answers.filter((c,j)=>c===ans[j]).length){
     app.innerHTML='<div class="wrap"><div class="card">تعذّر التحقق من مفتاح التصحيح. لم نعرض نتيجة غير مؤكدة.</div><button class="btn" id="safeBack">رجوع</button></div>';
     LS.set(studentKey('exres-'+set.id),null);$('#safeBack').onclick=()=>{Q=null;$('#nav').hidden=false;go(TAB)};return
   }
@@ -2400,9 +2452,9 @@ async function submitQ(){
     <div class="muted" style="margin-top:6px">نقاط المسابقة ${ar(ME.contest_points)} · دقّتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · مركزك في السلطنة ${ar(ME.rank_oman)} · في صفك ${ar(ME.rank_grade)}</div>
     <div class="qnav"><button class="btn" id="again">🔁 أعد المحاولة</button><button class="btn ghost" id="back">عودة</button></div></div>
    <h2>${wrong.length?`ملخص الأخطاء (${ar(wrong.length)})`:'لا أخطاء 🎉'}</h2>
-   ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${esc(w.q.q)}</div>${reviewPicture(w.q,set)}
-     ${w.y!=null&&w.y>=0?`<div class="y">✗ ${qen?'Your answer':'إجابتك'}: ${esc(w.q.o[w.y])}</div>`:`<div class="y">✗ ${qen?'Not answered':'لم تُجب'}</div>`}
-     <div class="r">✓ ${qen?'Correct answer':'الإجابة الصحيحة'}: ${esc(w.q.o[w.c])}</div>${w.q.ex?`<div class="e">💡 ${esc(w.q.ex)}</div>`:''}</div>`}).join('')}
+   ${wrong.map(w=>{const qen=en||/^[\x00-\x7F\s…_’'"–—]+$/.test(w.q.q);return `<div class="mis ${qen?'ltr':''}"><div class="q">${ar(w.j+1)}. ${prompt99(w.q)}</div>${reviewPicture(w.q,set)}
+     ${w.y!=null&&w.y>=0?`<div class="y">✗ ${qen?'Your answer':'إجابتك'}: ${comparison97(w.q.o[w.y],true)}</div>`:`<div class="y">✗ ${qen?'Not answered':'لم تُجب'}</div>`}
+     <div class="r">✓ ${qen?'Correct answer':'الإجابة الصحيحة'}: ${correction99(w.q,w.c)}</div>${w.q.ex?`<div class="e">💡 ${comparison97(w.q.ex)}</div>`:''}</div>`}).join('')}
    ${wrong.length?'<p class="muted center" style="font-size:14px">راجع هذه الأخطاء ثم أعد المحاولة لتثبيت الإجابة الصحيحة وجمع نقاط أكثر.</p>':''}
   </div></div>`;
   scrollTo(0,0);
@@ -2699,8 +2751,8 @@ async function note80(r,back){
  (text?'<div class="passage" dir="auto">'+esc(text)+'</div>':'')+
  (photo?'<img class="qimg" alt="صورة السؤال" src="media/'+esc(photo)+'">':'')+
  (sound?'<audio controls preload="none" src="media/'+esc(sound)+'"></audio>':'')+
- '<div class="h80q" dir="auto">'+esc(q.q)+'</div><button class="h80mini" id="h80read">🔊 قراءة السؤال</button>'+
- shuffle(q.o.map((v,j)=>j)).map(j=>'<button class="h80opt" dir="auto" data-opt80="'+j+'" '+(attempt?'':'disabled')+'>'+esc(q.o[j])+'</button>').join('')+
+ '<div class="h80q" dir="auto">'+prompt99(q)+'</div><button class="h80mini" id="h80read">🔊 قراءة السؤال</button>'+
+ shuffle(choiceIndexes99(q)).map(j=>'<button class="h80opt" dir="auto" data-opt80="'+j+'" '+(attempt?'':'disabled')+'>'+comparison97(q.o[j],true)+'</button>').join('')+
  '<div role="status" id="h80report">'+(attempt?'حاول الإجابة قبل رؤية الحل.':'جارٍ تحميل الحل…')+'</div></div><button class="btn ghost" id="h80return">رجوع إلى الدفتر</button>';
  $('#h80read').onclick=()=>readPrompt($('#h80read'),q);$('#h80return').onclick=()=>{stopSpeak();back()};
  let busy=false;
@@ -2711,11 +2763,11 @@ async function note80(r,back){
   try{
    const a=await rpc('ufuq_ex_review80',{p_k:r.k,p_i:r.i,p_choice:choice});
    if(!root.isConnected)return;
-   if(!Number.isInteger(a.c)||a.c<0||a.c>=q.o.length)throw Error('invalid');
+   if(!choiceIndexes99(q).includes(a.c))throw Error('invalid');
    buttons.forEach(b=>{if(+b.dataset.opt80===a.c){b.classList.add('yes');b.prepend('✓ ')}else if(+b.dataset.opt80===a.last){b.classList.add('no');b.prepend('× ')}});
    const detail=explain(q,a.c),result=a.step===3?'🏅 أتقنت السؤال':choice===null?'الحل':choice===a.c?'أحسنت · المرحلة '+ar(a.step)+' من ٣':'لنراجع الحل معًا';
    const text='الإجابة الصحيحة '+q.o[a.c]+'. '+(detail||tip80(q));
-   $('#h80report').innerHTML='<div class="h80feedback"><strong>'+esc(result)+'</strong><p dir="auto">'+esc(q.o[a.c])+'</p><p dir="auto">'+(detail?esc(detail):'<b>طريقة التفكير</b> · '+esc(tip80(q)))+'</p>'+
+   $('#h80report').innerHTML='<div class="h80feedback"><strong>'+esc(result)+'</strong><p dir="auto">'+correction99(q,a.c)+'</p><p dir="auto">'+(detail?comparison97(detail):'<b>طريقة التفكير</b> · '+esc(tip80(q)))+'</p>'+
     (picture?'<details><summary>رسم توضيحي للدرس</summary><img src="'+esc(picture[1])+'" alt="'+esc(picture[0])+'"></details>':'')+
     '<div class="h80line"><button id="listen80">🔊 استمع للحل</button>'+(scene?'<button id="explain80">🎬 شرح الدرس</button>':'')+'</div>'+(a.due?'<small>المراجعة التالية · '+esc(date80(a.due))+'</small>':'')+'</div>';
    $('#listen80').onclick=()=>speak($('#listen80'),studioSpeech(text).map(([t,l])=>({t,l})));
@@ -2903,8 +2955,8 @@ async function startIsland80(subject,unitIndex){
   if(retry)retry.onclick=resume?submit:()=>startIsland80(subject,unitIndex);
  };
  const image=q=>q.img?`<img class="qimg" src="media/${esc(q.img)}" alt="صورة السؤال">`:'';
- const audio=(btn,q)=>{if(active()&&btn.isConnected)readPrompt(btn,{q:q.q})};
- const prompt=(q,index)=>`<div class="iq80line"><div class="qtext" dir="auto">${esc(q.q)}</div><button class="spk" aria-label="قراءة السؤال ${ar(index+1)}" data-iqspeak="${index}">🔊</button></div>${image(q)}`;
+ const audio=(btn,q)=>{if(active()&&btn.isConnected)readPrompt(btn,q)};
+ const prompt=(q,index)=>`<div class="iq80line"><div class="qtext" dir="auto">${prompt99(q)}</div><button class="spk" aria-label="قراءة السؤال ${ar(index+1)}" data-iqspeak="${index}">🔊</button></div>${image(q)}`;
  function draw(){
   if(!active()||busy)return;
   stopSpeak();
@@ -2915,7 +2967,7 @@ async function startIsland80(subject,unitIndex){
     <div class="iq80steps">${answers.map((value,i)=>`<button data-iqstep="${i}" aria-current="${step===i?'step':'false'}" aria-label="السؤال ${ar(i+1)} ${value===null?'لم تُجب بعد':'تمت الإجابة'}" class="${value!==null?'answered':''}">${ar(i+1)}${value!==null?' ✓':''}</button>`).join('')}</div></section>
    <div class="qcard"><div class="iq80lesson" dir="auto">${esc(title)}</div>
    ${prompt(q,step)}
-   <div class="${english?'ltr':''}">${q.o.map((o,j)=>`<button class="opt${answers[step]===j?' on':''}" data-iqopt="${j}" aria-pressed="${answers[step]===j}"><span class="k">${(english?KEYS_EN:KEYS_AR)[j]}</span><span><bdi>${esc(o)}</bdi></span></button>`).join('')}</div>
+   <div class="${english?'ltr':''}">${choiceIndexes99(q).map((j,pos)=>`<button class="opt${answers[step]===j?' on':''}" data-iqopt="${j}" aria-pressed="${answers[step]===j}"><span class="k">${(english?KEYS_EN:KEYS_AR)[pos]}</span><span><bdi>${comparison97(q.o[j],true)}</bdi></span></button>`).join('')}</div>
    <div class="iq80actions"><button class="a80follow" data-iqprev ${step===0?'disabled':''}>السابق</button><button class="a80test" data-iqnext ${answers[step]===null?'disabled':''}>${submitNow?'تسليم الاختبار':last?'سؤال لم تُجب عنه':'التالي ←'}</button></div>
    <p class="iq80count" aria-live="polite">أجبت عن ${ar(answered)} من ٥</p></div>`;
   window.scrollTo(0,0);
@@ -2925,7 +2977,7 @@ async function startIsland80(subject,unitIndex){
   body.querySelectorAll('[data-iqstep]').forEach(b=>b.onclick=()=>{step=Number(b.dataset.iqstep);draw()});
   const options=body.querySelectorAll('[data-iqopt]');
   options.forEach((b,j)=>b.onclick=()=>{
-   stopSpeak();answers[step]=j;
+   stopSpeak();answers[step]=+b.dataset.iqopt;
    options.forEach((el,i)=>{el.classList.toggle('on',i===j);el.setAttribute('aria-pressed',String(i===j))});
    const count=answers.filter(Number.isInteger).length;
    body.querySelector('.iq80steps [aria-current="step"]').classList.add('answered');
@@ -2952,9 +3004,9 @@ async function startIsland80(subject,unitIndex){
    ${questions.map(({q,title},i)=>{
     const c=result.keys[i],ok=answers[i]===c,detail=explain(q,c);
     return `<section class="card iq80review"><div class="iq80lesson"><b>${ar(i+1)} · ${ok?'✓ إجابة صحيحة':'راجع الإجابة'}</b> · <bdi>${esc(title)}</bdi></div>${prompt(q,i)}
-    ${ok?'':`<p class="iq80wrong">إجابتك · <bdi>${esc(q.o[answers[i]])}</bdi></p>`}
-    <p class="iq80right">الإجابة الصحيحة · <bdi>${esc(q.o[c])}</bdi></p>
-    ${detail?`<div class="iq80help" dir="auto">${esc(detail)}</div>`:''}</section>`
+    ${ok?'':`<p class="iq80wrong">إجابتك · <bdi>${comparison97(q.o[answers[i]],true)}</bdi></p>`}
+    <p class="iq80right">الإجابة الصحيحة · <bdi>${correction99(q,c)}</bdi></p>
+    ${detail?`<div class="iq80help" dir="auto">${comparison97(detail)}</div>`:''}</section>`
    }).join('')}
    ${weak.length?'<button class="a80test" data-iqtrain>تدرّب على الدروس التي أخطأت فيها</button>':''}
    <button class="a80follow" data-iqagain>إعادة اختبار الجزيرة</button>`;
@@ -2971,7 +3023,7 @@ async function startIsland80(subject,unitIndex){
   try{
    const result=await rpc('ufuq_ex_island80',{...params,p_run:run,p_answers:answers.slice()});
    if(!active())return;
-   if(!Array.isArray(result?.keys)||result.keys.length!==5||!result.keys.every((k,j)=>Number.isInteger(k)&&k>=0&&k<questions[j].q.o.length)||result.score!==answers.filter((v,j)=>v===result.keys[j]).length)throw Error('bad_material');
+   if(!Array.isArray(result?.keys)||result.keys.length!==5||!result.keys.every((k,j)=>choiceIndexes99(questions[j].q).includes(k))||result.score!==answers.filter((v,j)=>v===result.keys[j]).length)throw Error('bad_material');
    review(result)
   }catch(e){displayError(e,true)}finally{busy=false}
  }
@@ -3233,8 +3285,8 @@ async function duel80(invitationId=null,chooseGuestLesson=false){
  box.innerHTML=head+'<div class="duCenter80">'+(delay?'<h3>استعدّ</h3><div class="duBeacon80" id="duCount80">'+ar(delay)+'</div>':'<div class="duBeacon80">✓</div><h3>تم حفظ إجاباتك</h3><p>ستظهر النتيجة عند انتهاء زميلك أو نفاد الوقت.</p>')+'</div>';return
  }
  const [q,opts]=lesson.q[d.n];
- box.innerHTML=head+'<div class="duQuestion80"><small>السؤال '+ar(d.n+1)+' من ٥</small><h3 dir="auto">'+esc(q)+'</h3><button id="duRead80" class="spk" aria-label="قراءة السؤال">🔊</button>'+opts.map((o,j)=>'<button class="duChoice80" data-du-answer="'+j+'"><span>'+ar(j+1)+'</span><b dir="auto">'+esc(o)+'</b></button>').join('')+'</div>';
- const read=$('#duRead80');read.onclick=()=>readPrompt(read,{q});
+ box.innerHTML=head+'<div class="duQuestion80"><small>السؤال '+ar(d.n+1)+' من ٥</small><h3 dir="auto">'+prompt99({q,o:opts})+'</h3><button id="duRead80" class="spk" aria-label="قراءة السؤال">🔊</button>'+opts.map((o,j)=>'<button class="duChoice80" data-du-answer="'+j+'"><span>'+ar(j+1)+'</span><b dir="auto">'+comparison97(o,true)+'</b></button>').join('')+'</div>';
+ const read=$('#duRead80');read.onclick=()=>readPrompt(read,{q,o:opts});
  box.querySelectorAll('[data-du-answer]').forEach(b=>b.onclick=()=>{
  if(lock){session.queued={id:d.id,n:d.n,choice:+b.dataset.duAnswer};box.querySelectorAll('[data-du-answer]').forEach(el=>el.disabled=true);return}
  if(!seconds(until))return;
@@ -3244,12 +3296,16 @@ async function duel80(invitationId=null,chooseGuestLesson=false){
  scrollTo(0,0);return
  }
  if(d.phase==='done'){
+ if(!verifiedFive99(lesson?.q,d.selected,d.keys,d.mine)){
+ box.innerHTML='<div role="alert">تعذّر التحقّق من إجابات التحدّي. أعد فتح النتيجة من سجلّ التحديات.</div><button class="btn" id="duAgain80">العودة إلى التحديات</button>';
+ $('#duAgain80').onclick=back;return
+ }
  const win=d.mine>d.other,tie=d.mine===d.other;
  const why=d.bonus?'أضيفت '+ar(d.bonus)+' نقطة إلى رصيدك':tie?'لا نقاط للتعادل':win?'لم تتحقق شروط المكافأة.':'فرصة جديدة في التحدّي القادم.';
  const tip=d.mine===5?'أتقنت الأسئلة الخمسة. جرّب درسًا آخر.':(d.n<5?'خصّص نحو ٢٤ ثانية لكل سؤال. ':'')+(d.n>d.mine?'راجع شرح الأسئلة البرتقالية ثم حاول الإجابة عنها دون النظر إلى الحل.':'راجع الأسئلة التي فاتتك قبل الجولة التالية.');
  box.innerHTML='<section class="duResult80 '+(win?'duWin80':'')+'"><strong>'+(win?'🏆 فزت بالتحدّي':tie?'🤝 تعادل':'أحسنت المحاولة')+'</strong><div>أنت '+ar(d.mine)+' • '+peer+' '+ar(d.other)+'</div><h3>إتقانك '+ar(d.mine*20)+'٪ · '+ar(d.mine)+' من ٥</h3><p>'+why+'</p></section><h3>توصية لك</h3><p>'+tip+'</p><button class="btn" id="duAgain80">العودة إلى التحديات</button><h3>مراجعة الأسئلة الخمسة</h3>'+lesson.q.map(([q,opts],i)=>{
  const a=d.selected[i],c=d.keys[i],ok=a===c;
- return '<div class="duReview80"><b dir="auto">'+(ok?'✅ ':a==null?'⏳ ':'🟠 ')+esc(q)+'</b><div>إجابتك · '+(a==null?'لم تُجب':esc(opts[a]))+'</div>'+(!ok&&c!=null?'<div>الصحيح · '+esc(opts[c])+'</div>':'')+'<small>'+esc(lesson.ex?.[i]||'')+'</small></div>'
+ return '<div class="duReview80"><b dir="auto">'+(ok?'✅ ':a==null?'⏳ ':'🟠 ')+prompt99({q,o:opts})+'</b><div>إجابتك · '+(a==null?'لم تُجب':comparison97(opts[a],true))+'</div>'+(!ok&&c!=null?'<div>الصحيح · '+correction99({q,o:opts},c)+'</div>':'')+'<small>'+comparison97(lesson.ex?.[i]||'')+'</small></div>'
  }).join('');
  $('#duAgain80').onclick=back;scrollTo(0,0);
  if(lastResult!==d.id){lastResult=d.id;rpc('ufuq_ex_me').then(x=>{if(x&&user===CUR_EMAIL)ME=x}).catch(()=>{})}
