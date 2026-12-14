@@ -1,0 +1,81 @@
+begin;
+create table if not exists ufuq.scene_questions97 (
+ k text primary key references ufuq.scene_catalog(k) on delete cascade,
+ solutions text not null check (length(solutions)>0 and length(solutions)%16=0)
+);
+create table if not exists ufuq.scene_responses97 (
+ student uuid references ufuq.ex_profiles(id) on delete cascade,
+ k text references ufuq.scene_catalog(k) on delete cascade,
+ run uuid not null, question int not null, tries int not null check (tries in(1,2)),
+ pts int not null check(pts in(0,5,10)), primary key(student,k,run,question)
+);
+alter table ufuq.scene_questions97 enable row level security;
+alter table ufuq.scene_responses97 enable row level security;
+revoke all on ufuq.scene_questions97,ufuq.scene_responses97 from public,anon,authenticated;
+insert into ufuq.scene_questions97(k,solutions)
+ select key,value from jsonb_each_text($data$CATALOG97$data$::jsonb)
+ on conflict(k) do update set solutions=excluded.solutions;
+
+do $patch$
+declare
+ body text := pg_get_functiondef('public.ufuq_ex_studio73(text,integer,integer[],uuid)'::regprocedure);
+ old_rule text := 'then 200 - 20 * (5 - correct) else 20 end;';
+ new_rule text := 'then 200 - 20 * (5 - correct) else 70 end;';
+begin
+ if (select count(*) from ufuq.scene_questions97)<>1501 or
+   (select sum(length(solutions)/16) from ufuq.scene_questions97)<>4480 then raise exception 'catalog mismatch';end if;
+ if strpos(body,old_rule)>0 then body:=replace(body,old_rule,new_rule);end if;
+ if strpos(body,new_rule)=0 then raise exception 'Unexpected replay rule';end if;
+ if strpos(body,'inline_total')=0 then
+  body:=replace(body,$a$'keys',$a$,$b$'inline_total',ufuq.scene_sum97(u,p_key,p_run),'keys',$b$);
+ end if;
+ if (length(body)-length(replace(body,'inline_total','')))<>24 then raise exception 'Unexpected result format';end if;
+ execute body;
+end $patch$;
+create or replace function ufuq.scene_sum97(uid uuid,k97 text,run97 uuid)
+returns integer language sql stable set search_path='' as $$
+ select coalesce(sum(pts),0)::int from ufuq.scene_responses97 where student=uid and k=k97 and run=run97
+$$;
+revoke all on function ufuq.scene_sum97(uuid,text,uuid) from public,anon,authenticated;
+
+create or replace function public.ufuq_ex_scene_answer97(p_key text,p_run uuid,p_question integer,p_choice text,p_try integer)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ u uuid:=auth.uid(); p ufuq.ex_profiles; r ufuq.scene_runs; a ufuq.scene_responses97;
+ ct ufuq.ex_contest;inc boolean; expected text; earned int:=0; attempt int;
+begin
+ select * into p from ufuq.ex_profiles where id=u for update;
+ if p.id is null or not coalesce((p.status in ('approved','pending') and p.paid_until>now()) or ufuq.ex_trial_ok(p),false) then raise exception 'not_active';end if;
+ if p_try is null or p_try not in (1,2) or p_question is null or p_question not between 1 and 100 or coalesce(length(p_choice),0) not between 1 and 4096 then raise exception 'bad_choice';end if;
+ select substr(q.solutions,1+(p_question-1)*16,16) into expected
+ from ufuq.scene_questions97 q join ufuq.scene_catalog c on c.k=q.k where q.k=p_key and c.g=p.grade;
+ if coalesce(length(expected),0)<>16 then raise exception 'bad_scene';end if;
+ select * into r from ufuq.scene_runs where student=u and k=p_key for update;
+ if not found or p_run is null or p_run is distinct from r.run_id then raise exception 'old_run';end if;
+ select * into a from ufuq.scene_responses97 where student=u and k=p_key and run=p_run and question=p_question;
+ attempt:=coalesce(a.tries,0)+1;
+ if p_try>attempt then raise exception 'bad_attempt';end if;
+ if p_try=attempt and coalesce(a.pts,0)=0 then
+  if left(md5(p_choice),16)=expected then
+   earned:=case when attempt=1 and r.done is null then 10 else 5 end;
+  end if;
+  insert into ufuq.scene_responses97(student,k,run,question,tries,pts) values(u,p_key,p_run,p_question,attempt,earned)
+  on conflict(student,k,run,question) do update set tries=excluded.tries,pts=excluded.pts
+  returning * into a;
+  if earned>0 then
+   ct:=ufuq.ex_cur();inc:=ct.id is not null and now()<ct.ends_at;
+   update ufuq.ex_profiles set points=coalesce(points,0)+earned,week_points=coalesce(week_points,0)+earned,
+    c_points=case when not inc then c_points when c_id=ct.id then coalesce(c_points,0)+earned else earned end,
+    c_vpoints=case when inc and c_id is distinct from ct.id then 0 else c_vpoints end,
+    c_correct=case when inc and c_id is distinct from ct.id then 0 else c_correct end,
+    c_answered=case when inc and c_id is distinct from ct.id then 0 else c_answered end,
+    c_id=case when inc then ct.id else c_id end where id=u;
+  end if;
+ end if;
+ return jsonb_build_object('awarded',earned,'credited',a.pts,'retry',a.pts=0 and a.tries=1,'me',public.ufuq_ex_me());
+end $$;
+revoke all on function public.ufuq_ex_scene_answer97(text,uuid,integer,text,integer) from public,anon;
+grant execute on function public.ufuq_ex_scene_answer97(text,uuid,integer,text,integer) to authenticated;
+commit;
+select count(*) as scenes,sum(length(solutions)/16) as questions,
+ strpos(pg_get_functiondef('public.ufuq_ex_studio73(text,integer,integer[],uuid)'::regprocedure),'else 70 end;')>0 as replay70 from ufuq.scene_questions97;
