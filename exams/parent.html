@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b4a">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://jcfjicctftvsmtamvtof.supabase.co; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>متابعة وليّ الأمر | أفق</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#123743;--teal:#076963;--muted:#486872;--light:#e6f3f0;--line:#d9e8e6;--warm:#965012}
+body{margin:0;background:#f1f7f6;color:var(--ink);font:16px/1.65 "Geeza Pro","Segoe UI",Tahoma,Arial,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,5vw,34px);line-height:1.45}h2{font-size:20px;line-height:1.55}h3{font-size:17px}
+small,.hint{font-size:14px;color:var(--muted)}button,input{font:inherit}button{border:0;cursor:pointer;padding:10px 16px;min-height:44px;border-radius:14px;font-weight:700;color:var(--teal);background:var(--light)}button:disabled{opacity:.65;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #d79123;outline-offset:3px}
+header{background:#0b3b4a;color:white;padding:calc(12px + env(safe-area-inset-top)) 0 12px}header .bar,main{width:min(1024px,94%);margin-inline:auto}
+.bar,.row,.label{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}.brand strong{font-size:25px;color:#ffde97}.brand span{border-right:1px solid #ffffff4d;padding-right:10px}
+main{padding:20px 0 50px}section,.card,.hero{padding:clamp(15px,3vw,26px);border-radius:22px;border:1px solid var(--line);background:white;box-shadow:0 8px 20px #154f4a06}
+.gate{max-width:440px;margin:clamp(20px,8vh,90px) auto 0;padding:clamp(20px,5vw,36px)}.gate p,.gate form{margin-top:14px}.gate svg{background:var(--light);padding:12px;border-radius:18px;color:var(--teal)}.gate input{letter-spacing:.16em;text-align:center;color:var(--ink);font-size:23px;border:1px solid #a9cbc9;background:#f4f9f8;border-radius:14px;margin:6px 0 14px;padding:10px;width:100%;min-height:52px}
+.primary{color:white;background:var(--teal);border-radius:14px;width:100%;font-size:17px}.gate label{font-weight:700}.gate [role=alert]{color:#a23040;min-height:25px}
+.hero{background:radial-gradient(ellipse at top left,#248b81,#0b4b56 55%,#0b3b4a);color:white;border:0;position:relative;overflow:hidden}.hero:after{content:'';position:absolute;top:-165px;left:-94px;width:300px;height:300px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 29px #ffffff0a,0 0 0 60px #ffffff07;pointer-events:none}
+.hero .kicker{font-size:14px;color:#d6f9ed;font-weight:700}.hero h1{overflow-wrap:anywhere;margin:3px 0 12px}.hero small{color:#d4f1ee}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+.metric{border-radius:15px;background:#ffffff13;padding:12px 16px;overflow-wrap:anywhere}.metric b{display:block;color:#ffdf9e;font-size:clamp(19px,3.4vw,29px);line-height:1.5}.metric span{font-size:14px}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:16px;margin:16px 0}.grid section{min-width:0}
+.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0}.day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;background:none;color:var(--muted);padding:7px 0;font-size:12px;border-radius:10px;line-height:1.5}
+.day[aria-pressed=true]{background:#dff1ed;color:#064f4a}.day .stick{height:92px;display:flex;align-items:flex-end;width:52%;border-radius:6px;background:#f2f6f6}.stick i{width:100%;border-radius:6px;background:#61b4a6}.day[aria-pressed=true] .stick i{background:var(--teal)}.day em{font-style:normal;font-size:11px}
+.detail{background:#f1f8f7;padding:12px 14px;border-radius:14px}.detail p{color:var(--muted);font-size:14px}.detail b{font-size:15px}
+table{font-size:14px;border-collapse:collapse;text-align:right;width:100%;margin-top:12px}td,th{padding:10px 4px;border-bottom:1px solid #e1edeb}th{color:var(--muted);font-size:13px}td:nth-child(n+2),th:nth-child(n+2){text-align:center}tr:last-child td{border:0}
+.subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.subject{border:1px solid var(--line);padding:16px;border-radius:16px;overflow-wrap:anywhere}.label{align-items:flex-start;flex-wrap:wrap}.label span{font-size:14px;color:var(--teal);font-weight:bold}.meter{display:flex;height:7px;border-radius:10px;background:#eaf2f2;margin:12px 0;overflow:hidden}.meter i{background:#138377}.subject.review .meter i{background:#ce7e28}.subject.review .label span{color:var(--warm)}.needs{font-size:14px;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.needs ul{padding:0 18px 0 0;margin:5px 0}.needs strong{color:var(--warm)}.note{border-right:3px solid #75bcb3;padding:5px 12px;margin:14px 0;color:#345861;font-size:14px}.foot{font-size:13px;color:var(--muted);text-align:center;margin:15px auto}
+[hidden]{display:none!important}
+@media(max-width:770px){.grid,.subjects{grid-template-columns:minmax(0,1fr)}.grid{gap:12px}.bar button{font-size:14px}.brand{font-size:15px}.metrics{gap:6px}.metric{padding:10px}.metric span{font-size:13px}}
+@media(max-width:440px){.metric b{font-size:19px}.metrics{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}.day{font-size:11px}.day em{font-size:10px}.chart{gap:2px}.brand{gap:6px}.brand strong{font-size:22px}.bar button{padding:9px 12px}.brand span{padding-right:6px}table{font-size:13px}.label{gap:4px}}
+@media print{header button,.foot{display:none}.hero,.hero *{color:#123743!important}.subject,section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><strong>أفق</strong><span>متابعة وليّ الأمر</span></div><button id="exit" type="button" hidden>إغلاق التقرير</button></div></header>
+<main id="report"><noscript>لتشغيل التقرير، فعّل جافاسكربت في المتصفح.</noscript></main>
+<script>
+(()=>{
+ 'use strict';
+ const U='https://jcfjicctftvsmtamvtof.supabase.co',K='sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY';
+ const root=document.getElementById('report'),exit=document.getElementById('exit');
+ let token=location.hash.slice(1),pending=null,deadline=0,expiryTimer;
+ const removeHash=()=>{try{history.replaceState(null,'',location.pathname)}catch{}};
+ removeHash();
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const count=x=>Number.isFinite(Number(x))?Math.max(0,Math.floor(Number(x))):0;
+ const ar=x=>count(x).toLocaleString('ar-EG',{useGrouping:false});
+ const ms=x=>Number.isFinite(Date.parse(x))?Date.parse(x):0;
+ const timeTitle=t=>new Date(t).toLocaleString('ar-OM',{timeZone:'Asia/Muscat',dateStyle:'medium',timeStyle:'short'});
+ const date=(str,fmt)=>{const t=ms(String(str).slice(0,10)+'T12:00:00Z');return t?new Date(t).toLocaleDateString('ar-OM',{timeZone:'Asia/Muscat',...fmt}):'—'};
+ const shortDay=s=>date(s,{day:'numeric',month:'numeric'});
+ function duration(x){
+  const n=count(x);if(n<60)return ar(n)+' ث';
+  const min=Math.floor(n/60);return min<60?ar(min)+' د':ar(Math.floor(min/60))+' س'+(min%60?' و'+ar(min%60)+' د':'')
+ }
+ const total=(items,k)=>items.reduce((sum,d)=>sum+count(d[k]),0);
+ const pct=(ok,bad)=>ok+bad?ar(Math.round(100*ok/(ok+bad)))+'٪':'—';
+ function end(title,description){
+  token='';pending?.abort();pending=null;deadline=0;clearTimeout(expiryTimer);exit.hidden=true;
+  root.replaceChildren();const panel=document.createElement('section');panel.className='gate';
+  const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=description;
+  panel.append(h,p);root.append(panel)
+ }
+ function close(){end('أُغلق التقرير','للاطّلاع عليه مجددًا، افتح الرابط الأصلي وأدخل الرمز.')}
+ function expired(){end('انتهت صلاحية العرض','افتح الرابط الأصلي مجددًا. إذا انتهت صلاحيته، اطلب رابطًا جديدًا من حساب الطالب.')}
+ exit.onclick=close;
+ window.addEventListener('pagehide',close);
+ window.addEventListener('hashchange',()=>{if(location.hash){removeHash();close()}});
+ document.addEventListener('visibilitychange',()=>{if(deadline&&Date.now()>=deadline)expired()});
+ if(window.top!==window.self||!/^[a-f\d]{32,128}$/i.test(token)){
+  end('تحتاج إلى رابط التقرير الكامل','افتح الرابط الخاص الذي شاركه الطالب معك من صفحة تقرير وليّ الأمر في أفق.');return
+ }
+ root.innerHTML='<section class="gate"><svg width="58" height="58" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="13" width="22" height="16" rx="4"/><path d="M10 13V9a6 6 0 0112 0v4M16 20v4"/><circle cx="16" cy="19" r="1.5"/></svg><h1>تقرير خاص لوليّ الأمر</h1><p>أدخل رمز التقرير المكوّن من ٨ أرقام، الذي استلمته من الطالب.</p><form autocomplete="off"><label for="code">رمز التقرير</label><input dir="ltr" id="code" type="password" inputmode="numeric" maxlength="12" autocomplete="off" required autofocus><button class="primary" type="submit">عرض التقرير</button><p role="alert" id="message"></p></form><small>لا تستخدم رمز دخول الطالب. ينتهي العرض تلقائيًا بعد ١٥ دقيقة بحدّ أقصى.</small></section>';
+ const form=root.querySelector('form'),field=document.getElementById('code'),message=document.getElementById('message'),submit=form.querySelector('button');
+ function normalize(x){return x.replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n)).replace(/\s/g,'')}
+ form.onsubmit=async event=>{
+  event.preventDefault();if(pending||!token)return;
+  const code=normalize(field.value);message.textContent='';
+  if(!/^\d{8}$/.test(code)){message.textContent='أدخل ٨ أرقام فقط.';field.focus();return}
+  field.value='';field.disabled=true;submit.disabled=true;submit.textContent='جارٍ التحقق…';
+  const ctr=new AbortController();pending=ctr;const timeout=setTimeout(()=>ctr.abort(),15000);
+  try{
+   const response=await fetch(U+'/rest/v1/rpc/ufuq_ex_guardian_report80',{
+    method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},
+    body:JSON.stringify({p_token:token,p_code:code}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctr.signal
+   });
+   if(!token)return;
+   if(response.status===429){message.textContent='تكرّرت محاولات الدخول. انتظر قليلًا ثم أعد المحاولة.';return}
+   if(response.status>=500)throw Error('network');
+   const d=response.ok?await response.json():null;
+   if(!token)return;
+   if(!d||!Array.isArray(d.days)||!Array.isArray(d.subjects)||!Array.isArray(d.weeks)||ms(d.expires)<=Date.now()){
+    message.textContent='تعذّر فتح التقرير. تحقّق من الرمز وصلاحية الرابط.';return
+   }
+   render(d);token='';exit.hidden=false;deadline=Math.min(ms(d.expires),Date.now()+900000);
+   expiryTimer=setTimeout(expired,deadline-Date.now())
+  }catch{if(token)message.textContent='تعذّر الاتصال بخدمة التقارير. أعد المحاولة بعد قليل.'}
+  finally{clearTimeout(timeout);pending=null;field.disabled=false;submit.disabled=false;submit.textContent='عرض التقرير';if(token)field.focus()}
+ };
+ function render(d){
+  const days=d.days.slice(-7),weeks=d.weeks.slice(-4);
+  const seconds=total(days,'seconds'),ok=total(days,'correct'),wrong=total(days,'wrong'),scenes=total(days,'scenes');
+  const max=Math.max(1,...days.map(v=>count(v.seconds)));
+  const dayHtml=days.map((v,i)=>{
+   const h=count(v.seconds)?Math.max(5,Math.round(100*count(v.seconds)/max)):0;
+   return '<button class="day" type="button" aria-pressed="false" aria-controls="detail" aria-label="'+date(v.date,{weekday:'long',day:'numeric',month:'long'})+'، '+duration(v.seconds)+'" data-index="'+i+'"><span class="stick"><i style="height:'+h+'%"></i></span><span>'+date(v.date,{weekday:'short'})+'</span><em>'+shortDay(v.date)+'</em></button>'
+  }).join('');
+  const weekHtml=weeks.map(v=>'<tr><td>'+shortDay(v.date)+'</td><td>'+duration(v.seconds)+'</td><td>'+ar(v.correct)+'</td><td>'+ar(v.wrong)+'</td><td>'+pct(count(v.correct),count(v.wrong))+'</td></tr>').join('');
+  const current=weeks.at(-1),previous=weeks.at(-2);
+  const accuracy=week=>{const n=count(week?.correct)+count(week?.wrong);return n?Math.round(100*count(week.correct)/n):null};
+  const now=accuracy(current),last=accuracy(previous);
+  const trend=now===null||last===null?'ستظهر المقارنة عندما تتوفر إجابات في أسبوعين متتاليين.':now===last?'بقيت دقّة الإجابات عند '+ar(now)+'٪ مقارنة بالأسبوع السابق.':(now>last?'ارتفعت':'انخفضت')+' دقّة الإجابات من '+ar(last)+'٪ إلى '+ar(now)+'٪ مقارنة بالأسبوع السابق.';
+  const subjectHtml=d.subjects.map(v=>{
+   const score=v.readiness==null?null:Math.min(count(v.readiness),100),needs=Array.isArray(v.weak)?v.weak.filter(Boolean):[];
+   const label=score===null?'بيانات غير كافية':score>=80?'استعداد مرتفع':score>=60?'يتقدّم':'يحتاج مراجعة';
+   return '<article class="subject'+(score!==null&&score<60?' review':'')+'"><div class="label"><h3>'+esc(v.name||v.s)+'</h3><span>'+label+(score!==null?' · '+ar(score)+'٪':'')+'</span></div><div class="meter"><i style="width:'+(score||0)+'%"></i></div><p class="hint">'+ar(v.correct)+' صحيحة · '+ar(v.wrong)+' خاطئة</p>'+(needs.length?'<div class="needs"><strong>دروس مقترحة للمراجعة</strong><ul>'+needs.slice(0,3).map(name=>'<li>'+esc(name)+'</li>').join('')+'</ul></div>':'')+'</article>'
+  }).join('');
+  root.innerHTML='<div class="hero"><div class="kicker">الصف '+ar(d.grade)+' · آخر ٧ أيام</div><h1>متابعة تقدّم <bdi>'+esc(d.first||'الطالب')+'</bdi></h1><div class="metrics"><div class="metric"><b>'+duration(seconds)+'</b><span>وقت المذاكرة</span></div><div class="metric"><b>'+ar(ok)+'</b><span>إجابات صحيحة</span></div><div class="metric"><b>'+ar(wrong)+'</b><span>إجابات خاطئة</span></div></div><small>دقة الإجابات '+pct(ok,wrong)+' · المشاهد المكتملة خلال الفترة '+ar(scenes)+' · إجمالي المشاهد المكتملة '+ar(d.scenes)+'</small></div>'+
+   '<div class="grid"><section><h2>المذاكرة يومًا بيوم</h2><p class="hint">اختر يومًا لمعرفة الوقت والإجابات والمشاهد.</p><div class="chart">'+dayHtml+'</div><div class="detail" id="detail" aria-live="polite">لا توجد بيانات يومية بعد.</div></section>'+
+   '<section><h2>التقدّم الأسبوعي</h2><p class="hint">كل صف يمثّل سبعة أيام تبدأ بالتاريخ الموضّح.</p>'+(weekHtml?'<table><thead><tr><th>البداية</th><th>الوقت</th><th>صحيح</th><th>خطأ</th><th>الدقة</th></tr></thead><tbody>'+weekHtml+'</tbody></table>':'<p class="note">لا توجد بيانات أسبوعية بعد.</p>')+'<p class="note">'+trend+'</p></section></div>'+
+   '<section><h2>الاستعداد للامتحانات النهائية</h2><p class="hint">يظهر التقدير بعد الإجابة عن ٥ أسئلة مختلفة في المادة. يعتمد على دقة الإجابات وتغطية دروس المنهج منذ تفعيل المتابعة، ولا يتنبّأ بدرجة الامتحان.</p><div class="subjects">'+(subjectHtml||'<p>تظهر المواد عند بدء التدريب.</p>')+'</div></section>'+
+   '<p class="foot">التوقيت حسب سلطنة عُمان. ينتهي الرابط في '+esc(timeTitle(ms(d.expires)))+'.<br>للتحديث، أعد فتح الرابط الأصلي وأدخل الرمز. أغلق التقرير عند الانتهاء.</p>';
+  const buttons=Array.from(root.querySelectorAll('.day'));
+  function select(i){
+   const v=days[i];if(!v)return;
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+   document.getElementById('detail').innerHTML='<b>'+date(v.date,{weekday:'long',month:'long',day:'numeric'})+' · '+duration(v.seconds)+'</b><p>'+ar(v.correct)+' صحيحة · '+ar(v.wrong)+' خاطئة · المشاهد المكتملة '+ar(v.scenes)+'</p>'
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>select(i));select(days.length-1);
+ }
+})();
+</script>
+</body>
+</html>
