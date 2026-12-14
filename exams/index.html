@@ -252,7 +252,14 @@ audio{width:100%;margin-top:8px}
 .bdg{background:#fff;border-radius:16px;padding:8px 4px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
 .bdg img{width:72px;height:72px;display:block;margin:0 auto}
 .bdg b{display:block;font-size:12.5px;line-height:1.35;margin-top:2px}.bdg small{color:#7a8a88;font-size:11.5px}
-.bdg.lock img{filter:grayscale(1) brightness(1.15);opacity:.35}
+.hiddenMedal{display:inline-grid;place-items:center;position:relative;width:1em;height:1em;font-size:72px;vertical-align:middle;color:#688094}
+.hiddenMedal:before{content:"";position:absolute;width:.27em;height:.29em;border:.05em solid currentColor;border-radius:.18em .18em 0 0;top:.17em}
+.hiddenMedal:after{content:"؟";display:grid;place-items:center;position:relative;top:.27em;width:1.95em;height:1.6em;border-radius:.4em;background:var(--lock-bg,#688094);color:#fff;font:800 .28em/1 var(--f-d)}
+.medalShow .hiddenMedal,.bdg.next .hiddenMedal{--lock-bg:linear-gradient(135deg,#fff0af,#e8aa3c);color:#f6ce78}
+.medalShow .hiddenMedal:after,.bdg.next .hiddenMedal:after{color:#593506}
+.medalShow .hiddenMedal{font-size:clamp(90px,26vw,126px);filter:drop-shadow(0 0 14px #ffc24955)}
+.medalGroup summary .hiddenMedal{font-size:61px}
+.medalGroup .bdg .hiddenMedal{font-size:84px}
 /* Enamel, metalwork and gems scale with the point medal. */
 .pointMedal{
  display:inline-grid;place-items:center;position:relative;isolation:isolate;vertical-align:middle;
@@ -299,9 +306,7 @@ audio{width:100%;margin-top:8px}
 .medalGroup .bgrid{padding:0 9px 10px;grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:6px}
 .medalGroup .bdg{box-shadow:none;background:#eff9f5;color:#134f52;border-radius:13px;overflow:hidden}
 .medalGroup .bdg.lock{background:#f2f5f8;color:#405463}
-.medalGroup .lock .pointMedal{filter:saturate(.45) opacity(.64)}
 .medalGroup .bdg.next{box-shadow:inset 0 0 0 2px #e6ad38;background:#fff8e8}
-.medalGroup .bdg.next .pointMedal{filter:none}
 .medalGroup .bdg small{display:block;margin-top:3px}
 .cele .md img{width:200px;height:200px;filter:drop-shadow(0 0 30px rgba(255,220,120,.9))}
 .cele .pointMedal{font-size:200px}
@@ -825,22 +830,24 @@ function pointMedal(i){
   ${tier>=16?'<i class="medalStar"></i>':''}
  </span>`
 }
+const hiddenMedal='<span class="hiddenMedal" role="img" aria-label="وسام مقفل"></span>';
 function medalCollection(have){
  const next=BT.findIndex((_,i)=>!have.has(i+1));
  const focus=next<0?BT.length-1:next;
  return BTN.map((title,tier)=>{
   const start=tier*10,points=BT.slice(start,start+10);
-  const count=points.filter((_,j)=>have.has(start+j+1)).length;
+  const earnedInTier=points.map((_,j)=>start+j).filter(i=>have.has(i+1));
+  const count=earnedInTier.length;
   return `<details class="medalGroup" ${tier===bTier(focus)?'open':''}>
-   <summary>${pointMedal(start+9)}
-    <span><strong>${title} · ${BMT[tier]}</strong>
+   <summary>${count?pointMedal(earnedInTier[count-1]):hiddenMedal}
+    <span><strong>${count?title+' · '+BMT[tier]:'الرتبة '+ar(tier+1)}</strong>
      <small>${ar(count)} من ١٠ · حتى ${ar(points[9])} نقطة</small></span>
    </summary>
    <div class="bgrid">${points.map((target,j)=>{
     const i=start+j,earned=have.has(i+1);
     const date=earned?new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):'';
     return `<div class="bdg ${earned?'':'lock'} ${i===next?'next':''}">
-     ${pointMedal(i)}<b>${i===next?'التالي · ':''}وسام ${ar(i+1)}</b>
+     ${earned?pointMedal(i):hiddenMedal}<b>${i===next?'التالي · ':''}وسام ${ar(i+1)}</b>
      <small>${ar(target)} نقطة</small>${earned?'<small>✓ '+date+'</small>':''}
     </div>`
    }).join('')}</div>
@@ -876,9 +883,9 @@ async function viewAch(){
   const focus=next<0?BT.length-1:next;
   const pct=nx?Math.max(0,Math.min(100,Math.floor((ACHP-pv)/(nx-pv)*100))):100;
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
-   <div class="medalShow">${pointMedal(focus)}<div>
+   <div class="medalShow">${nx?hiddenMedal:pointMedal(focus)}<div>
     <small>${nx?'وسامك التالي':'أكملت مجموعة أفق'} · ${ar(focus+1)} من ${ar(BT.length)}</small>
-    <strong>${bName(focus)}</strong>
+    <strong>${nx?'اكتشفه عند الفوز به':bName(focus)}</strong>
     <small>${nx?'تبقّى '+ar(Math.max(0,nx-ACHP))+' نقطة للوصول إلى '+ar(nx):'بلغت ١٠٠ ألف نقطة'}</small>
    </div></div>
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
@@ -889,7 +896,7 @@ async function viewAch(){
    ${medalCollection(have)}
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
    <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
-   <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
+   <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}">${h?`<img src="img/bd/m${i+1}.webp" alt="" loading="lazy">`:hiddenMedal}<b>الإتقان ${h?BMT[i]:ar(i+1)}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
   </div></div>`;
 }
 /* ---------------- حسابات الإخوة على الجهاز ---------------- */
