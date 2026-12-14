@@ -50,14 +50,14 @@ h2{font-size:19px;margin:26px 0 12px}
 .tip b{color:var(--ink)}
 /* registration */
 #reg{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
-#reg[hidden]{display:none}
+#reg[hidden],.box[hidden],.box [hidden]{display:none}
 .box{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 14px 40px #0000001f}
 .box .logo{width:64px;height:64px;margin:0 auto 10px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:32px}
 .box h2{margin:0 0 4px;font-size:21px}
 .box p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
 .box input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:17px;text-align:center}
 .box input:focus{border-color:var(--brand);outline:none}
-.box button{margin-top:12px;width:100%;padding:12px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.box button{display:block;margin-top:12px;width:100%;padding:12px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
 .box button:disabled{opacity:.5;cursor:default}
 .box .err{color:var(--b3);font-size:13.5px;min-height:1.4em;margin-top:6px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
@@ -68,18 +68,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   <form class="box" id="regf" autocomplete="off">
     <div class="logo">📚</div>
     <h2>أهلًا بكِ في منصتك الخاصة</h2>
-    <p>عروض وألعاب اللغة العربية للصف الثالث – الفصل الأول.<br>اكتبي اسمك مرة واحدة، ويُحفظ على هذا الجهاز.</p>
+    <p>عروض وألعاب اللغة العربية للصف الثالث – الفصل الأول.<br>اكتبي اسمك مرة واحدة. المنصة باسمك وحدك، وتعمل على جهازين.</p>
     <input id="nm" maxlength="40" placeholder="اسم المعلمة" aria-label="اسم المعلمة">
     <div class="err" id="err"></div>
     <button id="go" type="submit">دخول المنصة</button>
   </form>
+  <div class="box" id="blk" hidden><div class="logo">🔒</div><h2></h2><p></p><button type="button" hidden></button></div>
 </div>
 
 <header><div class="top">
   <small>منصة أفق التعليمية</small>
   <h1>اللغة العربية – الصف الثالث</h1>
   <p>عروض الدروس وألعابها – الفصل الدراسي الأول</p>
-  <div class="who" id="who" hidden>👩‍🏫 <span>منصة المعلمة: <b id="tn"></b></span> <button type="button" id="edit">تعديل الاسم</button></div>
+  <div class="who" id="who" hidden>👩‍🏫 <span>منصة المعلمة: <b id="tn"></b></span></div>
 </div></header>
 
 <main>
@@ -145,22 +146,69 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cp');if(b)copy(b.dataset.u,b)});
 
-  var reg=document.getElementById('reg'), nm=document.getElementById('nm');
+  /* Locked to one teacher through the site's private-link system («الرابط الخاص», p/index.html): link CODE in the Supabase table
+     pick_links (1 subject = 3/arabic/, 2 devices). The first device writes her name (pick_choose) and it is fixed on the server; any third
+     device gets «full» (she may swap her oldest device twice a day); a stopped link takes the sections back. Last answer cached for offline use. */
+  var CODE='6b6f35c5f5714a', SUBJ='3/arabic/', PHONE='76506037';
+  var SB='https://jcfjicctftvsmtamvtof.supabase.co/rest/v1/rpc/', SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjZmppY2N0ZnR2c210YW12dG9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzNjY4OTQsImV4cCI6MjEwNjk0Mjg5NH0.a3a2pHnyb8ht6OFK_gedqShexSp8L_o8ws1CFKFfJc0';
+  var CK='afuq-plc-'+CODE;
+  function del(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}document.cookie=k+'=; path=/; max-age=0'}
+  function lock(){SECTIONS.forEach(function(s){del('ofuq-g3a-unlock-'+s)});del(CK);del(CK+'n');del(NAME_KEY)}
+  function dev(){
+    var d=get('afuq-dev');
+    if(!/^[0-9a-f]{32}$/.test(d)){var m=/(?:^|\s)afuqdev=([0-9a-f]{32})(?:\s|$)/.exec(window.name||'');d=m?m[1]:''}
+    if(!/^[0-9a-f]{32}$/.test(d)){try{d=sessionStorage.getItem('afuq-dev')||''}catch(e){d=''}}
+    if(!/^[0-9a-f]{32}$/.test(d)){var a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}d='';for(var j=0;j<16;j++)d+=('0'+a[j].toString(16)).slice(-2)}
+    set('afuq-dev',d);try{sessionStorage.setItem('afuq-dev',d)}catch(e){}
+    try{if(!/afuqdev=/.test(window.name||''))window.name=((window.name||'')+' afuqdev='+d).trim()}catch(e){}
+    return d;
+  }
+  function rpc(fn,body){return fetch(SB+fn,{method:'POST',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+
+  var reg=document.getElementById('reg'), form=document.getElementById('regf'), blk=document.getElementById('blk'), nm=document.getElementById('nm'), go=document.getElementById('go'), err=document.getElementById('err');
   function show(name){
+    unlock();set(CK,SUBJ);set(CK+'n',name);set(NAME_KEY,name);set('afuq-pl-last',CODE);
     document.getElementById('tn').textContent=name;document.getElementById('who').hidden=false;
     reg.hidden=true;document.title='منصة '+name+' – اللغة العربية – الصف الثالث';
   }
-  function ask(prefill){nm.value=prefill||'';reg.hidden=false;setTimeout(function(){nm.focus()},50)}
-  document.getElementById('regf').addEventListener('submit',function(e){
+  function msg(title,text,btn){
+    reg.hidden=false;form.hidden=true;blk.hidden=false;
+    blk.querySelector('h2').textContent=title;blk.querySelector('p').textContent=text;
+    var x=blk.querySelector('button');x.hidden=!btn;if(btn){x.disabled=false;x.textContent=btn.t;x.onclick=btn.f}
+  }
+  function ask(){reg.hidden=false;blk.hidden=true;form.hidden=false;setTimeout(function(){nm.focus()},50)}
+  var D=dev();
+  function start(){
+    msg('لحظة…','جارٍ التحقق من المنصة.');
+    rpc('pick_open',{p_code:CODE,p_device:D}).then(function(r){
+      var s=r&&r.status;
+      if(s==='ok') show(r.name||get(CK+'n')||'');
+      else if(s==='chooser'){lock();ask()}
+      else if(s==='full'){lock();
+        msg('هذه المنصة مستعملة على جهازين','المنصة خاصة بمعلمة واحدة وتعمل على جهازين فقط (كل متصفح أو تطبيق في الهاتف يُحسب جهازًا).'+(r.can_swap?' إن كان هذا جهازك فاستبدلي به أقدم جهاز (مرتان كل ٢٤ ساعة).':' استُخدم الاستبدال مرتين خلال ٢٤ ساعة؛ حاولي لاحقًا أو تواصلي مع منصة أفق على '+PHONE+'.'),
+          r.can_swap?{t:'استبدال أقدم جهاز بهذا الجهاز',f:function(){this.disabled=true;rpc('pick_swap',{p_code:CODE,p_device:D}).then(function(x){if(x&&x.status==='ok')start();else msg('تعذّر الاستبدال','استُخدم الاستبدال مرتين خلال ٢٤ ساعة. حاولي لاحقًا أو تواصلي مع منصة أفق على '+PHONE+'.')}).catch(function(){msg('تعذّر الاتصال','تأكدي من الإنترنت ثم أعيدي فتح الصفحة.')})}}:null)}
+      else if(s==='stopped'){lock();msg('تم إيقاف هذه المنصة','للتجديد تواصلي مع منصة أفق على '+PHONE+'.')}
+      else {lock();msg('الرابط غير صحيح','تواصلي مع منصة أفق على '+PHONE+'.')}
+    }).catch(function(){
+      var n=get(CK+'n'); if(get(CK)===SUBJ&&n) show(n); /* offline: what this device was given last time */
+      else msg('تعذّر الاتصال','تأكدي من اتصالك بالإنترنت ثم أعيدي فتح الصفحة.',{t:'إعادة المحاولة',f:start});
+    });
+  }
+  form.addEventListener('submit',function(e){
     e.preventDefault();var v=nm.value.replace(/\s+/g,' ').trim();
-    if(v.length<2){document.getElementById('err').textContent='اكتبي اسمك من فضلك';return}
-    set(NAME_KEY,v);unlock();show(v);
+    if(v.length<2){err.textContent='اكتبي اسمك من فضلك';return}
+    go.disabled=true;err.textContent='';
+    rpc('pick_choose',{p_code:CODE,p_device:D,p_subjects:[SUBJ],p_name:v}).then(function(x){
+      go.disabled=false;var s=x&&x.status;
+      if(s==='ok') show(x.name||v);
+      else if(s==='chosen') start(); /* someone registered first: pick_open decides whether this device may enter */
+      else if(s==='bad_name') err.textContent='اكتبي اسمًا من حرفين إلى ٦٠ حرفًا';
+      else start();
+    }).catch(function(){go.disabled=false;err.textContent='تعذّر الاتصال، أعيدي المحاولة'});
   });
-  document.getElementById('edit').addEventListener('click',function(){ask(get(NAME_KEY))});
 
   render();
-  var name=get(NAME_KEY);
-  if(name){unlock();show(name)}else ask();
+  start();
 })();
 </script>
 </body>
