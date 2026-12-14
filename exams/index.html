@@ -514,89 +514,8 @@ audio{width:100%;margin-top:8px}
 @keyframes duStars80{to{transform:rotate(65deg) scale(1.45);opacity:.48}}
 }
 
-/* Five-player league */
-.ft80{--ft-dark:#12354a;--ft-green:#08665b;--ft-faint:#e5f4ef;--ft-gold:#ffdf94;--ft-dim:#496774;color:var(--ft-dark);line-height:1.55}
-.ft80 [hidden]{display:none!important}
-.ft80 button,.ft80 select,.ft80 input{font-family:inherit;min-height:44px;border-radius:14px;transition:background-color .18s,box-shadow .18s}
-.ft80 button{font-weight:800;font-size:15px}
-.ft80 button:focus-visible,.ft80 input:focus-visible,.ft80 select:focus-visible,.ft80 summary:focus-visible{outline:3px solid #d49428;outline-offset:2px}
-.ft80 button:disabled{opacity:.66;cursor:wait}
-.ft80 #ftUpdate{margin-inline-start:auto}
-.ft80 .wrap{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.ft80 #ftPlay,.ft80 #ftExtra{min-width:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.ft80 #ftExtra:empty,.ft80 #ftMessage:empty{display:none}
-.ft80 #ftMessage{position:sticky;top:65px;z-index:4;background:#e4f6ea;color:#0c6552;border:1px solid #b4e0cc;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700;box-shadow:0 4px 20px #164a3d15}
-.ft80 #ftMessage.ftBad{background:#ffefe8;color:#8c3613;border-color:#e5b8a6}
-.ft80 :is(h2,h3,h4,p){margin:0}
-.ft80 h2{font-size:clamp(21px,5vw,27px);font-weight:900}
-.ft80 h3{font-size:18px;line-height:1.75}
-.ft80 h4{margin:14px 0 6px;font-size:16px;color:var(--ft-green)}
-.ft80 b,.ft80 h2,.ft80 h3,.ft80 h4,.ft80 .ftReview,.ft80 .ftChoice{overflow-wrap:anywhere}
-.ft80 .ftRow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.ft80 .ftRow>*{min-width:0}
-.ft80 .ftRow button{flex-shrink:0}
-.ft80 .ftCard,.ft80 .ftScore,.ft80 .ftBanner{padding:18px;border-radius:23px;box-shadow:0 5px 20px #1038470b}
-.ft80 .ftBanner,.ft80 .ftScore{isolation:isolate;background:linear-gradient(112deg,#0e716b,#16344f 92%);position:relative;color:#fff;overflow:hidden}
-.ft80 .ftBanner{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px}
-.ft80 .ftBanner::before,.ft80 .ftScore::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(ellipse farthest-side at 0 0,transparent 0 20px,#ffffff0c 21px 22px,transparent 23px 35px);pointer-events:none}
-.ft80 .ftShield{width:clamp(60px,19vw,96px);flex-shrink:0;filter:drop-shadow(0 9px 9px #05283e55);transform:rotate(-6deg)}
-.ft80 .ftWin{background:linear-gradient(135deg,#56346c,#153050)}
-.ft80 .ftWin .ftShield{animation:ftTrophy .75s both ease-out}
-@keyframes ftTrophy{from{transform:translateY(38px) scale(.7) rotate(-20deg);opacity:.15}to{transform:rotate(-6deg)}}
-.ft80 .ftBanner small,.ft80 .ftScore small{font-size:14px;font-weight:700;color:var(--ft-gold)}
-.ft80 .ftBanner p,.ft80 .ftScore p{color:#e0f6f3;margin-top:5px;font-size:15px}
-.ft80 .ftCard{background:#fff;border:1px solid #dcebea}
-.ft80 .ftCard p,.ft80 .ftCard small{display:block;margin:6px 0;color:var(--ft-dim);font-size:14px;line-height:1.65}
-.ft80 .ftPrivacy{background:#f1f8f7;border-inline-start:3px solid #62bda9;padding:12px;border-radius:10px}
-.ft80 .ftCard label{display:block;font-weight:700;font-size:15px;margin:14px 0 5px}
-.ft80 :is(input,select){width:100%;max-width:100%;display:block;background:#f5faf9;border:1px solid #bad6d6;color:var(--ft-dark);padding:10px 12px;font-size:16px}
-.ft80 input{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-align:center}
-.ft80 input::placeholder{color:#738997;font-weight:500}
-.ft80 .ftMain,.ft80 .ftDanger{display:block;width:100%;font-size:17px;padding:12px 14px}
-.ft80 .ftMain{color:#fff;background:linear-gradient(125deg,#086864,#087b72);box-shadow:0 6px 12px #0f664f1c}
-.ft80 .ftSoft,.ft80 .ftSelect button{background:var(--ft-faint);color:var(--ft-green);padding:9px 14px}
-.ft80 .ftDanger{background:#fff2f1;color:#983833}
-.ft80 .ftCard :is(.ftMain,.ftDanger){margin-top:12px}
-.ft80 .ftCard .ftRow .ftDanger{margin-top:0;width:auto}
-.ft80 .ftSeparator{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ft-dim);margin:13px 0}
-.ft80 .ftSeparator::before,.ft80 .ftSeparator::after{content:"";height:1px;flex:1;background:#d9e5e3}
-.ft80 .ftSelect{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#eff6f5;border-radius:16px;gap:4px;margin:8px 0}
-.ft80 .ftSelect button{background:transparent}
-.ft80 .ftSelect [aria-pressed=true]{background:#fff;color:#064e51;box-shadow:0 2px 6px #143c4d20}
-.ft80 .ftRules summary{cursor:pointer;font-size:16px;font-weight:800;color:#065a55}
-.ft80 .ftRank,.ft80 .ftMember{display:grid;align-items:center;grid-template-columns:36px 1fr auto;gap:10px;border-top:1px solid #e8efee;margin:4px 0 0;padding:10px 4px}
-.ft80 :is(.ftRank,.ftMember)>div:last-child:not(:nth-child(2)){text-align:left;font-size:14px;color:var(--ft-green)}
-.ft80 :is(.ftRank,.ftMember) small{margin:1px 0;font-size:13px}
-.ft80 .ftAvatar,.ft80 .ftRankNo{width:36px;height:36px;display:grid;place-items:center;background:#e4f6f1;color:#146259;border-radius:12px;font-weight:900;font-size:17px}
-.ft80 .ftRank:first-child .ftRankNo{background:#ffdf94;color:#593b00}
-.ft80 .ftRank:nth-child(2) .ftRankNo{background:#dbe6f0;color:#23445b}
-.ft80 .ftRank:nth-child(3) .ftRankNo{background:#f3d3b8;color:#813b12}
-.ft80 .ftVacant{color:#668083;font-size:14px}
-.ft80 .ftVacant .ftAvatar{border:1px dashed #8eb5b1;background:white}
-.ft80 .ftMe{border-radius:13px;padding-inline:8px;background:#f0faf5}
-.ft80 #ftSecret{margin:10px 0}
-.ft80 .ftRecent{display:flex;justify-content:space-between;text-align:right;gap:10px;padding:10px;width:100%;color:var(--ft-dark);background:#f3f8f8;margin-top:8px}
-.ft80 .ftRecent span{color:var(--ft-green);white-space:nowrap}
-.ft80 .ftCenter{text-align:center}
-.ft80 .ftLeft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 14px;border-radius:14px;background:#07263861;margin-top:12px}
-.ft80 .ftLeft bdi{font-variant-numeric:tabular-nums;color:var(--ft-gold);font-size:21px;font-weight:800}
-.ft80 .ftLeft .ftUrgent{color:#ffb798}
-.ft80 .ftVersus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px;margin:13px 0 4px}
-.ft80 .ftVersus>div{padding:11px 5px;background:#ffffff12;border:1px solid #ffffff30;border-radius:16px;display:grid;align-content:center;height:100%;overflow-wrap:anywhere}
-.ft80 .ftVersus strong{display:block;font-size:24px;font-weight:900}
-.ft80 .ftVersus small{font-size:12px}
-.ft80 .ftStat{display:grid;grid-template-columns:minmax(55px,1fr) 2fr auto;gap:12px;align-items:center;margin:6px 0;font-size:15px;overflow-wrap:anywhere}
-.ft80 .ftProgress{height:8px;overflow:hidden;border-radius:10px;background:#e9f2f2}
-.ft80 .ftProgress i{height:100%;border-radius:10px;display:block;background:linear-gradient(90deg,#38bca4,#14756c);transition:width .3s}
-.ft80 .ftChoice{display:flex;width:100%;align-items:center;gap:10px;text-align:start;padding:13px;background:#f7faf9;color:var(--ft-dark);border:1px solid #d1e4e2;margin:10px 0;font-size:17px}
-.ft80 .ftChoice i{min-width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:#e2f0ed;color:#0c6255}
-.ft80 .ftSelected{background:#d9f5ee;border-color:#14756c}
-.ft80 #ftSpeak{margin:10px 0 4px}
-.ft80 .ftReview{padding:12px 0;border-bottom:1px solid #e4efee}
-.ft80 .ftReview:last-child{border-bottom:0}
-@media(max-width:380px){.ft80 .ftCard,.ft80 .ftBanner,.ft80 .ftScore{padding:14px}.ft80 .ftRow{gap:7px}.ft80 .ftRank,.ft80 .ftMember{gap:6px}.ft80 .ftShield{width:54px}.ft80 .ftVersus small{font-size:11px}.ft80 .ftLeft{font-size:14px}.ft80 .ftSelect button{padding:8px}.ft80 .ftRecent{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.ft80 *{transition:none!important;animation:none!important}}
 
+ .quick81{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.quick81 button,.more81 summary{font-family:inherit;font-weight:bold;font-size:15px;color:#125653;background:#e5f6f1;border:1px solid #cbe8e1;border-radius:16px;padding:12px 5px;cursor:pointer}.quick81 #toDuel81{background:linear-gradient(120deg,#11395b,#166865);color:white}.quick81 small{display:block;font-size:12px;color:#ffe7a6}.tools81 button,.more81 summary{background:white}.more81 summary{padding:14px;margin:10px 0}.duReview80 small{display:block;line-height:1.8;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1152,16 +1071,17 @@ function header(){return `<div class="hero"><div class="who"><img src="${avatar(
 async function viewHome(){
   const idx=await getIndex(); const subs=(idx[ME.grade]||[]);
   app.innerHTML=`<div class="scr">${header()}<div class="wrap">
-   <div id="duelInvite80"></div>${homeLink80()}<div class="h80short"><button id="toTeam80">🏆 فرق الخمسة</button><button id="toBook80">📓 دفتر أخطائي</button></div><button class="stAd" id="stAd">🎬 ${SNOTE}</button><details id="presence"></details>${contestCard()}<div id="rewardsEntry"></div>
-   <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>
-   <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>
-   <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
-   <h2>أو اختر مادة</h2>
-   <p class="muted" style="margin:0 0 12px">قد يظهر بين أسئلة التدريب سؤال مصوّر من امتحان نهائي لمادتك. الإجابة الصحيحة عنه تمنحك ١٠ نقاط.</p>
+<div id="duelInvite80"></div>
+<div class="quick81"><button id="toDuel81">⚔️ تحدّي زميل <small>دقيقتان · ١٠٠ نقطة</small></button><button data-center80>🧭 مركز التفوّق</button></div>
+<h2>موادي</h2>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
+   <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
+<div class="quick81 tools81"><button id="toBook80">📓 دفتر أخطائي</button><button id="stAd">🎬 مشاهد الدروس</button></div>
+<details id="presence"></details>
+<details class="more81"><summary>ترتيبي والمسابقة والمكافآت</summary>   <div class="ranks"><div class="rk"><b>${ar(ME.rank_oman)}</b><span>مركزك في السلطنة</span></div><div class="rk"><b>${ar(ME.rank_grade)}</b><span>مركزك في صفك</span></div></div>   <div class="muted center" style="font-size:13.5px;margin:-4px 0 10px">دقّة إجاباتك ${ME.accuracy!=null?ar(ME.accuracy)+'٪':'—'} · ${left(ME.paid_until)?'باقي على اشتراكك '+left(ME.paid_until):''}</div>${contestCard()}<div id="rewardsEntry"></div></details>
   </div></div>`;
   renderOnline();loadRewards();prizeFeed();
-  $('[data-center80]').onclick=hub80;$('#toTeam80').onclick=()=>{leave80();teams80()};$('#toBook80').onclick=()=>book80();welcome80();
+  $('[data-center80]').onclick=hub80;$('#toDuel81').onclick=()=>{leave80();duel80()};$('#toBook80').onclick=()=>book80();welcome80();
   $('#stAd').onclick=()=>go('scenes');$('#allStudy').onclick=()=>startRound();
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
 }
@@ -1993,11 +1913,11 @@ async function viewMe(){
   $('#out').onclick=()=>{if(confirm('تسجيل الخروج؟ احفظ رمز حسابك أولًا.'))logout()};
 }
 function homeLink80(){
- return '<button class="hubLaunch80" data-center80><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ecfff6" stroke="#edbd67" stroke-width="4"/><path fill="#99dfd2" d="M32 6l5 21 21 5-21 5-5 21-5-21-21-5 21-5Z"/><path d="M49 13L37 38 14 50l12-24Z" fill="#0a5562"/><path d="M49 13L37 38 26 26Z" fill="#ed8642"/><circle cx="32" cy="32" r="4" fill="white"/></svg><span><b>مركز التفوّق</b><small>رحلتي · أخطائي · استعدادي · التحديات والفرق</small></span><i>←</i></button>'
+ return '<button class="hubLaunch80" data-center80><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ecfff6" stroke="#edbd67" stroke-width="4"/><path fill="#99dfd2" d="M32 6l5 21 21 5-21 5-5 21-5-21-21-5 21-5Z"/><path d="M49 13L37 38 14 50l12-24Z" fill="#0a5562"/><path d="M49 13L37 38 26 26Z" fill="#ed8642"/><circle cx="32" cy="32" r="4" fill="white"/></svg><span><b>مركز التفوّق</b><small>رحلتي · أخطائي · استعدادي · التحديات</small></span><i>←</i></button>'
 }
 let pulse80=0,tick80=0,working80=0,last80=0;
 function leave80(){
- stopDuel80();stopTeams80();clearInterval(pulse80);pulse80=0
+ stopDuel80();clearInterval(pulse80);pulse80=0
 }
 function welcome80(){
  clearInterval(pulse80);duelPulse80();pulse80=setInterval(()=>{if(!$('#duelInvite80')){clearInterval(pulse80);return}duelPulse80()},10000)
@@ -2038,7 +1958,7 @@ async function study80(s){
 }
 async function hub80(){
  const root=hubFrame80('مركز التفوّق');
- const tiles=[['📓','دفتر أخطائي','مراجعات متباعدة وشرح الحل','#fff1d8',()=>book80()],['🎯','استعدادي للنهائي','تغطية المنهج وخطة المراجعة','#dcf6ec',()=>readiness80()],['🏝️','رحلة التفوّق','اجتز الجزر واكتشف كنوزك','#ddf1ff',()=>journey80()],['⚔️','تحدّي زميل','٥ أسئلة في دقيقتين','#ffebdf',()=>duel80()],['🏆','فرق الخمسة','كوّن فريقك ونافس على الصدارة','#fff1c6',()=>teams80()],['🔐','تقرير وليّ الأمر','مشاركة خاصة لمدة ٧ أيام','#eeeaff',()=>guardian80()]];
+ const tiles=[['📓','دفتر أخطائي','مراجعات متباعدة وشرح الحل','#fff1d8',()=>book80()],['🎯','استعدادي للنهائي','تغطية المنهج وخطة المراجعة','#dcf6ec',()=>readiness80()],['🏝️','رحلة التفوّق','اجتز الجزر واكتشف كنوزك','#ddf1ff',()=>journey80()],['⚔️','تحدّي زميل','٥ أسئلة في دقيقتين','#ffebdf',()=>duel80()],['🔐','تقرير وليّ الأمر','مشاركة خاصة لمدة ٧ أيام','#eeeaff',()=>guardian80()]];
  root.innerHTML='<div id="duelInvite80"></div><div class="h80head"><div><small>الصف '+esc(GR[ME.grade])+' · الفصل الأول</small><strong>خطوتك التالية</strong><small id="h80line">اختر تدريبًا من مساراتك</small></div><button class="h80mini" id="h80start">ابدأ</button></div><div class="h80tiles">'+tiles.map(([icon,t,d,bg],i)=>'<button data-tile80="'+i+'"><em style="--tint:'+bg+'">'+icon+'</em><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div><div id="h80badges"></div>';
  root.querySelectorAll('[data-tile80]').forEach(b=>b.onclick=()=>{leave80();tiles[+b.dataset.tile80][4]()});
  $('#h80start').onclick=()=>readiness80();welcome80();
@@ -2440,7 +2360,7 @@ async function duel80(){
  const box=$('#duBody80'),error=$('#duError80');
  $('#duExit80').onclick=()=>{stopDuel80();hub80()};
  let state=null,subjects=[],subject='',lesson=null,loaded='',until=0,starts=0,lock=false,lastView='',reload=false,lastResult='';
- const subjectLabel=s=>subjects.find(x=>x.s===s)?.name||s||'المادة';
+ const subjectLabel=s=>(INDEX?.[state?.grade]||subjects).find(x=>x.s===s)?.name||s||'المادة';
  const later=ms=>{clearTimeout(session.poll);if(live())session.poll=setTimeout(()=>send(state?.id?'poll':'room'),ms)};
  const seconds=t=>Math.max(0,Math.ceil((t-performance.now())/1000));
  const timeText=t=>ar(Math.floor(t/60))+':'+ar(String(t%60).padStart(2,'0'));
@@ -2450,7 +2370,7 @@ async function duel80(){
  async function getLesson(key){
  if(loaded===key)return;
  const [g,s]=key.split('-');
- if(String(ME.grade)!==g||!subjects.some(x=>x.s===s))throw Error('duel_subject');
+ if(!/^\d{1,2}$/.test(g)||!/^[a-z0-9_]+$/i.test(s))throw Error('duel_subject');
  session.abort=new AbortController();
  const timer=setTimeout(()=>session.abort?.abort(),12000);
  try{
@@ -2480,13 +2400,13 @@ async function duel80(){
  lastView=version;stopSpeak();
  const head='<div class="duScore80"><div>'+face('أ','duMe80')+'<b>أنت</b><small>'+ar(d.n||0)+' / ٥</small></div><div><small>'+sub+'</small><strong id="duTime80" role="timer">'+timeText(seconds(until))+'</strong></div><div>'+face(d.peer,'')+'<b>'+peer+'</b><small id="duPeer80">'+ar(d.vs||0)+' / ٥</small></div></div>';
  if(d.phase==='room'){
- const explain='<div class="duIntro80"><span>⚔️</span><strong>اختر مادة وزميلًا</strong>'+info+'<p>أكمل الخمسة وتفوّق على زميلك لتحصل على ١٠ نقاط، بشرط أن يجيب عن سؤال واحد على الأقل. لا مكافأة للتعادل.</p><b>مكافآت اليوم · '+ar(d.paid)+' من ٣</b></div>';
+ const explain='<div class="duIntro80"><span>⚔️</span><strong>اختر مادة وزميلًا</strong>'+info+'<p>الأسئلة من صفّ صاحب الدعوة. يفوز الأكثر إجابات صحيحة بـ١٠٠ نقطة إذا أجاب الطرفان. لا نقاط للتعادل.</p></div>';
  if(!$('#duList80')){
- box.innerHTML=explain+'<label for="duSub80">المادة</label><select id="duSub80">'+subjects.map(x=>'<option value="'+esc(x.s)+'">'+esc(x.icon)+' '+esc(x.name)+'</option>').join('')+'</select><div class="duTitle80"><h3>متاحون من صفك</h3><button id="duUpdate80">تحديث</button></div><div id="duList80"></div><section id="duHistory80"></section>';
+ box.innerHTML=explain+'<label for="duSub80">المادة</label><select id="duSub80">'+subjects.map(x=>'<option value="'+esc(x.s)+'">'+esc(x.icon)+' '+esc(x.name)+'</option>').join('')+'</select><div class="duTitle80"><h3>المتصلون المتاحون</h3><button id="duUpdate80">تحديث</button></div><div id="duList80"></div><section id="duHistory80"></section>';
  $('#duSub80').value=subject;$('#duSub80').onchange=e=>{subject=e.target.value};$('#duUpdate80').onclick=()=>send('room')
  }
  const list=$('#duList80'),history=$('#duHistory80');
- const candidates=d.online.map(p=>'<button class="duSeat80" data-du-peer="'+esc(p.ref)+'">'+face(p.name,'')+'<b>'+esc(p.name||'زميل')+'</b><span>دعوة ←</span></button>').join('')||'<div class="duEmpty80">لا يوجد زميل متاح الآن. اتفق مع زميل من صفك على الدخول إلى التحديات في الوقت نفسه.</div>';
+ const candidates=d.online.map(p=>'<button class="duSeat80" data-du-peer="'+esc(p.ref)+'">'+face(p.name,'')+'<b>'+esc(p.name||'زميل')+' · الصف '+ar(p.grade)+'</b><span>دعوة ←</span></button>').join('')||'<div class="duEmpty80">لا يوجد زميل متاح الآن. اتفق مع زميل على الدخول إلى التحديات في الوقت نفسه.</div>';
  if(list.dataset.list!==JSON.stringify(d.online)){
  list.dataset.list=JSON.stringify(d.online);list.innerHTML=candidates;
  list.querySelectorAll('button').forEach(b=>b.onclick=()=>send('invite',{p_peer:b.dataset.duPeer,p_subject:subject}))
@@ -2500,7 +2420,7 @@ async function duel80(){
  }
  if(d.phase==='invite'||d.phase==='load'){
  const waiting=d.phase==='load',invited=!waiting&&!d.host;
- box.innerHTML=head+'<div class="duCenter80"><div class="duBeacon80">⚔️</div><h3>'+(waiting?'استعداد الطرفين':invited?'دعوة من '+peer:'بانتظار قبول '+peer)+'</h3>'+info+'<p>'+(waiting?'سيبدأ العدّ التنازلي بعد تحميل الأسئلة لدى الطرفين.':'المادة المختارة · '+sub)+'</p>'+(invited?'<button class="btn" id="duAccept80">قبول التحدّي</button>':'')+'<button class="btn ghost" id="duStop80">'+(invited?'رفض الدعوة':'إلغاء')+'</button></div>';
+ box.innerHTML=head+'<div class="duCenter80"><div class="duBeacon80">⚔️</div><h3>'+(waiting?'استعداد الطرفين':invited?'دعوة من '+peer:'بانتظار قبول '+peer)+'</h3>'+info+'<p>'+(waiting?'سيبدأ العدّ التنازلي بعد تحميل الأسئلة لدى الطرفين.':'المادة المختارة · '+sub+' · الصف '+ar(d.grade))+'</p>'+(invited?'<button class="btn" id="duAccept80">قبول التحدّي</button>':'')+'<button class="btn ghost" id="duStop80">'+(invited?'رفض الدعوة':'إلغاء')+'</button></div>';
  if(invited)$('#duAccept80').onclick=()=>send('accept');
  $('#duStop80').onclick=()=>send(invited?'decline':'cancel');
  return
@@ -2522,8 +2442,12 @@ async function duel80(){
  }
  if(d.phase==='done'){
  const win=d.mine>d.other,tie=d.mine===d.other;
- const why=d.bonus?'أضيفت ١٠ نقاط إلى رصيدك':tie?'لا نقاط للتعادل':win?(d.n<5?'تحتاج إلى إكمال الأسئلة الخمسة للمكافأة.':!d.vs?'لم يشارك زميلك بإجابة.':'اكتملت مكافآت اليوم الثلاث.'):'راجع إجاباتك ثم جرّب تحديًا آخر.';
- box.innerHTML='<section class="duResult80 '+(win?'duWin80':'')+'"><strong>'+(win?'🏆 فزت بالتحدّي':tie?'🤝 تعادل':'أحسنت المحاولة')+'</strong><div>أنت '+ar(d.mine)+' • '+peer+' '+ar(d.other)+'</div><p>'+why+'</p></section><button class="btn" id="duAgain80">العودة إلى التحديات</button><h3>مراجعة إجاباتك</h3>'+d.selected.map((a,i)=>'<div class="duReview80"><b dir="auto">'+(a===d.keys[i]?'✅ ':'🟠 ')+esc(lesson.q[i][0])+'</b><div>إجابتك · '+esc(lesson.q[i][1][a])+'</div>'+(a!==d.keys[i]?'<div>الصحيح · '+esc(lesson.q[i][1][d.keys[i]])+'</div>':'')+'<small>'+esc(lesson.ex[i])+'</small></div>').join('')+(d.n<5?'<p>لم تُجب عن '+ar(5-d.n)+' من الأسئلة.</p>':'');
+ const why=d.bonus?'أضيفت '+ar(d.bonus)+' نقطة إلى رصيدك':tie?'لا نقاط للتعادل':win?'لم تتحقق شروط المكافأة.':'فرصة جديدة في التحدّي القادم.';
+ const tip=d.mine===5?'أتقنت الأسئلة الخمسة. جرّب درسًا آخر.':(d.n<5?'خصّص نحو ٢٤ ثانية لكل سؤال. ':'')+(d.n>d.mine?'راجع شرح الأسئلة البرتقالية ثم حاول الإجابة عنها دون النظر إلى الحل.':'راجع الأسئلة التي فاتتك قبل الجولة التالية.');
+ box.innerHTML='<section class="duResult80 '+(win?'duWin80':'')+'"><strong>'+(win?'🏆 فزت بالتحدّي':tie?'🤝 تعادل':'أحسنت المحاولة')+'</strong><div>أنت '+ar(d.mine)+' • '+peer+' '+ar(d.other)+'</div><h3>إتقانك '+ar(d.mine*20)+'٪ · '+ar(d.mine)+' من ٥</h3><p>'+why+'</p></section><h3>توصية لك</h3><p>'+tip+'</p><button class="btn" id="duAgain80">العودة إلى التحديات</button><h3>مراجعة الأسئلة الخمسة</h3>'+lesson.q.map(([q,opts],i)=>{
+ const a=d.selected[i],c=d.keys[i],ok=a===c;
+ return '<div class="duReview80"><b dir="auto">'+(ok?'✅ ':a==null?'⏳ ':'🟠 ')+esc(q)+'</b><div>إجابتك · '+(a==null?'لم تُجب':esc(opts[a]))+'</div>'+(!ok&&c!=null?'<div>الصحيح · '+esc(opts[c])+'</div>':'')+'<small>'+esc(lesson.ex?.[i]||'')+'</small></div>'
+ }).join('');
  $('#duAgain80').onclick=back;scrollTo(0,0);
  if(lastResult!==d.id){lastResult=d.id;rpc('ufuq_ex_me').then(x=>{if(x&&user===CUR_EMAIL)ME=x}).catch(()=>{})}
  return
@@ -2576,294 +2500,6 @@ async function duel80(){
  session.clock=setInterval(timer,250);await send('room')
 }
 
-/* Five-player league. All membership, timing, marks and awards are decided by the server. */
-let currentTeam80=null;
-function stopTeams80(){
- const previous=currentTeam80;
- currentTeam80=null;
- if(!previous)return;
- clearTimeout(previous.poll);clearInterval(previous.clock);previous.abort?.abort();
- document.removeEventListener('visibilitychange',previous.focus);
- window.removeEventListener('online',previous.focus);
- stopSpeak()
-}
-async function teams80(){
- stopTeams80();stopDuel80();stopSpeak();stopPoll();stopVid();stopScene();$('#newsToast')?.remove();
- const session=currentTeam80={},owner=CUR_EMAIL,token=++roundToken,grade=ME.grade;
- const pane=document.createElement('section');
- pane.className='scr ft80';
- pane.innerHTML='<div class="top"><button id="ftBack" class="bk" aria-label="رجوع">→</button><h3>تحدّي الخمسة</h3><button id="ftUpdate" class="ftSoft">تحديث</button></div><div class="wrap"><div id="ftMessage" role="status"></div><div id="ftPlay"><div class="spin"></div></div><div id="ftExtra"></div></div>';
- app.replaceChildren(pane);scrollTo(0,0);
- const live=()=>currentTeam80===session&&owner===CUR_EMAIL&&token===roundToken&&pane.isConnected;
- const main=$('#ftPlay'),extra=$('#ftExtra'),feedback=$('#ftMessage');
- const errorMap={
-  not_active:'تحتاج إلى حساب نشط للعب.',team_exists:'أنت عضو في فريق بالفعل.',team_required:'انضم إلى فريق أولًا.',
-  team_name:'اختر اسمًا للفريق من القائمة.',team_invalid:'تحقّق من رمز الانضمام ومن أن الفريق في صفك.',team_full:'اكتمل عدد أعضاء الفريق.',team_busy:'الفريق مرتبط بدعوة أو تحدٍّ جارٍ.',
-  team_leader:'هذا الإجراء متاح للقائد فقط.',team_incomplete:'يجب أن يكتمل الفريقان بخمسة حسابات نشطة لكل منهما.',team_opponent:'الفريق المنافس غير متاح الآن. اختر فريقًا مكتملًا من صفّك.',
-  team_subject:'اختر مادة من صفّك.',team_duration:'اختر مدة التحدّي.',team_wait:'انتظر دقيقة قبل دعوة الفريق نفسه مجددًا.',team_expired:'انتهى الوقت. نتحقق من النتيجة.',
-  team_order:'تغيّر ترتيب المحاولة. نتحقق من آخر إجابة محفوظة.',bad_choice:'تعذّر حفظ الاختيار. حاول مجددًا.',no_match:'هذه المواجهة غير متاحة.',
-  team_file:'تعذّر تحميل أسئلة المادة. اضغط تحديث لإعادة المحاولة.'
- };
- const el=id=>pane.querySelector('#'+id);
- let state=null,subjects=[],subject='',duration=15,target='',draft='',confirmLeave=false,expose=false;
- let deadline=0,received=0,busy=false,queued=null,screen='',extras='',cache=null,refreshed='',historyMode=false;
- const active=m=>m?.phase==='invite'||m?.phase==='play';
- const number=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))):0;
- const label=s=>esc(subjects.find(x=>x.s===s)?.name||s||'المادة');
- const unit=n=>ar(String(n).padStart(2,'0'));
- const msText=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return (t>=3600?unit(Math.floor(t/3600))+':':'')+unit(Math.floor(t%3600/60))+':'+unit(t%60)};
- const timeTotal=t=>`<bdi dir="ltr">${msText(t)}.${ar(String(number(t)%1000).padStart(3,'0'))}</bdi>`;
- const remaining=()=>Math.max(0,deadline-performance.now());
- const durationLabel=n=>Number(n)===1440?'٢٤ ساعة':'١٥ دقيقة';
- const resultLabel=r=>({win:'فوز',loss:'خسارة',tie:'تعادل'}[r]||'انتهت');
- const crest=`<svg class="ftShield" viewBox="0 0 84 90" aria-hidden="true"><path d="M42 4 77 17v25c0 20-15 35-35 44C22 77 7 62 7 42V17Z" fill="#ffce6d"/><path d="M42 10 71 21v21c0 17-13 30-29 37C26 72 13 59 13 42V21Z" fill="#0e5964"/><path d="m42 10 29 11v21c0 17-13 30-29 37Z" fill="#0f766f"/><path d="m42 23 6 14 16 1-12 11 4 15-14-8-14 8 4-15-12-11 16-1Z" fill="#ffe6a2"/><path d="m42 23 6 14 16 1-22 7Z" fill="#fff5ce"/></svg>`;
- const rules='<details class="ftCard ftRules"><summary>كيف تُحسم المواجهة؟</summary><p>تبدأ المهلة بقبول قائد الفريق الآخر. يختار كل عضو وقت بدء محاولته، ثم يحلّ خمسة أسئلة. الوقت يستمر عند الخروج.</p><p>يفوز الفريق الأكثر إجابات صحيحة من ٢٥. عند التساوي يفوز الأقلّ في مجموع أوقات المحاولات. يُحسب وقت المواجهة كاملًا لمن لم يُكمل، ويُعلن التعادل عند تساوي المجموعين.</p><p>يحصل كل عضو أكمل أسئلته في الفريق الفائز على ١٠ نقاط مرة واحدة يوميًا إذا أتمّ ثلاثة طلاب من كل فريق على الأقل محاولاتهم. تعتمد لوحة الشرف على المواجهات المؤهّلة.</p></details>';
- function say(txt,bad=false){feedback.className=bad?'ftBad':'';feedback.textContent=txt}
- function inRoom(){return !state?.match}
- function schedule(ms){
-  clearTimeout(session.poll);
-  if(!live()||document.hidden||historyMode)return;
-  const m=state?.match;
-  if(!state?.team&&state!==null&&ms==null)return;
-  session.poll=setTimeout(()=>send(active(state?.match)?'poll':'room',{},true),ms??(m?.phase==='invite'?3500:m?.phase==='play'?(m.started&&m.n<5?15000:6500):12000))
- }
- function reset(){
-  if(busy)return;
-  historyMode=false;screen=extras='';state=null;confirmLeave=expose=false;target='';draft='';cache=null;queued=null;
-  stopSpeak();extra.innerHTML='';main.innerHTML='<div class="spin"></div>';say('');scrollTo(0,0);send('room')
- }
- el('ftBack').onclick=()=>{if(historyMode){reset();return}stopTeams80();hub80()};
- el('ftUpdate').onclick=()=>send(state?.match?'poll':'room');
- function discipline(code){return code.toUpperCase().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n)).replace(/\s+/g,'')}
- const names=['صقور أفق','نجوم عُمان','فرسان العلم','نسور القمة','أبطال الغد','شعلة التفوق','عدّاؤو المعرفة','روّاد الفوز','نمور الميدان','سفراء التميّز','أشبال المجد','كتيبة الأذكياء'];
- function enter(){
-  return `<div class="ftBanner"><div><small>الصف ${ar(grade)} · ٥ ضد ٥</small><h2>فريقك نحو القمّة</h2><p>اجمع أربعة زملاء من صفّك وواجهوا فريقًا آخر في مادة من اختياركم.</p></div>${crest}</div>
-  <section class="ftCard"><h3>ابدأ مع زملائك</h3><p class="ftPrivacy">عند إنشاء فريق أو الانضمام إليه، يظهر اسمك الأول لأعضاء الفريق والمنافسين، وقد يظهر في لوحة شرف الصف. شارك رمز الفريق مع زملائك فقط.</p><label for="ftName">اسم فريقك</label><select id="ftName">${names.map(name=>`<option>${name}</option>`).join('')}</select><small>سيضاف إلى الاسم رمز قصير يميّز فريقك.</small><button class="ftMain" id="ftCreate">أنشئ فريقًا وقده</button>
-  <div class="ftSeparator">أو</div>
-  <form id="ftJoin"><label for="ftCode">انضم إلى فريق برمز خاص</label><div class="ftRow"><input id="ftCode" dir="ltr" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8A3F6B20" aria-describedby="ftCodeHelp" value="${esc(draft)}"><button class="ftSoft">انضمام</button></div><small id="ftCodeHelp">أدخل ٨ خانات من الأرقام والحروف الإنجليزية A–F.</small></form></section>`
- }
- function badge(w){
-  return number(w)>=10?'👑 أبطال القمّة':number(w)>=5?'🏅 نجوم التحدّي':number(w)>=3?'🥇 فرسان الفريق':number(w)>=1?'🌟 أول فوز':''
- }
- function podium(rows){
-  if(!rows?.length)return '<p class="ftEmpty">ستظهر المراكز بعد أول فوز مؤهّل.</p>';
-  return rows.map((r,i)=>`<div class="ftRank ${r.me?'ftMe':''}"><span class="ftRankNo">${ar(i+1)}</span><div><b>${esc(r.name||'زميل')}${r.me?' · أنت':''}</b><small>${badge(r.wins)}</small></div><div><b>${ar(number(r.points))} نقطة</b><small>مرات الفوز · ${ar(number(r.wins))}</small></div></div>`).join('')
- }
- function extrasView(d){
-  const hash=JSON.stringify([d.recent,d.teams,d.students]);
-  if(hash===extras)return;
-  const studentTab=!!el('ftStudents')&&!el('ftStudents').hidden;
-  const expanded=!!extra.querySelector('details[open]');
-  extras=hash;
-  extra.innerHTML=rules+((d.recent||[]).length?`<section class="ftCard"><h3>آخر المواجهات</h3>${d.recent.map(r=>`<button class="ftRecent" data-ft-review="${esc(r.id)}"><b>${esc(r.peer||'الفريق الآخر')}</b><span>${resultLabel(r.result)} ${r.bonus?'· +'+ar(r.bonus):''} ←</span></button>`).join('')}</section>`:'')+
-   `<section class="ftCard"><h3>لوحة شرف الصف</h3><p>الانتصارات والأوسمة والنقاط في تحدّي الخمسة.</p><div class="ftSelect"><button id="ftTeamTab">الفرق</button><button id="ftStudentTab">الطلاب</button></div><div id="ftTeams">${podium(d.teams)}</div><div id="ftStudents">${podium(d.students)}</div></section>`;
-  function tab(st){el('ftStudents').hidden=!st;el('ftTeams').hidden=st;el('ftTeamTab').setAttribute('aria-pressed',String(!st));el('ftStudentTab').setAttribute('aria-pressed',String(st))}
-  extra.querySelector('details').open=expanded;
-  el('ftTeamTab').onclick=()=>tab(false);el('ftStudentTab').onclick=()=>tab(true);tab(studentTab);
-  extra.querySelectorAll('[data-ft-review]').forEach(b=>b.onclick=()=>{if(inRoom())send('poll',{p_match:b.dataset.ftReview})})
- }
- function cards(team){
-  const people=team.members||[],count=people.length;
-  const chairs=Array.from({length:5},(_,i)=>{
-   const m=people[i];
-   return m?`<div class="ftMember ${m.me?'ftMe':''}"><div class="ftAvatar">${esc(Array.from(m.name||'ز')[0])}</div><div><b>${esc(m.name||'زميل')}${m.me?' · أنت':''}</b><small>${m.leader?'قائد الفريق':'عضو'}${m.active===false?' · حساب غير نشط':''}${m.wins?' · '+badge(m.wins):''}</small></div><div><b>${ar(number(m.points))} نقطة</b><small>مرات الفوز · ${ar(number(m.wins))}</small></div></div>`:
-   `<div class="ftMember ftVacant"><div class="ftAvatar">+</div><div>مقعد متاح</div></div>`
-  }).join('');
-  return `<div class="ftBanner"><div><small>فريق الصف ${ar(grade)} · ${ar(count)} من ٥</small><h2>${esc(team.name)}</h2><p>${people.some(m=>m.active===false)?'تحتاج إلى خمسة حسابات نشطة للمواجهة.':count===5?'اكتملت التشكيلة. '+(team.leader?'اختر منافسًا من صفّك.':'سيختار القائد الفريق المنافس.'):'شارك رمز الانضمام مع زملائك لإكمال الفريق.'}</p></div>${crest}</div>
-  <section class="ftCard"><div class="ftRow"><h3>رمز الفريق الخاص</h3><button class="ftSoft" id="ftShow">${expose?'إخفاء':'إظهار'}</button></div><div id="ftSecret" ${expose?'':'hidden'}><div class="ftRow"><input dir="ltr" readonly id="ftTeamKey" aria-label="رمز الفريق" value="${esc(team.code)}"><button id="ftCopy" class="ftSoft">نسخ</button></div><small>هذا الرمز للانضمام إلى فريقك، فلا تنشره في مجموعات عامة.</small></div>${chairs}</section>`
- }
- function lobby(d){
-  const team=d.team,available=d.available||[];
-  if(!team)return enter();
-  const invite=team.leader&&team.members.length===5&&team.members.every(m=>m.active!==false);
-  const matching=invite?`<section class="ftCard"><h3>اختر المواجهة</h3>
-   <label for="ftSub">المادة</label><select id="ftSub">${subjects.map(s=>`<option value="${esc(s.s)}" ${s.s===subject?'selected':''}>${esc(s.icon||'')} ${esc(s.name)}</option>`).join('')}</select>
-   <label>مدة التحدّي بعد القبول</label><div class="ftSelect"><button data-ft-length="15">١٥ دقيقة</button><button data-ft-length="1440">٢٤ ساعة</button></div>
-   <label for="ftOpponent">فرق مكتملة من صفّك</label><select id="ftOpponent"><option value="">${available.length?'اختر فريقًا':'لا توجد فرق متاحة الآن'}</option>${available.map(t=>`<option value="${esc(t.code)}" ${target===t.code?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
-   <label for="ftOther">أو أدخل رمز الفريق المنافس</label><input id="ftOther" maxlength="12" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(draft)}" placeholder="8A3F6B20">
-   <button id="ftInvite" class="ftMain">إرسال دعوة للمنافسة</button><small>يمتلك قائد الفريق الآخر ٥ دقائق لقبول الدعوة.</small></section>`:'';
-  return cards(team)+matching+(confirmLeave?`<section class="ftCard"><h3>مغادرة الفريق؟</h3><p>${team.leader&&team.members.length>1?'ستنتقل القيادة إلى أقدم عضو في الفريق.':'ستترك مقعدك في الفريق.'} سيتغيّر رمز الانضمام تلقائيًا.</p><div class="ftRow"><button class="ftSoft" id="ftKeep">تراجع</button><button class="ftDanger" id="ftLeaveYes">تأكيد المغادرة</button></div></section>`:'<button id="ftLeave" class="ftDanger">مغادرة الفريق</button>')
- }
- function bindLobby(d){
-  if(!d.team){
-   el('ftCreate').onclick=()=>send('create',{p_code:el('ftName').value});
-   el('ftCode').oninput=e=>draft=e.target.value;
-   el('ftJoin').onsubmit=e=>{e.preventDefault();const code=discipline(el('ftCode').value);if(!/^[A-F0-9]{8}$/.test(code)){say(errorMap.team_invalid,true);return}send('join',{p_code:code})};
-   return
-  }
-  el('ftShow').onclick=()=>{expose=!expose;el('ftSecret').hidden=!expose;el('ftShow').textContent=expose?'إخفاء':'إظهار'};
-  el('ftCopy').onclick=async()=>{
-   const field=el('ftTeamKey');
-   try{await navigator.clipboard.writeText(field.value);if(live())say('نُسخ رمز الفريق. شاركه مع زملائك فقط.')}
-   catch{if(field.isConnected){field.focus();field.select();say('حدّدنا الرمز. انسخه من جهازك.')}}
-  };
-  if(el('ftLeave'))el('ftLeave').onclick=()=>{confirmLeave=true;screen='';render();el('ftKeep').focus()};
-  if(el('ftLeaveYes')){el('ftLeaveYes').onclick=()=>send('leave');el('ftKeep').onclick=()=>{confirmLeave=false;screen='';render();el('ftLeave').focus()}}
-  if(!el('ftInvite'))return;
-  const sel=el('ftOpponent'),other=el('ftOther');
-  el('ftSub').onchange=e=>subject=e.target.value;
-  const periods=main.querySelectorAll('[data-ft-length]');
-  const setDuration=n=>{duration=n;periods.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ftLength===duration)))};
-  periods.forEach(b=>b.onclick=()=>setDuration(+b.dataset.ftLength));setDuration(duration);
-  sel.onchange=()=>{target=sel.value;if(target)other.value=draft=''};
-  other.oninput=()=>{draft=other.value;if(draft)sel.value=target=''};
-  el('ftInvite').onclick=()=>{
-   const code=sel.value||discipline(other.value);
-   if(!sel.value&&!/^[A-F0-9]{8}$/.test(code)){say('اختر فريقًا أو أدخل رمزه المكوّن من ٨ خانات.',true);return}
-   send('invite',{p_code:code,p_subject:subject,p_duration:duration})
-  }
- }
- function score(s,name,final){
-  return `<div><b>${esc(name)}</b><strong>${final?ar(number(s.score))+' / ٢٥':ar(number(s.finished))+' / ٥'}</strong><small>${final?'الوقت '+timeTotal(s.ms):'أكملوا المحاولة'}</small></div>`
- }
- function memberStats(team,final){
-  return (team?.members||[]).map(m=>`<div class="ftStat"><span>${esc(m.name||'زميل')}${m.me?' · أنت':''}</span><div class="ftProgress" aria-hidden="true"><i style="width:${Math.min(100,number(m.n)*20)}%"></i></div><b>${ar(number(final?m.score:m.n))} / ٥</b></div>`).join('')
- }
- function overview(d,final){
-  const m=d.match;
-  return `<section class="ftScore"><div class="ftRow"><b>${label(m.subject)}</b><span>${durationLabel(m.duration)}</span></div><div class="ftVersus">${score(m.mine,d.team?.name||'فريقك',final)}<span>ضد</span>${score(m.other,m.peer,final)}</div>${final?'':'<div class="ftLeft"><span>الوقت المتبقي</span><bdi id="ftTimer" dir="ltr"></bdi></div>'}</section>`
- }
- function details(d,final){
-  return `<section class="ftCard"><h3>${final?'الإجابات الصحيحة':'تقدّم الأعضاء'}</h3><h4>${esc(d.team?.name||'فريقك')}</h4>${memberStats(d.match.mine,final)}<h4>${esc(d.match.peer)}</h4>${memberStats(d.match.other,final)}</section>`
- }
- function tick(){
-  const m=state?.match;if(!live()||document.hidden||!active(m))return;
-  const left=remaining(),t=el('ftTimer'),my=el('ftMine');
-  if(t){t.textContent=msText(left);t.classList.toggle('ftUrgent',left<=30000)}
-  if(my)my.textContent=msText(number(m.elapsed_ms)+performance.now()-received);
-  if(!left&&!busy&&!session.expired){
-   session.expired=true;main.querySelectorAll('[data-ft-answer],#ftStart,#ftAccept').forEach(b=>b.disabled=true);send('poll',{},true)
-  }
- }
- function matchView(d){
-  const m=d.match,leader=!!d.team?.leader;
-  if(m.phase==='invite'){
-   main.innerHTML=`<section class="ftScore ftCenter"><small>${m.host?'دعوة مرسلة إلى':'دعوة من'}</small><h2>${esc(m.peer)}</h2><p>${label(m.subject)} · ${durationLabel(m.duration)}</p><div class="ftLeft"><span>مهلة القبول</span><bdi id="ftTimer" dir="ltr"></bdi></div></section><section class="ftCard"><h3>${m.host?'ننتظر موافقة المنافس':leader?'هل فريقك مستعدّ؟':'بانتظار قرار قائدك'}</h3><p>تبدأ مدة التحدّي فور القبول. لكل لاعب خمس إجابات.</p>${leader?(m.host?'<button id="ftCancel" class="ftDanger">سحب الدعوة</button>':'<button id="ftAccept" class="ftMain">قبول وبدء التحدّي</button><button id="ftDecline" class="ftDanger">رفض الدعوة</button>'):''}</section>`+rules;
-   if(el('ftAccept'))el('ftAccept').onclick=()=>send('accept');
-   if(el('ftDecline'))el('ftDecline').onclick=()=>send('decline');
-   if(el('ftCancel'))el('ftCancel').onclick=()=>send('cancel');
-   return
-  }
-  if(m.phase==='play'){
-   if(!m.started||m.n>=5){
-    main.innerHTML=overview(d,false)+`<section class="ftCard"><h3>${m.n>=5?'✓ حُفظت إجاباتك الخمس':'دورك في الفريق'}</h3><p>${m.n>=5?'تُحسم النتيجة عند اكتمال المحاولات أو انتهاء المهلة.':'عند الضغط على ابدأ، يُحتسب زمن محاولتك حتى الإجابة الخامسة. لن يتوقّف المؤقّت إذا غادرت.'}</p>${m.n>=5?'':'<button id="ftStart" class="ftMain">ابدأ أسئلتي الخمسة</button>'}</section>`+details(d,false)+rules;
-    if(el('ftStart'))el('ftStart').onclick=()=>send('start');return
-   }
-   const question=cache?.data[m.scene]?.q?.[m.n];
-   if(!question)throw Error('team_file');
-   const [q,options]=question;
-   main.innerHTML=`<section class="ftScore"><div class="ftRow"><b>${label(m.subject)}</b><span>السؤال ${ar(+m.n+1)} من ٥</span></div><div class="ftLeft"><span>وقت الفريق المتبقي</span><bdi id="ftTimer" dir="ltr"></bdi></div><div class="ftRow"><span>زمن محاولتك</span><bdi id="ftMine" dir="ltr"></bdi></div></section>
-    <section class="ftCard"><h3 dir="auto">${esc(q)}</h3><button class="ftSoft" id="ftSpeak">🔊 قراءة السؤال</button>
-    ${options.map((o,i)=>`<button class="ftChoice" data-ft-answer="${i}"><i>${ar(i+1)}</i><span dir="auto">${esc(o)}</span></button>`).join('')}<small>يُعتمد أول اختيار. تظهر الحلول بعد انتهاء المواجهة.</small></section>`;
-   el('ftSpeak').onclick=()=>readPrompt(el('ftSpeak'),{q});
-   main.querySelectorAll('[data-ft-answer]').forEach(b=>b.onclick=()=>{
-    if(!remaining()||!live()||state?.match?.id!==m.id||state.match.n!==m.n)return;
-    stopSpeak();main.querySelectorAll('[data-ft-answer]').forEach(x=>x.disabled=true);b.classList.add('ftSelected');
-    send('answer',{p_index:m.n,p_choice:+b.dataset.ftAnswer})
-   });return
-  }
-  if(m.phase==='done'){
-   const win=m.result==='win',tie=m.result==='tie';
-   const why=m.bonus?'حصلت على '+ar(m.bonus)+' نقاط.':!win?'راجع إجاباتك واستعدّ للمواجهة المقبلة.':m.n<5?'يلزم إكمال الأسئلة الخمسة للحصول على النقاط.':m.qualified===false?'يلزم إكمال ثلاثة طلاب من كل فريق على الأقل محاولاتهم.':'تُمنح المكافأة مرة واحدة في اليوم.';
-   const questions=cache?.data[m.scene]?.q||[];
-   const review=(m.selected||[]).map((a,i)=>{
-    const q=questions[i],key=m.keys?.[i];if(!q||!Number.isInteger(a)||!Number.isInteger(key)||!q[1][key])return '';
-    return `<div class="ftReview"><b dir="auto">${a===key?'✓':'○'} ${esc(q[0])}</b><p>اختيارك · ${esc(q[1][a])}</p>${a===key?'':'<p>الصواب · '+esc(q[1][key])+'</p>'}</div>`
-   }).join('');
-   main.innerHTML=`<div class="ftBanner ${win?'ftWin':''}"><div><small>نتيجة المواجهة</small><h2>${win?'فاز فريقك!':tie?'تعادل الفريقان':'فاز الفريق الآخر'}</h2><p>${why}</p></div>${crest}</div>`+overview(d,true)+'<button id="ftRoom" class="ftMain">العودة إلى الفريق</button>'+details(d,true)+(review?'<details class="ftCard ftRules"><summary>راجع إجاباتك</summary>'+review+'</details>':'')+rules;
-   if(refreshed!==m.id){refreshed=m.id;rpc('ufuq_ex_me').then(d=>{if(d&&owner===CUR_EMAIL)ME=d}).catch(()=>{})}
-  }else{
-   const text={expired:'انتهت مهلة الدعوة',declined:'رُفضت الدعوة',cancelled:'أُلغيت الدعوة'}[m.phase]||'انتهت المواجهة';
-   main.innerHTML='<section class="ftCard"><h3>'+text+'</h3><button id="ftRoom" class="ftMain">العودة إلى الفريق</button></section>'
-  }
-  el('ftRoom').onclick=reset
- }
- function render(){
-  const d=state,m=d.match;
-  if(!m){
-   const key=JSON.stringify([d.team,d.available,confirmLeave]);
-   if(screen!==key){
-    const focus=document.activeElement?.id,selection=focus&&el(focus)?.selectionStart;
-    main.innerHTML=lobby(d);bindLobby(d);screen=key;
-    if(focus&&main.contains(el(focus))){el(focus).focus({preventScroll:true});if(typeof selection==='number')el(focus).setSelectionRange(selection,selection)}
-   }
-   extrasView(d)
-  }else{
-   extra.replaceChildren();extras='';
-   const answering=m.phase==='play'&&m.started&&m.n<5;
-   const key=JSON.stringify([m.id,m.phase,m.started,m.n,answering?null:[m.mine,m.other],m.result]);
-   if(screen!==key){stopSpeak();matchView(d);screen=key}
-   tick()
-  }
- }
- async function prepare(s){
-  if(cache?.s===s)return;
-  if(!subjects.some(x=>x.s===s)||!/^[a-z0-9_-]+$/i.test(s))throw Error('team_subject');
-  const control=session.abort=new AbortController(),limit=setTimeout(()=>control.abort(),12000);
-  try{
-   const r=await fetch('data/reading/'+grade+'-'+s+'.json?v=80',{signal:control.signal});
-   if(!r.ok&&r.ok!==undefined)throw Error('team_file');
-   const data=await r.json();if(live())cache={s,data}
-  }catch{throw Error('team_file')}finally{clearTimeout(limit)}
- }
- async function send(op,params={},quiet=false){
-  if(!live())return;
-  const match=state?.match,id=match?.id;
-  if(busy){if(!quiet&&!queued)queued={op,params,id,phase:match?.phase,n:match?.n,team:state?.team?.name};return}
-  if(!quiet)say('');
-  clearTimeout(session.poll);busy=true;el('ftUpdate').disabled=true;
-  let retry=false;
-  try{
-   if(!subjects.length){subjects=(await getIndex())[grade]||[];subject=subjects[0]?.s||''}
-   if(!live())return;
-   const payload={p_op:op,...params};
-   if(['poll','start','answer','cancel','accept','decline'].includes(op)&&!payload.p_match)payload.p_match=id;
-   if(op==='start'){
-    if(!remaining()){retry=true;return}
-    if(el('ftStart')){el('ftStart').disabled=true;el('ftStart').textContent='جارٍ تجهيز الأسئلة…'}
-    await prepare(match.subject);
-    if(!live())return
-   }
-   const d=await rpc('ufuq_ex_team80',payload);
-   if(!live())return;
-   if(!d)throw Error('team_wait');
-   const m=d.match,was=state?.match;
-   if(['join','create','leave','invite'].includes(op)){draft=target='';expose=confirmLeave=false}
-   state=d;received=performance.now();deadline=received+number(m?.left_ms);session.expired=false;
-   historyMode=!!m&&!active(m);
-   if((m?.phase==='play'&&m.started&&m.n<5)||(m?.phase==='done'&&m.scene)){
-    try{await prepare(m.subject)}catch(e){if(m.phase!=='done')throw e}
-    if(!live())return
-   }
-   if(!quiet||feedback.classList.contains('ftBad'))say('');
-   render();
-   if(was?.phase!==m?.phase||was?.n!==m?.n||['create','leave','join'].includes(op))scrollTo(0,0)
-  }catch(e){
-   if(!live())return;
-   const code=Object.keys(errorMap).find(key=>String(e?.message||'').includes(key));
-   say(errorMap[code]||'تعذّر تأكيد التحديث. اضغط تحديث للتحقق من آخر حالة محفوظة.',true);
-   retry=true;screen='';
-   if(!state||code==='team_file'&&state.match?.started){
-    main.innerHTML='<button class="ftMain" id="ftRetry">إعادة المحاولة</button>';
-    el('ftRetry').onclick=()=>send(active(state?.match)?'poll':'room')
-   }
-   if(el('ftStart')){el('ftStart').disabled=false;el('ftStart').textContent='ابدأ أسئلتي الخمسة'}
-   if(code==='no_match'){state=null;historyMode=false}
-  }finally{
-   busy=false;
-   if(live()){
-    el('ftUpdate').disabled=false;
-    const next=queued;queued=null;
-    if(next&&quiet&&next.id===state?.match?.id&&next.phase===state?.match?.phase&&next.n===state?.match?.n&&next.team===state?.team?.name)send(next.op,next.params);
-    else schedule(retry?4500:undefined)
-   }
-  }
- }
- session.focus=()=>{if(!live()||document.hidden||historyMode)return;tick();if(!busy)send(active(state?.match)?'poll':'room',{},true)};
- document.addEventListener('visibilitychange',session.focus);window.addEventListener('online',session.focus);
- session.clock=setInterval(tick,400);
- await send('room')
-}
 
 function guardian80(){
  const owner=CUR_EMAIL;
