@@ -61,12 +61,78 @@ h2{font-size:19px;margin:26px 0 12px}
 .box button:disabled{opacity:.5;cursor:default}
 .box .err{color:var(--b3);font-size:13.5px;min-height:1.4em;margin-top:6px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+:root{--brand:#6041cd;--b3:#b4285b;--b2:#97500a;--bg:#f5f5ff;--line:#dedff0;--ink:#232049;--muted:#60607d;--card:white;--ok:#087755}
+[hidden]{display:none!important}
+body{font-family:"Geeza Pro",Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at top right,#e3deff,transparent 600px),var(--bg)}
+header{background:none;padding:24px 16px 0}
+main,.top{max-width:1080px}
+main{padding-top:30px}
+.top,.scene{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 15% 10%,#997bff,transparent 50%),linear-gradient(120deg,#7144df,#412795);border-radius:30px;color:white;box-shadow:inset 0 2px 1px #ffffff54,0 7px #35247f,0 18px 30px #37238926}
+.top{max-width:1048px;padding:30px 5%;padding-left:40%}
+.top{padding-left:min(40%,440px)}
+.art{width:100%;display:block;filter:drop-shadow(0 8px 4px #24095840)}
+.top .art{position:absolute;left:3%;height:95%;top:2%;width:38%}
+.top h1{font-size:clamp(30px,4vw,46px);margin:8px 0}
+.top small{opacity:1;font-weight:bold;color:#fff0b6;font-size:17px}
+.top p{font-size:18px}
+.who{white-space:normal;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+nav button,.q,.box button,.btn{transition:transform .2s,box-shadow .2s;cursor:pointer}
+nav button{background:white;border:1px solid var(--line);border-radius:16px;padding:12px 6px;box-shadow:0 5px #d9d8ef;font-weight:bold;font-size:17px}
+nav button[aria-selected=true],.box button{background:linear-gradient(#8062f2,#593ac6);box-shadow:0 5px #3e269a;color:white;border-color:#6e50df}
+.quick{grid-template-columns:repeat(3,1fr);gap:22px;margin-top:32px}
+.q{position:relative;padding:25px 22px;border:1px solid var(--line);border-radius:23px;box-shadow:0 6px #e1dff3,0 12px 22px #4430780c;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 9%,white),white 65%)}
+.q:after{position:absolute;left:20px;top:22px;content:'↖';font:22px Arial;color:var(--c)}
+.q i{font-size:34px;display:grid;place-items:center;border-radius:18px;width:64px;height:60px;background:linear-gradient(145deg,white,color-mix(in srgb,var(--c) 24%,white));box-shadow:inset 1px 2px white,0 5px color-mix(in srgb,var(--c) 45%,white),0 10px 13px #28184b18;transform:rotate(7deg);margin-bottom:13px;text-shadow:0 4px 3px #35285330}
+.q b{font-size:21px}.q span,.tip{font-size:16px}
+.tip{margin-top:28px;padding:16px 22px}
+.unit{margin-top:30px;box-shadow:0 6px #e1dff3}
+.les,.hv{padding:20px}.btn{min-height:43px;justify-content:center;box-shadow:0 3px #e4e2f1}
+#reg{overflow:auto;background:radial-gradient(ellipse at top left,#dcd4ff,transparent 65%),#f5f6ff}
+.box{padding:0 26px 30px;border-radius:28px;box-shadow:0 8px #d5cff5,0 24px 60px #36227524}
+.scene{margin:0 -26px 26px;border-radius:28px 28px 48% 48% / 28px 28px 18% 18%;box-shadow:none;padding:10px}
+.scene .art{height:clamp(125px,26vh,215px)}
+.box h2{font-size:24px}.box p{font-size:16px}.box input{min-width:0}.err:empty{display:none}.box button{margin-top:18px}
+@media(hover:hover){.q:hover,nav button:hover,.btn:hover{transform:perspective(680px) translateY(-4px) rotateX(4deg);box-shadow:0 7px #cdc6f2,0 15px 32px #30207026}}
+nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(4px);box-shadow:none}
+@media(max-width:820px){.quick,nav{grid-template-columns:repeat(2,1fr)}.quick{gap:16px}.top{padding:22px 18px 22px 38%}.top .art{left:0}.top p,.top small{font-size:15px}.q{padding:17px 13px}.q b{font-size:17px}.q span{font-size:14px}.q:after{left:10px;top:12px}.les,.hv{padding:16px 10px}.acts{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:10px}.btn{padding:7px 2px;font-size:14px}.top h1{font-size:26px}.who{font-size:13px;padding:5px 8px}.unit>summary{font-size:15px;padding:14px 9px}.unit>summary .n{white-space:nowrap}}
+@media(max-width:420px){main,header{padding-inline:10px}.quick{gap:16px 10px}nav button{font-size:15px}.btn{font-size:13px}.top p{font-size:13px}.q b{font-size:16px}.q i{width:52px;height:50px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+@media(prefers-color-scheme:dark){:root{--bg:#17152b;--card:#262340;--ink:#faf8ff;--muted:#ccc9df;--line:#494365;--brand:#bdaaff;--b2:#ffcb84;--b3:#ff9cc1}body,#reg{background:var(--bg)}.q,nav button,.unit,.box,.btn{background:var(--card);box-shadow:0 5px #100d20}.btn.done{background:#087755}}
 </style>
 </head>
 <body>
 <div id="reg" hidden>
   <form class="box" id="regf" autocomplete="off">
-    <div class="logo">📚</div>
+    <div class="scene"><svg class="art" viewBox="0 0 370 240" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="login-paper" x2="0" y2="1"><stop stop-color="#dbcbfb"/><stop offset=".32" stop-color="#fff"/><stop offset=".78" stop-color="#fff4e0"/><stop offset="1" stop-color="#d9b9ac"/></linearGradient>
+<linearGradient id="login-wood" x2="1" y2=".25"><stop stop-color="#ff9541"/><stop offset=".5" stop-color="#ffda60"/><stop offset="1" stop-color="#ffb13e"/></linearGradient>
+<radialGradient id="login-ball" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".4" stop-color="#9afafa"/><stop offset="1" stop-color="#189cbf"/></radialGradient>
+<g id="login-book" stroke-linejoin="round" stroke-width="6">
+<path d="M0 0L140 -31 211 0V31L72 65 0 35Q-13 20 0 0" fill="currentColor" stroke="currentColor"/>
+<path d="M0 0L72 31Q62 49 72 65L0 35Q-13 20 0 0" fill="#22034a" opacity=".32"/>
+<path d="M74 34L210 2V28L74 60Q63 47 74 34" fill="url(#login-paper)"/>
+<path d="M0 0L140 -31 211 0 72 33Z" fill="white" opacity=".2"/>
+<path d="M12 9Q7 19 13 35M52 26Q47 37 53 52" fill="none" stroke="#fff6b3" stroke-width="4"/>
+</g>
+<path id="login-spark" d="M0-16Q3-2 14 0Q2 3 0 16Q-2 3-14 0Q-3-2 0-16" fill="#ffda56"/>
+</defs>
+<circle cx="176" cy="124" r="110" fill="#fff" opacity=".09"/>
+<ellipse cx="179" cy="214" rx="127" ry="14" fill="#201051" opacity=".25"/>
+<use href="#login-book" x="76" y="152" color="#fb6781"/>
+<use href="#login-book" x="57" y="113" color="#15c6bd"/>
+<use href="#login-book" x="72" y="74" color="#ffa21b"/>
+<path d="M191 99l21-5v41l-11-7-10 12" fill="#e44868"/>
+<g transform="translate(290 26) rotate(25)">
+<rect width="28" height="145" rx="7" fill="url(#login-wood)"/><path d="M0 25H8V145H0" fill="#fff390"/><path d="M21 25H28V145H21" fill="#e37a23"/>
+<rect width="28" height="22" fill="#ff748d" rx="7"/><rect y="16" width="28" height="11" fill="url(#login-paper)"/>
+<path d="M0 145H28L14 177Z" fill="#ffe2ba"/><path d="M9 166H19L14 177Z" fill="#343061"/></g>
+<g transform="translate(27 20) rotate(-13 32 32)"><rect y="6" width="64" height="64" rx="16" fill="#cda9ec"/><rect width="64" height="64" rx="16" fill="#fff9ef"/><text x="32" y="48" text-anchor="middle" font-family="Tahoma,Arial" font-weight="bold" font-size="44" fill="#6437cc">ض</text></g>
+<use href="#login-spark" x="134" y="30"/><use href="#login-spark" x="325" y="139"/><use href="#login-spark" x="36" y="175"/>
+<circle cx="26" cy="120" r="9" fill="url(#login-ball)"/><circle cx="310" cy="193" r="15" fill="url(#login-ball)"/>
+</svg>
+<b>أفق التعليمية</b></div>
     <h2>أهلًا بكِ في منصتك الخاصة</h2>
     <p>عروض وألعاب اللغة العربية للصف الثالث – الفصل الأول.<br>اكتبي اسمك مرة واحدة. المنصة باسمك وحدك، وتعمل على جهازين.</p>
     <input id="nm" maxlength="40" placeholder="اسم المعلمة" aria-label="اسم المعلمة">
@@ -77,14 +143,48 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
 </div>
 
 <header><div class="top">
-  <small>منصة أفق التعليمية</small>
-  <h1>اللغة العربية – الصف الثالث</h1>
-  <p>عروض الدروس وألعابها – الفصل الدراسي الأول</p>
+  <svg class="art" viewBox="0 0 370 240" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#dbcbfb"/><stop offset=".32" stop-color="#fff"/><stop offset=".78" stop-color="#fff4e0"/><stop offset="1" stop-color="#d9b9ac"/></linearGradient>
+<linearGradient id="wood" x2="1" y2=".25"><stop stop-color="#ff9541"/><stop offset=".5" stop-color="#ffda60"/><stop offset="1" stop-color="#ffb13e"/></linearGradient>
+<radialGradient id="ball" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".4" stop-color="#9afafa"/><stop offset="1" stop-color="#189cbf"/></radialGradient>
+<g id="book" stroke-linejoin="round" stroke-width="6">
+<path d="M0 0L140 -31 211 0V31L72 65 0 35Q-13 20 0 0" fill="currentColor" stroke="currentColor"/>
+<path d="M0 0L72 31Q62 49 72 65L0 35Q-13 20 0 0" fill="#22034a" opacity=".32"/>
+<path d="M74 34L210 2V28L74 60Q63 47 74 34" fill="url(#paper)"/>
+<path d="M0 0L140 -31 211 0 72 33Z" fill="white" opacity=".2"/>
+<path d="M12 9Q7 19 13 35M52 26Q47 37 53 52" fill="none" stroke="#fff6b3" stroke-width="4"/>
+</g>
+<path id="spark" d="M0-16Q3-2 14 0Q2 3 0 16Q-2 3-14 0Q-3-2 0-16" fill="#ffda56"/>
+</defs>
+<circle cx="176" cy="124" r="110" fill="#fff" opacity=".09"/>
+<ellipse cx="179" cy="214" rx="127" ry="14" fill="#201051" opacity=".25"/>
+<use href="#book" x="76" y="152" color="#fb6781"/>
+<use href="#book" x="57" y="113" color="#15c6bd"/>
+<use href="#book" x="72" y="74" color="#ffa21b"/>
+<path d="M191 99l21-5v41l-11-7-10 12" fill="#e44868"/>
+<g transform="translate(290 26) rotate(25)">
+<rect width="28" height="145" rx="7" fill="url(#wood)"/><path d="M0 25H8V145H0" fill="#fff390"/><path d="M21 25H28V145H21" fill="#e37a23"/>
+<rect width="28" height="22" fill="#ff748d" rx="7"/><rect y="16" width="28" height="11" fill="url(#paper)"/>
+<path d="M0 145H28L14 177Z" fill="#ffe2ba"/><path d="M9 166H19L14 177Z" fill="#343061"/></g>
+<g transform="translate(27 20) rotate(-13 32 32)"><rect y="6" width="64" height="64" rx="16" fill="#cda9ec"/><rect width="64" height="64" rx="16" fill="#fff9ef"/><text x="32" y="48" text-anchor="middle" font-family="Tahoma,Arial" font-weight="bold" font-size="44" fill="#6437cc">ض</text></g>
+<use href="#spark" x="134" y="30"/><use href="#spark" x="325" y="139"/><use href="#spark" x="36" y="175"/>
+<circle cx="26" cy="120" r="9" fill="url(#ball)"/><circle cx="310" cy="193" r="15" fill="url(#ball)"/>
+</svg>
+<small>منصة أفق التعليمية</small>
+  <h1>اللغة العربية</h1>
+  <p>الصف الثالث · الفصل الدراسي الأول</p>
   <div class="who" id="who" hidden>👩‍🏫 <span>منصة المعلمة: <b id="tn"></b></span></div>
 </div></header>
 
-<main>
-  <h2>كل شيء في مكان واحد</h2>
+<main inert>
+  <nav role="tablist" aria-label="محتوى المنصة">
+<button role="tab">أدوات المعلمة</button>
+<button role="tab">المراجعة</button>
+<button role="tab">الحياة من حولي</button>
+<button role="tab">علوم واكتشافات</button>
+</nav>
+<section id="tools">
   <div class="quick">
     <a class="q" style="--c:var(--brand)" href="/3/arabic/interactive/"><i>🎬</i><b>العرض التفاعلي</b><span>كل الدروس مع ملاحظات المعلم</span></a>
     <a class="q" style="--c:var(--b3)" href="/3/arabic/slides/"><i>📊</i><b>عروض باور بوينت</b><span>عروض أحب لغتي</span></a>
@@ -97,7 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   <div class="tip"><b>طريقة الاستعمال:</b> لكل درس «العرض التفاعلي» للشرح داخل الصف، و«باور بوينت» إن وُجد، و«ألعاب الدرس» للعب مع التلاميذ.
   زر «🔗 رابط للطلاب» ينسخ رابط ألعاب الدرس فتلصقينه في منصة نور، ويفتحه التلاميذ مباشرة بلا اشتراك.</div>
 
-  <h2>الدروس حسب المحاور</h2>
+  </section>
   <div id="units"></div>
 </main>
 <footer>منصة أفق التعليمية · للتواصل 76506037</footer>
@@ -124,7 +224,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   function render(){
     var h='';
     UNITS.forEach(function(u,ui){
-      h+='<details class="unit"'+(ui<2?' open':'')+'><summary>'+esc(u.t)+'<span class="n">'+u.l.length+' دروس</span></summary>';
+      h+='<details class="unit"'+' open'+'><summary>'+esc(u.t)+'<span class="n">'+(u.l.length===1?'درس واحد':u.l.length+' دروس')+'</span></summary>';
       u.l.forEach(function(l){
         var id=l[0], g='/afuq/3/arabic/games/?l='+id;
         h+='<div class="les"><div class="t"><b>'+esc(l[1])+'</b><span>'+l[2]+' لعبة ونشاط</span></div><div class="acts">'+
@@ -169,7 +269,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   function show(name){
     unlock();set(CK,SUBJ);set(CK+'n',name);set(NAME_KEY,name);set('afuq-pl-last',CODE);
     document.getElementById('tn').textContent=name;document.getElementById('who').hidden=false;
-    reg.hidden=true;document.title='منصة '+name+' – اللغة العربية – الصف الثالث';
+    reg.hidden=true;document.querySelector("main").inert=false;document.title='منصة '+name+' – اللغة العربية – الصف الثالث';
   }
   function msg(title,text,btn){
     reg.hidden=false;form.hidden=true;blk.hidden=false;
@@ -208,8 +308,35 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   });
 
   render();
+  const tabs=Array.from(document.querySelectorAll('[role=tab]'));
+  const panels=[document.getElementById('tools'),...document.querySelectorAll('.unit')];
+  function selectTab(index){
+    tabs.forEach((tab,i)=>{
+      tab.tabIndex=i===index?0:-1;
+      tab.setAttribute('aria-selected',String(i===index));
+      panels[i].hidden=i!==index;
+    });
+    if(index) panels[index].open=true;
+    try{sessionStorage.setItem('ar3-tab-'+CODE,index)}catch(e){}
+  }
+  tabs.forEach((tab,i)=>{
+    tab.id='tab'+i;
+    const panel=panels[i];
+    panel.id='panel'+i;
+    panel.setAttribute('aria-labelledby',tab.id);
+    tab.setAttribute('aria-controls',panel.id);
+    tab.onclick=()=>selectTab(i);
+    tab.onkeydown=e=>{
+      const next={ArrowLeft:(i+1)%4,ArrowRight:(i+3)%4,Home:0,End:3}[e.key];
+      if(typeof next==='number'){e.preventDefault();selectTab(next);tabs[next].focus()}
+    };
+  });
+  let saved=0;
+  try{saved=Number(sessionStorage.getItem('ar3-tab-'+CODE))}catch(e){}
+  selectTab(tabs[saved]?saved:0);
   start();
 })();
 </script>
 </body>
 </html>
+
