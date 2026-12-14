@@ -633,6 +633,26 @@ audio{width:100%;margin-top:8px}
 #race83{position:fixed;z-index:11000;top:calc(9px + env(safe-area-inset-top));inset-inline:10px;margin:auto;max-width:415px;background:linear-gradient(110deg,#133654,#085e58);color:#fff;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:17px;border:1px solid #e9ca86;box-shadow:0 7px 23px #051e3e42;pointer-events:none;overflow:hidden;font-size:15px;line-height:1.45}
 #race83 span{font-size:22px}#race83 strong{flex:1;overflow-wrap:anywhere}#race83 b{font-size:13px;white-space:nowrap;background:#ffe8ad;color:#4c390b;border-radius:18px;padding:4px 9px}
 @media(prefers-reduced-motion:no-preference){#race83{animation:raceEnter83 3s both}#race83:after{content:'';position:absolute;bottom:0;right:0;height:3px;width:100%;background:#ffd476;transform-origin:right;animation:raceTime83 3s linear both}@keyframes raceEnter83{0%,100%{opacity:0;transform:translateY(-12px)}8%,92%{opacity:1;transform:none}}@keyframes raceTime83{to{transform:scaleX(0)}}}
+.sceneWin{position:relative;isolation:isolate;overflow:hidden;text-align:center;border-radius:26px;padding:26px 14px 24px;background:radial-gradient(ellipse at 50% 20%,#147e78,transparent 65%),linear-gradient(150deg,#073346,#082336);color:white;box-shadow:0 12px 30px #02344322}
+.sceneWin:focus{outline:0}.sceneWin h2{margin:10px 0 0;font-size:clamp(22px,5.4vw,30px);line-height:1.4;color:white}
+.sceneWin p{margin:8px 0 16px;color:#e2faf5;font-size:15px}.sceneWin .winPts{display:inline-block;background:#ffdf8b;color:#403113;border-radius:16px;padding:8px 20px;font-weight:900;font-size:19px}
+.sceneWin .winRing{margin:auto;display:grid;place-items:center;width:134px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffe59e var(--fill),#ffffff30 0);box-shadow:0 0 0 6px #ffffff12,0 0 30px #4ce7b940}
+.sceneWin .winRing>span{background:#094650;width:118px;height:118px;display:grid;place-content:center;border-radius:50%;line-height:1.24}
+.sceneWin .winRing b{font-size:34px;color:white}.winRing small{color:#abf4e5;font-weight:bold;font-size:13px}
+.winStars{display:flex;justify-content:center;gap:7px;font-size:27px;margin-top:12px;line-height:1.2}
+.winStars span{color:#ffffff38}.winStars .lit{color:#ffda75;text-shadow:0 0 13px #ffe08277}
+.winBits{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.winBits i{position:absolute;left:var(--at);top:-15px;width:7px;height:12px;border-radius:2px;background:var(--tint)}
+.winReview summary{padding:14px 6px;cursor:pointer;font-weight:bold;color:#095957}.winReview{margin:10px 0}
+@media(prefers-reduced-motion:no-preference){
+ .sceneWin{animation:stEnter .38s both}.winStars .lit,.sceneWin .winPts{animation:winBounce .52s var(--delay,.78s) both}
+ .winBits i{animation:winFall 2.5s var(--delay) ease-in both}
+ @keyframes winBounce{0%{opacity:0;transform:translateY(10px) scale(.5)}65%{transform:scale(1.17)}100%{opacity:1;transform:none}}
+ @keyframes winFall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translate(var(--drift),510px) rotate(600deg);opacity:0}}
+}
+
+.lessonRef96{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#085952;text-decoration:none;font-weight:bold;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:#e2f3ee}
+.lessonRef96:hover{text-decoration:underline}
+#stControls[hidden],.stSet[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -897,7 +917,7 @@ async function viewAch(){
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     <div class="achbar"><i style="width:${pct}%"></i></div>
     <details><summary class="muted">كيف أجمع النقاط؟</summary>
-    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد ١٥٠ نقطة عند الإجابة عن الأسئلة الخمسة كلها بشكل صحيح أول مرة. ينقص من مكافأة المشهد ٢٠ نقطة لكل خطأ، ومكافأة الإعادة ٢٠ نقطة.</div></details></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد ٢٠٠ نقطة عند الإجابة عن الأسئلة الخمسة كلها بشكل صحيح أول مرة. ينقص من مكافأة المشهد ٢٠ نقطة لكل خطأ، ومكافأة الإعادة ٢٠ نقطة.</div></details></div>
    <h2>أوسمة النقاط</h2>
    ${medalCollection(have)}
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
@@ -1316,7 +1336,7 @@ async function viewHome(){
 <div id="duelInvite80"></div>
 <details id="presence"><summary>متصلون الآن <b>جارٍ التحديث…</b></summary></details>
 <div class="quick81"><button id="toDuel81">⚔️ تحدّي زميل <small>دقيقتان · ١٠٠ نقطة</small></button><button data-center80>🧭 مركز التفوّق</button></div>
-<button type="button" class="sceneNotice" id="stAd"><span aria-hidden="true">🎬</span><span><strong>افتح مشاهد الدروس</strong><small>شاهد الدرس وأجب عن ٥ أسئلة لتكسب حتى ١٥٠ نقطة في المحاولة الأولى.</small></span><span aria-hidden="true">←</span></button>
+<button type="button" class="sceneNotice" id="stAd"><span aria-hidden="true">🎬</span><span><strong>افتح مشاهد الدروس</strong><small>شاهد الدرس وأجب عن ٥ أسئلة لتكسب حتى ٢٠٠ نقطة في المحاولة الأولى.</small></span><span aria-hidden="true">←</span></button>
 <div class="subjectHeading"><h2>موادي</h2><button id="homeReady">استعدادي للنهائي ←</button></div>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
    <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
@@ -1474,7 +1494,39 @@ async function playVideos(g,s,vid,title){
 }
 function vState(){}
 
-const SNOTE='شاهد الدرس ثم أجب عن الأسئلة الخمسة. في المحاولة الأولى تكسب ١٥٠ نقطة إذا صحّت إجاباتك كلها، وتنقص المكافأة ٢٠ نقطة لكل إجابة خاطئة. عند إكمال المشهد واختباره مرة أخرى تكسب ٢٠ نقطة.';
+let curriculum96;
+async function lessonRef96(key,row,dialogue){
+ if(!curriculum96){
+  const response=await fetch('data/curriculum96.json',{cache:'no-cache'});
+  if(response.ok===false)throw Error('catalog');
+  const data=await response.json();
+  if(!data.books||!data.lessons)throw Error('catalog');
+  curriculum96=data
+ }
+ const entry=curriculum96.lessons[key];
+ if(!entry)throw Error('reference');
+ const [id,pages,pdfPage,signature]=entry;
+ const [name,url]=curriculum96.books[id];
+ if(!pages||!url.startsWith('https://home.moe.gov.om/')||!key.startsWith(id.split('-')[0]+'-'))throw Error('book');
+ const text=JSON.stringify([row.t,row.u,row.l,row.q,row.ex,dialogue||null]);
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==signature)throw Error('revision');
+ const href=url+(pdfPage?'#page='+pdfPage:'');
+ return '<a class="lessonRef96" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'"><span>📖 '+esc(name)+' · ص <bdi dir="ltr">'+esc(pages)+'</bdi></span><span>مرجع الوزارة ↗</span></a>'
+}
+function sceneResult96(r){
+ const n=r.correct,earned=r.awarded>0;
+ const title=['أكملت المشهد','أكملت المشهد','واصل المحاولة','أحسنت، واصل التقدّم','أحسنت! أربع إجابات صحيحة','أحسنت! أتقنت المشهد'][n];
+ const pts=earned?('+'+ar(r.awarded)+' نقطة'+(r.awarded===20?' للإعادة':'')):r.credited?'احتُسبت سابقًا · '+ar(r.credited)+' نقطة':'لم تُضف نقاط جديدة';
+ const stars=Array.from({length:5},(_,j)=>'<span class="'+(j<n?'lit':'')+'" style="--delay:'+(180+j*100)+'ms">★</span>').join('');
+ const bits=earned?Array.from({length:34},(_,j)=>'<i style="--at:'+(j*37%100)+'%;--drift:'+(j*23%70-35)+'px;--delay:'+(j*117%950)+'ms;--tint:'+['#f9d77a','#7ae7cf','#ef9eba','#fff'][j%4]+'"></i>').join(''):'';
+ return '<section class="sceneWin" tabindex="-1" aria-labelledby="sceneTitle96"><div class="winBits" aria-hidden="true">'+bits+'</div>'+
+ '<div class="winRing" style="--fill:'+n*20+'%"><span><b>'+ar(n*20)+'٪</b><small>نتيجة الاختبار</small></span></div>'+
+ '<div class="winStars" aria-hidden="true">'+stars+'</div><h2 id="sceneTitle96">'+title+'</h2>'+
+ '<p>الإجابات الصحيحة · '+ar(n)+' من ٥'+(n===5?'':'<br>راجع الحلول لتعرف أين أخطأت.')+'</p>'+
+ '<span class="winPts" role="status">'+pts+'</span></section>'
+}
+const SNOTE='شاهد الدرس ثم أجب عن الأسئلة الخمسة. في المحاولة الأولى تكسب ٢٠٠ نقطة إذا صحّت إجاباتك كلها، وتنقص المكافأة ٢٠ نقطة لكل إجابة خاطئة. عند إكمال المشهد واختباره مرة أخرى تكسب ٢٠ نقطة.';
 let SCN=null,studioSession=null,studioTab='';
 function stopScene(){const a=studioSession;studioSession=null;if(a)a.close()}
 async function getScenes(){if(!SCN)SCN=await (await fetch('data/scenes.json?v=72')).json();return SCN}
@@ -1510,7 +1562,7 @@ function studioList(s,L,done){
  for(const x of L){
  if(unit!==x.u){unit=x.u;out+='<h3>'+esc(unit)+'</h3>'}
  const ok=Number.isInteger(done[x.k]);
- out+='<button class="vx '+(ok?'passed82':'')+'" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · أفضل نتيجة '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ١٥٠ نقطة')+'</small></span></button>'
+ out+='<button class="vx '+(ok?'passed82':'')+'" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · أفضل نتيجة '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ٢٠٠ نقطة')+'</small></span></button>'
  }
  return medal82(s,L,done)+out
 }
@@ -1656,9 +1708,14 @@ async function playScene(g,s,key){
  return row
  }finally{clearTimeout(timeout)}
  }
- try{d=await lesson(file+'?v=73')}catch{
- if(!live())return;
- try{d=await lesson('data/reading/'+g+'-'+s+'.json?v=73')}catch{return problem('لم يكتمل تحميل محتوى الدرس. أعد المحاولة لتحميله من جديد.')}
+ let bookLink,original;
+ try{
+  d=await lesson(file+'?v=96');
+  if(key==='6-science-1')original=await (await fetch('data/scenes/6-science-0.json?v=96')).json();
+  bookLink=await lessonRef96(key,d,original?.lines)
+ }catch(e){
+  if(live())problem(['reference','book','revision'].includes(e.message)?'محتوى هذا المشهد قيد المراجعة. اختر مشهدًا آخر.':'تعذّر تحميل الدرس ومرجعه. أعد المحاولة عند عودة الاتصال.');
+  return
  }
  if(!live())return;
  function blocked(e){
@@ -1678,7 +1735,7 @@ async function playScene(g,s,key){
 
  try{
  if(key==='6-science-1'){
- const original=await (await fetch('data/scenes/6-science-0.json?v=95')).json();
+
  if(original.lines?.length&&original.audio){
  const lines=original.lines;
  track={url:original.audio,t:lines.flatMap(([who],n)=>n%2?[]:[n+1<lines.length?[original.t[n][0],original.t[n+1][0]]:original.t[n][0]]),cast:lines.filter((_,n)=>n%2).map(z=>z[0])};
@@ -1693,7 +1750,16 @@ async function playScene(g,s,key){
  }
  }catch{}
  if(!live())return;
- const save=studentKey((track?.cast?'room82-':'room74-')+key),L=d.l;let recording=null,clip=null;
+ // Keep original boundaries for the audio, including the first excluded closing line.
+ const basic=key.startsWith('12-basicmath-'),grammar=d.l[1]?.[0]==='Exam tip';
+ const offset=track?.cast?0:basic?2:1;
+ const L=d.l.slice(offset,basic||grammar?-1:undefined);
+ if(track)track.t=track.t.slice(offset);
+ const save=studentKey('room96-'+key);
+ if(LS.get(save,null)===null){
+  const prior=LS.get(studentKey((track?.cast?'room82-':'room74-')+key),0);
+  LS.set(save,Math.max(0,prior-offset))
+ }let recording=null,clip=null;
  let blobUrl='';
  if(track){
  const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),12000);
@@ -1713,7 +1779,7 @@ async function playScene(g,s,key){
  let i=Math.max(0,Math.min(LS.get(save,0),L.length-1)),serial=0,running=false,elapsed=0,mark=0,timer,guard,busy=false,review=false;
  const icon=/math/.test(s)?'📐':/science|chemistry|biology|physics/.test(s)?'🔬':/social|homeland/.test(s)?'🌍':'📚';
  app.innerHTML=`<div class="scr"><div class="top"><button class="bk" id="stBack">→</button><h3>${esc(d.t)}</h3></div><div class="wrap">
- <div class="stSet"><div class="stRail"><b>${icon} <span id="stPart"></span></b><span id="stCount"></span></div>
+ <div class="stSet">${bookLink}<div class="stRail"><b>${icon} <span id="stPart"></span></b><span id="stCount"></span></div>
  <div class="stage paused" id="stRoom">
  <div class="board"><div class="bwho" id="stSpeaker"></div><div class="btx" id="stChalk" dir="auto"></div></div>
  ${Object.entries(CAST).map(([k,c])=>`<div class="sbub" data-who="${k}" style="left:${c.x}%;top:${c.y}%;--c:${c.c}"><b><i></i><i></i><i></i><i></i></b></div>`).join('')}
@@ -1728,7 +1794,7 @@ async function playScene(g,s,key){
  $('#stBack').onclick=()=>go('scenes');
  const stage=$('.stSet'),board=$('#stBoard'),status=$('#stStatus'),play=$('#stPlay'),check=$('#stCheck');
  const room=$('#stRoom'),chalk=$('#stChalk');
- const speed=track?.bilingual?1:.92,prev=$('#stPrev'),next=$('#stNext');
+ const speed=key==='6-english-3' ? .84 : grammar ? .91 : track?.bilingual ? 1 : .92,prev=$('#stPrev'),next=$('#stNext');
  function navigate82(delta){
  if(!live()||(delta<0&&!i)||(delta>0&&!review&&L[i][1].includes('⏎')))return;
  pause();waiting=false;check.innerHTML='';play.hidden=false;
@@ -1746,7 +1812,7 @@ async function playScene(g,s,key){
  function checkAnswer(){
  waiting=true;play.hidden=true;
  const [prompt,solution]=L[i][1].split('⏎').map(x=>x.trim());
- const alternatives=track?.cast?originalChoices[i]:castData[i]?.options;
+ const alternatives=track?.cast?originalChoices[i]:castData[i+offset]?.options;
  let opts=[solution,...(alternatives||[])];
  if(opts.length<2){
  const pool=L.filter((row,n)=>n!==i&&row[1].includes('⏎')).map(row=>row[1].split('⏎')[1].trim()).filter(x=>x!==solution);
@@ -1814,7 +1880,8 @@ async function playScene(g,s,key){
  a.close=()=>{pause();if(recording){recording.removeAttribute("src");recording.load();if(blobUrl)URL.revokeObjectURL(blobUrl)}if(CUR_EMAIL&&ME?.active&&!offline)sync();clearInterval(pulse);document.removeEventListener('visibilitychange',hide);stopSpeak()};
  function render(){
  const [h,v]=L[i],question=v.includes('⏎')&&!review;
- $('#stPart').textContent=h;$('#stCount').textContent=ar(i+1)+' / '+ar(L.length);$('#stProgress').value=i+1;
+ const practice=question||review||['مثال تدريبي','مثال محلول','خطوات الحل','النتيجة','Try this'].includes(h);
+ $('#stPart').textContent=practice?'تدريب أفق · '+(question||review?'اختبر فهمك':h):['Exam tip','Remember'].includes(h)?'نصيحة للتدريب':h;$('#stCount').textContent=ar(i+1)+' / '+ar(L.length);$('#stProgress').value=i+1;
  board.textContent=v.split('⏎')[review?1:0];board.classList.remove('arrive');void board.offsetWidth;board.classList.add('arrive');
  showBoard(board.textContent);
  stage.classList.toggle('child',review);stage.classList.toggle('stThink',question);
@@ -1822,7 +1889,7 @@ async function playScene(g,s,key){
  }
  function start(){
  if(!live()||waiting||document.hidden)return;
- pause();spokenBy=review?(track?.cast?.[i]||castData[i]?.who||'F'):'T';render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt);
+ pause();spokenBy=review?(track?.cast?.[i]||castData[i+offset]?.who||'F'):'T';render();running=true;mark=performance.now();const id=serial,txt=board.textContent,segments=studioSpeech(txt);
  stage.classList.add('speaking');play.textContent='Ⅱ إيقاف';status.textContent='';
  const active=()=>live()&&id===serial;
  function finish(){
@@ -1841,8 +1908,8 @@ async function playScene(g,s,key){
   preferred[lang==='ar'?0:1].test(studioVoice(lang,spokenBy)[0]?.name||''));
  const preferDevice=hasDeviceSpeech&&(useRoleVoice||(!review&&!track?.bilingual&&
   (segments.some(x=>x[1]==='en')||studioVoice('ar').some(v=>!/aysha/i.test(v.name)))));
- if(review&&!preferDevice&&(!track?.hamdan||deviceNarration)&&castData[i]?.audio&&!(segments.some(x=>x[1]==='en')&&segments.some(x=>x[1]==='ar'))){
- const clip82=castData[i];
+ if(review&&!preferDevice&&(!track?.hamdan||deviceNarration)&&castData[i+offset]?.audio&&!(segments.some(x=>x[1]==='en')&&segments.some(x=>x[1]==='ar'))){
+ const clip82=castData[i+offset];
  const fallback=()=>{if(!active())return;delete clip82.audio;start()};
  try{
  student=new Audio('data:audio/mpeg;base64,'+clip82.audio);
@@ -1907,7 +1974,7 @@ async function playScene(g,s,key){
  let j=0,answers=[];
  function draw(){
  const [q,opts]=d.q[j];scrollTo(0,0);
- area.innerHTML='<div class="card stQuiz"><b>اختبار المشهد · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
+ area.innerHTML='<div class="card stQuiz"><b>اختبار أفق التدريبي · '+ar(j+1)+' من ٥</b><h3 dir="auto">'+esc(q)+'</h3><button id="stRead">🔊 قراءة السؤال</button>'+opts.map((o,m)=>'<button dir="auto" data-answer="'+m+'">'+esc(o)+'</button>').join('')+'<button id="stReturn">عودة إلى الشرح</button></div>';
  $('#stReturn').onclick=()=>{stopSpeak();area.innerHTML='';$('#stControls').hidden=stage.hidden=false;i=0;review=false;LS.set(save,0);start()};
  $('#stRead').onclick=()=>speak($('#stRead'),studioSpeech(q).map(([t,l])=>({t,l,teacher:true})));if(studioVoice('ar').some(v=>/natural|premium|enhanced|neural|google|hamdan|حمدان/i.test(v.name)))$('#stRead').click();
  area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{stopSpeak();answers.push(+b.dataset.answer);if(++j<5)draw();else submit()})
@@ -1921,8 +1988,14 @@ async function playScene(g,s,key){
  if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;review=false;start()};return}
  state.remaining=0;ME=r.me;LS.set(save,0);
  if(r.awarded||r.medal){ACHP+=(r.awarded||0)+(r.medal||0);achCheck()}
- area.innerHTML=(r.medal===500?medalBanner82(INDEX?.[g]?.find(sub=>sub.s===s)?.name||'المادة'):'')+'<div class="stAd">'+(r.awarded?'🎉 أضفنا '+ar(r.awarded)+' نقطة':r.credited?'حُسبت سابقًا '+ar(r.credited)+' نقطة':'لم تحصل على نقاط هذه المرة')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
- $('#stEnd').onclick=()=>go('scenes')
+ area.innerHTML=sceneResult96(r)+(r.medal===500?medalBanner82(INDEX?.[g]?.find(sub=>sub.s===s)?.name||'المادة'):'')+
+ '<details class="winReview"><summary>مراجعة الإجابات الخمس</summary>'+bookLink+d.q.map(([q,o],m)=>{
+  const good=r.keys[m]===answers[m];
+  return '<div class="card"><b>'+(good?'✅':'🟠')+' '+esc(q)+'</b>'+(good?'':'<p>إجابتك · '+esc(o[answers[m]])+'</p>')+
+   '<p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>'
+ }).join('')+'</details><button class="btn" id="stEnd">العودة إلى المشاهد</button>';
+ $('#stEnd').onclick=()=>go('scenes');
+ scrollTo(0,0);area.querySelector('.sceneWin').focus({preventScroll:true})
  }catch(e){if(live()&&!blocked(e)){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
  }
  draw()
