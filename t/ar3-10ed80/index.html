@@ -211,7 +211,7 @@ button.q{text-align:right;color:inherit}
 <section id="tools">
   <div class="quick">
     <button class="q" style="--c:var(--brand)" data-tab="1"><i>🎬</i><b>عروض</b><span>عروض الدروس العشرين</span></button>
-    <button class="q" style="--c:#087c70" data-tab="2"><i>🎮</i><b>ألعاب تعليمية تفاعلية</b><span>٣ ألعاب جديدة لكل درس</span></button>
+    <button class="q" style="--c:#087c70" data-tab="2"><i>🎮</i><b>ألعاب تعليمية تفاعلية</b><span>٢٠ مغامرة · لعبة لكل درس</span></button>
     <a class="q" style="--c:#2F6FB3" href="/3/arabic/explorer/"><i>🌴</i><b>واحة لغتي</b><span>أنشطة تفاعلية</span></a>
     <a class="q" style="--c:#7B4FC2" href="/3/arabic/kahoot/"><i>🏆</i><b>مسابقات كاهوت</b><span>مسابقة المجموعات</span></a>
     <a class="q" style="--c:var(--ok)" href="/3/arabic/harvest/"><i>🌾</i><b>حصاد الوحدات</b><span>مراجعة كل محور</span></a>
@@ -243,15 +243,17 @@ button.q{text-align:right;color:inherit}
   }
 
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  const gameNames={"L01": "سرب الحرية", "L02": "جزيرة الحروف", "L03": "حقيبتي الذكية", "L04": "مشاهد التيمينة", "L05": "بريد الجيران", "L06": "أمين المكتبة", "L07": "مصنع الحلوى", "L08": "قمة المجد", "L09": "أختام الترقيم", "L10": "ذاكرة القاعة", "L11": "مختبر الضوء", "L12": "مدينة الشعارات", "L13": "رحلة صحار", "L14": "صيد القوافي", "L15": "نادي القرّاء", "L16": "رحلة الورقة", "L17": "متاهة الروبوت", "L18": "ورشة الجمل", "L19": "ميناء الكلمات", "L20": "صندوق الرحلات"};
+  function gameUrl(id){return id==='L01'?'/t/flight-demo/':'/t/arabic-journeys/?l='+id}
   function render(){
     var h='';
     UNITS.forEach(function(u,ui){
       h+='<details class="unit"'+' open'+'><summary>'+esc(u.t)+'<span class="n">'+(u.l.length===1?'درس واحد':u.l.length+' دروس')+'</span></summary>';
       u.l.forEach(function(l){
-        var id=l[0], g='/t/arabic-play/?l='+id;
-        h+='<div class="les"><div class="t"><b>'+esc(l[1])+'</b><span>٣ ألعاب تعليمية</span></div><div class="acts">'+
+        var id=l[0], g=gameUrl(id);
+        h+='<div class="les"><div class="t"><b>'+esc(l[1])+'</b><span>'+gameNames[id]+'</span></div><div class="acts">'+
           '<button class="btn i" data-tab="1" data-lesson="'+id+'">🎬 عروض</button>'+
-          '<a class="btn g" href="'+g+'">🎮 ألعاب الدرس</a>'+
+          '<a class="btn g" href="'+g+'">🎮 لعبة الدرس</a>'+
           '<button class="btn cp" type="button" data-u="'+ORIGIN+g+'">🔗 رابط للطلاب</button></div></div>';
       });
       if(u.h){var hu='/3/arabic/harvest/'+u.h+'/';
@@ -336,11 +338,11 @@ button.q{text-align:right;color:inherit}
     const title=k?'ألعاب تعليمية تفاعلية':'عروض';
     panel.innerHTML='<h2>'+title+'</h2><input type="search" placeholder="ابحثي باسم الدرس" aria-label="البحث في '+title+'">'+
     UNITS.map(u=>'<section><h3>'+esc(u.t)+'</h3><div class="collection">'+u.l.map(([id,name,count,slide])=>{
-      const icon=gamesInfo[id],url='/t/arabic-play/?l='+id;
+      const icon=gamesInfo[id],url=gameUrl(id);
       const buttons=k?'<a class="btn play" href="'+url+'">🎮 ابدئي اللعب</a><button class="btn cp" data-u="'+ORIGIN+url+'">🔗 رابط للطلاب</button>':
       '<a class="btn i" href="/3/arabic/interactive/?l='+id+'">▶ عرض الدرس</a>'+(slide?'<a class="btn s" href="/3/arabic/slides/#u'+slide+'">باوربوينت</a>':'');
       return '<article class="tile" tabindex="-1" data-id="'+id+'"><strong><em>'+icon+'</em>'+esc(name)+'</strong>'+
-        (k?'<small>لآلئ الحروف · قطار الجمل · حديقة المعاني</small>':'')+'<div class="acts">'+buttons+'</div></article>';
+        (k?'<small>'+gameNames[id]+'</small>':'')+'<div class="acts">'+buttons+'</div></article>';
     }).join('')+'</div></section>').join('')+'<p hidden role="status">لم نجد درسًا بهذا الاسم. جرّبي كلمة أخرى.</p>';
     const input=panel.querySelector('input');
     input.oninput=()=>{
