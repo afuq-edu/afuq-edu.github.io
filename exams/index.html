@@ -251,14 +251,74 @@ audio{width:100%;margin-top:8px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .bdg{background:#fff;border-radius:16px;padding:8px 4px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
 .bdg img{width:72px;height:72px;display:block;margin:0 auto}
-.bdg .lv{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bdg b{display:block;font-size:12.5px;line-height:1.35;margin-top:2px}.bdg small{color:#7a8a88;font-size:11.5px}
-.bdg.lock img{filter:grayscale(1) brightness(1.15);opacity:.35}.bdg.lock .lv{opacity:.5}
+.bdg.lock img{filter:grayscale(1) brightness(1.15);opacity:.35}
+/* Enamel, metalwork and gems scale with the point medal. */
+.pointMedal{
+ display:inline-grid;place-items:center;position:relative;isolation:isolate;vertical-align:middle;
+ width:1em;height:1em;font-size:84px;flex:none;line-height:1;
+ --metal:linear-gradient(130deg,#fffde1 4%,var(--rim) 23%,#fffbd4 39%,var(--edge) 64%,var(--rim) 78%,#fff2c7);
+ --enamel:radial-gradient(ellipse at 32% 10%,var(--light),var(--stone) 42%,var(--shade) 86%);
+ filter:drop-shadow(0 .035em .024em #05162640)
+}
+.pointMedal i,.pointMedal i:before,.pointMedal i:after{position:absolute;display:block;pointer-events:none}
+.medalSilk{width:55%;height:49%;bottom:3%;background:linear-gradient(90deg,var(--shade),var(--stone) 10%,var(--light) 23%,var(--stone) 34%,var(--shade) 52%,var(--stone) 65%,var(--light) 79%,var(--shade));clip-path:polygon(16% 0,84% 0,100% 88%,80% 77%,65% 100%,50% 48%,35% 100%,20% 77%,0 88%)}
+.medalRays{inset:3%;border-radius:50%;background:repeating-conic-gradient(from -4deg,var(--light) 0deg,transparent 6deg 15deg);mask-image:radial-gradient(#000 30%,transparent 72%)}
+.medalFins{inset:19% 0 14%;background:var(--metal);clip-path:polygon(0 4%,50% 31%,100% 4%,93% 27%,80% 36%,96% 33%,86% 53%,75% 57%,90% 57%,72% 78%,50% 100%,28% 78%,10% 57%,25% 57%,14% 53%,4% 33%,20% 36%,7% 27%)}
+.medalFins:after{content:"";inset:9% 7%;clip-path:inherit;background:var(--enamel)}
+.medalFrame{inset:10% 12% 14%;background:var(--metal);clip-path:polygon(50% 0,60% 10%,75% 7%,80% 21%,95% 25%,91% 40%,100% 50%,91% 60%,95% 75%,80% 79%,75% 93%,60% 90%,50% 100%,40% 90%,25% 93%,20% 79%,5% 75%,9% 60%,0 50%,9% 40%,5% 25%,20% 21%,25% 7%,40% 10%)}
+.medalFrame:after{content:"";inset:5%;clip-path:inherit;background:repeating-conic-gradient(var(--edge),var(--rim) 15deg,#fffce5 20deg,var(--edge) 30deg)}
+.medalCoin{inset:15% 17% 19%;border-radius:50%;background:conic-gradient(from -30deg,#fffee9,var(--rim),var(--edge),#fff4bf,var(--edge),var(--rim),#fffde7,var(--edge),#fffee9);box-shadow:0 .016em .018em #24150080,inset 0 0 0 .009em #fff6bfaa}
+.medalCoin:before{content:"";inset:8%;border-radius:50%;background:var(--enamel);box-shadow:inset 0 .025em .045em #00132e9c,inset 0 -.017em .025em var(--light)}
+.medalCoin:after{content:"";inset:14%;border-radius:50%;border:.012em solid var(--rim);background:linear-gradient(155deg,#fff4,transparent 46%,#0002 47%,transparent 68%)}
+.medalDigits{position:relative;margin-bottom:.2em;font:bold .202em/1 var(--f-d);color:#fffdf0;text-shadow:0 .08em .12em var(--shade)}
+.medalGem{width:5.4%;height:5.4%;border-radius:40% 10%;background:linear-gradient(135deg,white 20%,var(--light) 44%,var(--stone) 87%);box-shadow:0 0 0 .008em #fff3bc,0 0 .03em #0d162e;left:47.3%;top:45.3%;transform:rotate(var(--angle)) translateY(.302em) rotate(45deg)}
+.medalCrown{top:0;width:44%;height:25%;background:var(--metal);clip-path:polygon(0 19%,29% 48%,50% 0,71% 48%,100% 19%,85% 96%,50% 84%,15% 96%)}
+.medalCrown:after{content:"";inset:34% 40% 23%;background:var(--enamel);transform:rotate(45deg)}
+.medalStar{inset:9% 6% auto auto;width:16%;height:16%;background:linear-gradient(#fff9cb,#fff,#ffca54);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
+.medalGrand .medalCoin{box-shadow:0 0 .1em var(--light),0 0 0 .022em var(--rim)}
+.medalGrand .medalFrame{inset:5% 7% 9%}
+.medalGrand .medalRays{inset:-15%}
+.medalFinal .medalCrown{width:55%;height:30%;top:-5%}
+.medalFinal .medalFins{inset:11% -5% 12%}
+.medalFinal .medalFrame{background:linear-gradient(135deg,#fffce6,#fdbf33,#fff,#ffbf40)}
+.medalFinal .medalCoin{box-shadow:0 0 .13em #fff5ab,0 0 0 .022em #ffce6c}
+.medalGrand .medalStar:last-child{inset:64% auto auto 5%}
+.medalShow{position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 0,#1c666d,transparent 65%),linear-gradient(130deg,#0e243e,#082c39);color:#fff;display:flex;align-items:center;gap:14px;width:100%;text-align:start;border-radius:22px;padding:15px;margin:0 0 14px}
+.medalShow .pointMedal{font-size:clamp(90px,26vw,126px)}
+.medalShow strong,.medalGroup summary strong{display:block;line-height:1.4}
+.medalShow strong{font:700 21px/1.5 var(--f-d);color:#ffe299}
+.medalShow small{display:block;color:#dcf5f2;line-height:1.6}
+.medalGroup{background:white;border-radius:18px;box-shadow:0 3px 14px #1c4e5510;margin:10px 0}
+.medalGroup summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:7px 12px;list-style:none}
+.medalGroup summary::-webkit-details-marker{display:none}
+.medalGroup summary:after{content:"⌄";margin-inline-start:auto;color:#0c6664;font-weight:bold}
+.medalGroup[open] summary:after{transform:rotate(180deg)}
+.medalGroup summary .pointMedal{font-size:61px}
+.medalGroup small{color:#526975;font-size:12px}
+.medalGroup .bgrid{padding:0 9px 10px;grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:6px}
+.medalGroup .bdg{box-shadow:none;background:#eff9f5;color:#134f52;border-radius:13px;overflow:hidden}
+.medalGroup .bdg.lock{background:#f2f5f8;color:#405463}
+.medalGroup .lock .pointMedal{filter:saturate(.45) opacity(.64)}
+.medalGroup .bdg.next{box-shadow:inset 0 0 0 2px #e6ad38;background:#fff8e8}
+.medalGroup .bdg.next .pointMedal{filter:none}
+.medalGroup .bdg small{display:block;margin-top:3px}
+.cele .md img{width:200px;height:200px;filter:drop-shadow(0 0 30px rgba(255,220,120,.9))}
+.cele .pointMedal{font-size:200px}
+@media(prefers-reduced-motion:reduce){.cele .cf{display:none}.cele .bx .md{animation:none}}
+.cele .cf{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .medalShow .medalStar,.cele .medalStar{animation:medalGlow 2.6s ease-in-out infinite}
+ .medalShow .medalRays,.cele .medalRays{animation:medalTurn 26s linear infinite}
+ .medalShow .medalCoin,.cele .medalCoin{overflow:hidden}
+ .medalShow .medalCoin:after,.cele .medalCoin:after{background:linear-gradient(120deg,transparent 36%,#ffffff85,transparent 58%) 200% 0/250% 100%;animation:medalGlint 4s ease-in-out infinite}
+}
+@keyframes medalGlow{50%{transform:scale(.55) rotate(90deg);opacity:.55}}
+@keyframes medalTurn{to{transform:rotate(360deg)}}
+@keyframes medalGlint{0%,25%{background-position:170% 0}75%,100%{background-position:-70% 0}}
 .cele{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,rgba(255,215,120,.55),rgba(10,30,40,.85));display:flex;align-items:center;justify-content:center;animation:fade .3s}
 .cele .bx{text-align:center;color:#fff;padding:20px;max-width:340px}
 .cele .md{width:200px;height:200px;margin:0 auto;position:relative;animation:medalIn 1s cubic-bezier(.2,1.6,.4,1)}
-.cele .md img{width:200px;height:200px;filter:drop-shadow(0 0 30px rgba(255,220,120,.9))}
-.cele .md .lv{position:absolute;top:84px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 .cele h2{color:#ffd76b;margin:34px 0 4px;font-size:26px}.cele p{margin:4px 0 16px;font-size:17px}
 .cele .cf{position:absolute;top:-10%;font-size:24px;animation:fall linear forwards}
 @keyframes medalIn{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
@@ -698,8 +758,10 @@ async function rpc(fn,args){
 }
 async function refreshMe(){ME=await rpc('ufuq_ex_me');return ME}
 /* ---------------- الإنجازات ---------------- */
-const BT=[20,25,30,35,40,50,65,90,110,140,175,210,250,300,350,410,470,550,625,700,775,875,975,1050,1150,1300,1400,1550,1650,1800,1950,2100,2250,2400,2600,2750,2950,3100,3300,3500,3700,4000,4200,4400,4700,4900,5200,5400,5700,6000,6300,6500,6800,7100,7500,7800,8100,8400,8800,9100,9500,9900,10000,10500,11000,11500,12000,12250,12500,13000,13500,14000,14500,15000,15500,16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22500,23000,23500,24000,24500,25500,26000,26500,27500,28000,28500,29500,30000];
-const BTN=['المبتدئ','المجتهد','المثابر','المتميز','المتألق','البطل','النجم','العبقري','الأسطورة','سفير أفق'];
+const BT=[20,25,30,35,40,50,65,90,110,140,175,210,250,300,350,410,470,550,625,700,775,875,975,1050,1150,1300,1400,1550,1650,1800,1950,2100,2250,2400,2600,2750,2950,3100,3300,3500,3700,4000,4200,4400,4700,4900,5200,5400,5700,6000,6300,6500,6800,7100,7500,7800,8100,8400,8800,9100,9500,9900,10000,10500,11000,11500,12000,12250,12500,13000,13500,14000,14500,15000,15500,16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22500,23000,23500,24000,24500,25500,26000,26500,27500,28000,28500,29500,30000,
+ ...Array.from({length:100},(_,i)=>30000+700*(i+1))];
+const BTN=['المبتدئ','المجتهد','المثابر','المتميز','المتألق','البطل','النجم','العبقري','الأسطورة','سفير أفق',
+ 'رائد المعرفة','شعلة الإبداع','فارس الحكمة','نجم السماء','شمس التفوّق','نبض التميّز','حارس القمّة','سيّد النجوم','تاج المجد','بطل أفق'];
 /* الإتقان: درس متقن = ٨٠٪ من أسئلته صحيحة من أول محاولة في جولة كاملة (+٢٠)، و٩٥٪ إتقان ذهبي (+١٠) */
 let MAST=null;const MBT=[1,3,5,10,15,25,40,60,80,100];
 async function loadMastery(){try{MAST=await rpc('ufuq_ex_my_mastery')}catch(e){MAST=MAST||{}}return MAST}
@@ -727,31 +789,107 @@ function masteryPop(r,set){
   d.querySelector('#cok').onclick=()=>d.remove();
   const mp=$('#mpct');if(mp)mp.innerHTML=`نسبة الإتقان في هذه الجولة: <b>${ar(pct)}٪</b>`;
 }
-const BMT=['النحاسي','البرونزي','الفضي','الذهبي','البلاتيني','الزمردي','الياقوتي','الياقوت الأزرق','الماسي','الأسطوري'];
+const BMT=['النحاسي','البرونزي','الفضي','الذهبي','البلاتيني','الزمردي','الياقوتي','الياقوت الأزرق','الماسي','الأسطوري',
+ 'الفيروز','العقيق الناري','الجمشت','حجر القمر','الذهب الملكي','الياقوت الوردي','الزمرد الملكي','الماس الكوني','التاج الذهبي','تاج القمّة'];
 let BHAVE=null, ACHP=0, achBusy=false;
 const bTier=i=>Math.floor(i/10), bLv=i=>i%10+1;
-const bName=i=>`${BTN[bTier(i)]} ${BMT[bTier(i)]}`;
-const bImg=i=>`img/bd/t${bTier(i)+1}.webp`;
-async function claimBadges(show){const r=await rpc('ufuq_ex_badge_claim');BHAVE=new Map((r.have||[]).map(x=>[x[0],x[1]]));ACHP=r.points||0;if(show&&r.new&&r.new.length)celebrate(r.new);return r}
+const bName=i=>`${BTN[bTier(i)]} · ${BMT[bTier(i)]}`;
+const badgeColors=[
+ ['#f1ba84','#a25b39','#5c2f29'],['#ffa962','#ae441c','#652619'],
+ ['#d7f4ff','#587795','#1e3f60'],['#ffe692','#bc6e01','#79310e'],
+ ['#9bf6ee','#26899a','#173051'],['#76ffbc','#009458','#044037'],
+ ['#ffa4ad','#d02351','#650c36'],['#88d9ff','#2455c3','#0a1755'],
+ ['#a2f8ff','#009dd3','#173985'],['#eeb6ff','#8a3ed4','#320b65'],
+ ['#9fffe9','#079989','#06364e'],['#ffd8a3','#ee5423','#7b1833'],
+ ['#efd2ff','#a32ad1','#3f0f77'],['#9feeff','#3972de','#162170'],
+ ['#fffbb1','#db9021','#982e18'],['#ffa4dc','#d42483','#5b0a51'],
+ ['#93ffd9','#00aa92','#033e5c'],['#b6ceff','#464cc9','#22044e'],
+ ['#fff9c5','#af4134','#4a1638'],['#fff1ae','#084966','#100f35']
+];
+function pointMedal(i){
+ const tier=bTier(i),level=bLv(i);
+ const [light,stone,shade]=badgeColors[tier];
+ const rim=tier<2?'#edaa72':tier===2||tier===4?'#c8e6f7':'#ffd369';
+ const edge=tier===2||tier===4?'#456583':'#9d531b';
+ const gems=Array.from({length:level},(_,n)=>
+  '<i class="medalGem" style="--angle:'+((n-(level-1)/2)*18)+'deg"></i>').join('');
+ return `<span aria-hidden="true" class="pointMedal ${tier>=16?'medalGrand':''} ${i===199?'medalFinal':''}" style="--light:${light};--stone:${stone};--shade:${shade};--rim:${rim};--edge:${edge}">
+  ${tier>=8?'<i class="medalRays"></i>':''}
+  <i class="medalSilk"></i>
+  ${tier>=6?'<i class="medalFins"></i>':''}
+  ${tier>=3?'<i class="medalFrame"></i>':''}
+  <i class="medalCoin"></i>
+  <span class="medalDigits">${ar(i+1)}</span>${gems}
+  ${tier>=10?'<i class="medalCrown"></i>':''}
+  ${tier>=12||level===10?'<i class="medalStar"></i>':''}
+  ${tier>=16?'<i class="medalStar"></i>':''}
+ </span>`
+}
+function medalCollection(have){
+ const next=BT.findIndex((_,i)=>!have.has(i+1));
+ const focus=next<0?BT.length-1:next;
+ return BTN.map((title,tier)=>{
+  const start=tier*10,points=BT.slice(start,start+10);
+  const count=points.filter((_,j)=>have.has(start+j+1)).length;
+  return `<details class="medalGroup" ${tier===bTier(focus)?'open':''}>
+   <summary>${pointMedal(start+9)}
+    <span><strong>${title} · ${BMT[tier]}</strong>
+     <small>${ar(count)} من ١٠ · حتى ${ar(points[9])} نقطة</small></span>
+   </summary>
+   <div class="bgrid">${points.map((target,j)=>{
+    const i=start+j,earned=have.has(i+1);
+    const date=earned?new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):'';
+    return `<div class="bdg ${earned?'':'lock'} ${i===next?'next':''}">
+     ${pointMedal(i)}<b>${i===next?'التالي · ':''}وسام ${ar(i+1)}</b>
+     <small>${ar(target)} نقطة</small>${earned?'<small>✓ '+date+'</small>':''}
+    </div>`
+   }).join('')}</div>
+  </details>`
+ }).join('')
+}
+
+async function claimBadges(show){
+ const owner=CUR_EMAIL;
+ const r=await rpc('ufuq_ex_badge_claim');
+ if(owner!==CUR_EMAIL)return;
+ BHAVE=new Map((r.have||[]).map(([id,at])=>[Number(id),at]));
+ ACHP=r.points||0;
+ if(show&&r.new?.length)celebrate(r.new);
+ return r
+}
 function achCheck(){if(!BHAVE||achBusy)return;const nx=BT[BHAVE.size];if(nx!=null&&ACHP>=nx){achBusy=true;setTimeout(()=>claimBadges(true).catch(()=>{}).finally(()=>achBusy=false),400)}}
 function celebrate(nw){const top=Math.max(...nw)-1;const d=document.createElement('div');d.className='cele';
-  d.innerHTML=`<div class="bx"><div class="md"><img src="${bImg(top)}" alt=""><span class="lv">${ar(bLv(top))}</span></div><h2>🎉 وسام جديد!</h2><p><b>${bName(top)}</b> · المستوى ${ar(bLv(top))}<br><span style="font-size:14.5px;opacity:.9">وصلت إلى ${ar(BT[top])} نقطة${nw.length>1?` وحصلت على ${ar(nw.length)} أوسمة`:''}</span></p><button class="btn gold" id="cok">رائع! 🌟</button><button class="lnk" id="cgo" style="color:#fff;margin-top:8px">عرض إنجازاتي</button></div>`;
+  d.innerHTML=`<div class="bx"><div class="md">${pointMedal(top)}</div><h2>🎉 وسام ${ar(top+1)}</h2><p><b>${bName(top)}</b> · المستوى ${ar(bLv(top))}<br><span style="font-size:14.5px;opacity:.9">وصلت إلى ${ar(BT[top])} نقطة${nw.length>1?` وحصلت على ${ar(nw.length)} أوسمة`:''}</span></p><button class="btn gold" id="cok">رائع! 🌟</button><button class="lnk" id="cgo" style="color:#fff;margin-top:8px">عرض إنجازاتي</button></div>`;
   for(let k=0;k<26;k++){const c=document.createElement('span');c.className='cf';c.textContent=['🎉','⭐','✨','🏅','🎊'][k%5];c.style.left=Math.random()*100+'%';c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';d.appendChild(c)}
   document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
   d.querySelector('#cok').onclick=()=>d.remove();d.querySelector('#cgo').onclick=()=>{d.remove();if(!Q)go('ach')}}
 async function viewAch(){
   app.innerHTML='<div class="spin"></div>';
-  try{await Promise.all([claimBadges(true),loadMastery()])}catch(e){}
-  const have=BHAVE||new Map(), n=have.size, nx=BT[n], pv=n?BT[n-1]:0;
-  const pct=nx?Math.max(3,Math.min(100,Math.round((ACHP-pv)/(nx-pv)*100))):100;
+  const loading=app.firstElementChild;
+  try{await Promise.all([claimBadges(true),loadMastery()])}catch{
+   if(loading.isConnected){loading.className='wrap';h80error(loading,viewAch)}
+   return
+  }
+  if(!loading.isConnected||!BHAVE)return;
+  const have=BHAVE,n=have.size;
+  const next=BT.findIndex((_,i)=>!have.has(i+1)),nx=BT[next],pv=next>0?BT[next-1]:0;
+  const focus=next<0?BT.length-1:next;
+  const pct=nx?Math.max(0,Math.min(100,Math.floor((ACHP-pv)/(nx-pv)*100))):100;
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
+   <div class="medalShow">${pointMedal(focus)}<div>
+    <small>${nx?'وسامك التالي':'أكملت مجموعة أفق'} · ${ar(focus+1)} من ${ar(BT.length)}</small>
+    <strong>${bName(focus)}</strong>
+    <small>${nx?'تبقّى '+ar(Math.max(0,nx-ACHP))+' نقطة للوصول إلى '+ar(nx):'بلغت ١٠٠ ألف نقطة'}</small>
+   </div></div>
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
-    ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد ١٥٠ نقطة عند الإجابة عن الأسئلة الخمسة كلها بشكل صحيح أول مرة. ينقص من مكافأة المشهد ٢٠ نقطة لكل خطأ، ومكافأة الإعادة ٢٠ نقطة.</div></div>
+    <div class="achbar"><i style="width:${pct}%"></i></div>
+    <details><summary class="muted">كيف أجمع النقاط؟</summary>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد ١٥٠ نقطة عند الإجابة عن الأسئلة الخمسة كلها بشكل صحيح أول مرة. ينقص من مكافأة المشهد ٢٠ نقطة لكل خطأ، ومكافأة الإعادة ٢٠ نقطة.</div></details></div>
+   <h2>أوسمة النقاط</h2>
+   ${medalCollection(have)}
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
    <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
    <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
-   ${BTN.map((t,ti)=>`<h2 style="margin-top:14px">${t} <small class="muted" style="font-size:13px">وسام ${BMT[ti]}</small></h2><div class="bgrid">${BT.slice(ti*10,ti*10+10).map((p,j)=>{const i=ti*10+j,h=have.has(i+1);return `<div class="bdg ${h?'':'lock'}"><img src="${bImg(i)}" alt="" loading="lazy"><span class="lv">${ar(bLv(i))}</span><b>المستوى ${ar(bLv(i))}</b><small>${h?'✓ '+new Date(have.get(i+1)).toLocaleDateString('ar-OM',{day:'numeric',month:'short'}):ar(p)+' نقطة'}</small></div>`}).join('')}</div>`).join('')}
   </div></div>`;
 }
 /* ---------------- حسابات الإخوة على الجهاز ---------------- */
@@ -1308,7 +1446,7 @@ async function playVideos(g,s,vid,title){
   const done=await getDone();let t=0,armed=false,busy=false,got=0,capped=false;
   const tick=async()=>{if(busy)return;busy=true;
     try{const r=await rpc('ufuq_ex_video_tick',{p_vid:vid});
-      if(r.awarded){got+=r.awarded;done.add(vid);if(r.me)ME=Object.assign(ME,r.me);toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2600)}
+      if(r.awarded){got+=r.awarded;ACHP+=r.awarded;achCheck();done.add(vid);if(r.me)ME=Object.assign(ME,r.me);toast('🎉 +'+ar(r.awarded)+' نقطة للمشاهدة',2600)}
       else if(r.reason==='daily_cap'){capped=true;toast('وصلت حد اليوم (١٢٠ نقطة). تُحتسب نقاط جديدة غدًا')}
       else if(r.reason==='too_fast'){t=Math.max(0,t-5)}
     }catch(e){if(/not_active/.test(e.message))toast('اشتراكك منتهٍ، جدّده لتحتسب نقاط المشاهدة')}
@@ -1752,6 +1890,7 @@ async function playScene(g,s,key){
  if(!state.run)state=await call();const r=await call(Math.floor(elapsed/1000),answers);elapsed=0;if(!live())return;
  if(r.remaining){state=r;area.innerHTML='<div class="card">تبقّى '+ar(r.remaining)+' ثانية من المشاهدة المسجّلة. راجع الشرح ثم أعد الاختبار.<button class="btn" id="stMore">مراجعة</button></div>';$('#stMore').onclick=()=>{area.innerHTML='';stage.hidden=$('#stControls').hidden=false;i=0;review=false;start()};return}
  state.remaining=0;ME=r.me;LS.set(save,0);
+ if(r.awarded||r.medal){ACHP+=(r.awarded||0)+(r.medal||0);achCheck()}
  area.innerHTML=(r.medal===500?medalBanner82(INDEX?.[g]?.find(sub=>sub.s===s)?.name||'المادة'):'')+'<div class="stAd">'+(r.awarded?'🎉 أضفنا '+ar(r.awarded)+' نقطة':r.credited?'حُسبت سابقًا '+ar(r.credited)+' نقطة':'لم تحصل على نقاط هذه المرة')+' · '+ar(r.correct)+' / ٥</div>'+d.q.map(([q,o],m)=>'<div class="card"><b>'+(r.keys[m]===answers[m]?'✅':'🟠')+' '+esc(q)+'</b><p>الإجابة الصحيحة · '+esc(o[r.keys[m]])+'</p>'+esc(d.ex[m])+'</div>').join('')+'<button class="btn" id="stEnd">المشاهد</button>';
  $('#stEnd').onclick=()=>go('scenes')
  }catch(e){if(live()&&!blocked(e)){area.innerHTML='<button class="btn" id="stRetry">لم نتأكد من حفظ النتيجة · أعد المحاولة</button>';$('#stRetry').onclick=submit}}
@@ -2058,7 +2197,7 @@ async function submitQ(){
   }
   if(Q.kind==='exam')LS.set(studentKey('exres-'+set.id),null);
   const before=ME?ME.rank_oman:null; if(r.me) ME=r.me;
-  if(r.counted&&ME){ACHP=ME.points||ACHP;achCheck()}
+  if(r.counted&&ME){ACHP=Math.max(ACHP,ME.points||0);achCheck()}
   const prev=LS.get(studentKey('best-'+set.id),null); if(prev==null||r.correct>prev) LS.set(studentKey('best-'+set.id),r.correct);
   const wrong=items.map((q,j)=>({q,j,y:ans[j],c:r.answers[j]})).filter(x=>x.y!==x.c&&!(Q.part&&x.y==null));
   const pct=Math.round(r.correct/r.total*100);
