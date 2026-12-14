@@ -343,9 +343,33 @@ audio{width:100%;margin-top:8px}
 .h80tiles button{display:flex;flex-direction:column;align-items:start;gap:6px}.h80tiles button:hover,.h80record:hover{border-color:#1d9185;transform:translateY(-2px)}.h80tiles b{font-size:17px}.h80tiles small,.h80box .muted{color:#466477;line-height:1.7;font-size:13px}.h80tiles em{display:grid;place-items:center;font-size:26px;font-style:normal;background:var(--tint);border-radius:14px;width:48px;height:48px}
 .h80short button{text-align:center;font-weight:800;color:#08665d;padding:10px;font-size:14px}.h80head>div{flex:1}.h80head strong{font-size:25px}.h80pill{display:inline-block;background:#e6f8f2;color:#0d6559;border-radius:20px;font-size:13px;padding:4px 10px;font-weight:800}
 .h80record{display:block;width:100%;margin:8px 0;line-height:1.7}.h80record b{display:block}.h80record small{color:#416373}
-.h80tile{margin:12px 0}.h80top{display:flex;align-items:center;gap:12px}.h80top>div{flex:1;min-width:0}.h80top b{font-size:18px}.h80ring{display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--tone) var(--pct),#e7eff0 0);width:72px;height:72px;direction:ltr;flex:none}.h80ring span{display:grid;place-items:center;border-radius:50%;width:59px;height:59px;background:#fff;font-size:17px;font-weight:900}
+.h80tile{margin:12px 0}.h80top{display:flex;align-items:center;gap:12px}.h80top b{font-size:18px}.h80ring{display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--tone) var(--pct),#e7eff0 0);width:72px;height:72px;direction:ltr;flex:none}.h80ring span{display:grid;place-items:center;border-radius:50%;width:59px;height:59px;background:#fff;font-size:17px;font-weight:900}
 .h80line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.h80line button,.h80box .h80mini{border-radius:13px;border:1px solid #bddcd7;padding:9px 13px;background:#f6fcfb;color:#08645a;font-size:14px;font-weight:800}.h80line button[aria-pressed=true],.h80line .h80go{color:white;background:#096d64}.h80line select{min-width:0;max-width:100%;flex:1;background:white;border:1px solid #bad7d4;border-radius:12px;font:inherit;padding:9px;color:#193b4b}
 .h80bar{background:#e4eef0;border-radius:8px;height:7px;overflow:hidden;margin:12px 0 6px}.h80bar i{display:block;height:100%;background:#139581;border-radius:8px}
+.subjectHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.subjectHeading h2{margin-block:0}
+.subjectHeading button{color:#08695f;background:transparent;font-size:14px;font-weight:800;padding:10px 4px}
+.readyHead .h80ring{background:conic-gradient(var(--tone) var(--pct),#ffffff38 0);width:86px;height:86px}
+.readyHead .h80ring span{background:#10565a;width:71px;height:71px;font-size:22px}
+.readyHelp{color:#285869;padding-inline:5px;font-size:14px}
+.readyHelp p,.readyLessons p{margin:6px 0}
+.readySubject summary{display:block;list-style:none}
+.readySubject summary::-webkit-details-marker{display:none}
+.readySubject summary:focus-visible{outline:3px solid #dc9236;outline-offset:4px}
+.readyName{flex:1;min-width:0}
+.readyName small,.readyMetrics small{display:block;color:#476676;font-size:13px;font-weight:500}
+.readyMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0;font-size:14px}
+.readyMetrics b{color:#08695f;white-space:nowrap}
+.readyMetrics .h80bar{display:block;margin:4px 0}
+.readyMetrics>span+span .h80bar i{background:#3d7eb4}
+.readyExpand{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e5efed;color:#08695f;font-size:14px;padding-top:9px}
+.readyExpand:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin:0 5px 4px}
+.readySubject[open] .readyExpand:after{transform:rotate(135deg);margin-top:8px}
+.readyLessons .h80line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.readyLessons .h80record{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}
+.readyLessons .h80record span+span{flex:none;color:#087269;font-size:13px;font-weight:800}
+.readyLessons .readyRows{max-height:44vh;overflow-y:auto;padding:0 3px}
+.readySubject .h80line button{padding:8px 10px;font-size:13px}
 .h80q{margin:12px 0;font-size:19px;font-weight:800;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}.h80opt{display:block;background:white;color:#17364c;padding:12px;width:100%;border:1px solid #cde1e6;border-radius:13px;margin:7px 0;text-align:start;overflow-wrap:anywhere}.h80opt:disabled{opacity:1}.h80opt.yes{background:#e5faee;border-color:#128358;color:#126343}.h80opt.no{background:#fff0ee;border-color:#cc5050;color:#a53838}
 .h80feedback{padding:13px;border-radius:16px;background:#eaf7f3;font-size:16px;line-height:1.85;margin-top:13px;overflow-wrap:anywhere}.h80feedback strong{display:block;color:#066452}.h80feedback img{width:100%;border-radius:12px}.h80box audio{max-width:100%}.h80box summary{cursor:pointer;font-weight:700}.h80box details{margin:10px 0;line-height:1.8}
 @media(min-width:670px){.h80tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:365px){.h80tiles button,.h80tile,.hubLaunch80{padding:11px}.h80tiles b{font-size:15px}.hubLaunch80 svg{width:40px}}
@@ -1142,7 +1166,7 @@ async function viewHome(){
 <details id="presence"><summary>متصلون الآن <b>جارٍ التحديث…</b></summary></details>
 <div class="quick81"><button id="toDuel81">⚔️ تحدّي زميل <small>دقيقتان · ١٠٠ نقطة</small></button><button data-center80>🧭 مركز التفوّق</button></div>
 <button type="button" class="sceneNotice" id="stAd"><span aria-hidden="true">🎬</span><span><strong>افتح مشاهد الدروس</strong><small>شاهد الدرس وأجب عن ٥ أسئلة لتكسب حتى ١٥٠ نقطة في المحاولة الأولى.</small></span><span aria-hidden="true">←</span></button>
-<h2>موادي</h2>
+<div class="subjectHeading"><h2>موادي</h2><button id="homeReady">استعدادي للنهائي ←</button></div>
    <div class="grid">${subs.map((s,i)=>`<button class="sub-t" data-s="${s.s}">${s.ne?'<span class="badge-x">امتحان</span>':''}<div class="ic" style="background:${COLORS[i%COLORS.length]}">${s.icon}</div><div class="nm">${s.name}</div><div class="ct">${ar(s.nl)} درسًا${s.ne?' · '+ar(s.ne)+' امتحان':''}</div></button>`).join('')||'<p class="muted">قريبًا</p>'}</div>
    <button class="allStudy" id="allStudy"><span>⤨</span><div><b>جميع المواد عشوائيًا</b><small>جولة من وحدات صفك · حتى ٢٠ سؤالًا</small></div><span>←</span></button>
 <div class="quick81 tools81"><button id="toBook80">📓 دفتر أخطائي</button></div>
@@ -1151,6 +1175,7 @@ async function viewHome(){
   </div></div>`;
   renderOnline();loadRewards();prizeFeed();
   $('[data-center80]').onclick=hub80;$('#toDuel81').onclick=()=>{leave80();duel80()};$('#toBook80').onclick=()=>book80();
+  $('#homeReady').onclick=()=>readiness80(()=>go('home'));
   $('#stAd').onclick=()=>go('scenes');$('#allStudy').onclick=()=>startRound();
   app.querySelectorAll('.sub-t').forEach(b=>b.onclick=()=>viewSubject(ME.grade,b.dataset.s));
 }
@@ -2108,7 +2133,7 @@ async function viewMe(){
    <div class="center"><button class="lnk" id="out" style="color:var(--bad)">تسجيل الخروج</button></div>
   </div></div>`;
   renderOnline();loadRewards();
-  $('[data-center80]').onclick=hub80;$('#toReady80').onclick=readiness80;$('#parent80').onclick=guardian80;
+  $('[data-center80]').onclick=hub80;$('#toReady80').onclick=()=>readiness80(()=>go('me'));$('#parent80').onclick=guardian80;
   const r=$('#rcp'); if(r) r.onclick=()=>showPay(true);
   app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>switchAcct(b.dataset.sw));$('#addsib').onclick=addSibling;
   app.querySelectorAll('#avbox [data-av]').forEach(b=>b.onclick=async()=>{const a=+b.dataset.av;app.querySelectorAll('#avbox [data-av]').forEach(x=>x.classList.toggle('on',x===b));
@@ -2173,18 +2198,116 @@ async function hub80(){
  $('#h80badges').innerHTML='<div class="h80tile"><b>إنجازاتي</b><div class="h80line"><span class="h80pill">🏝️ '+ar(h.islands)+' جزر مجتازة</span><span class="h80pill">'+(h.mastered?'🏅 متقن المراجعة':'📓 المراجعة')+' · '+ar(h.mastered)+' أسئلة متقنة</span></div><small>تحصل على وسام متقن المراجعة بعد تجاوز المراحل الثلاث لسؤال واحد.</small></div>'
  }catch{if(root.isConnected)$('#h80line').textContent='تعذّر تحديث ملخصك، اختر مسارًا للمحاولة.'}
 }
-async function readiness80(){
- const root=hubFrame80('استعدادي للنهائي',hub80);
+function readinessCard(subject,icon){
+ const {name,readiness,correct,wrong,sample,covered,lessons}=subject;
+ const count=correct+wrong;
+ const accuracy=count?Math.round(correct*100/count):null;
+ const status=readiness==null?'أسئلة جديدة مطلوبة للتقدير · '+ar(5-count):
+   readiness>=80?'استعداد مرتفع':readiness>=55?'استعداد متوسط':'تحتاج إلى تدريب';
+ const color=readiness>=80?'#128663':readiness>=55?'#c17b10':'#cb6040';
+ return `<details class="h80tile readySubject">
+  <summary>
+   <span class="h80top">
+    <span class="readyName"><b>${esc(icon)} ${esc(name)}</b><small>${status}</small></span>
+    <span class="h80ring" style="--tone:${color};--pct:${readiness??0}%"><span>${readiness==null?'—':ar(readiness)+'٪'}</span></span>
+   </span>
+   <span class="readyMetrics">
+    <span>دقّة الإجابات <b>${accuracy==null?'—':ar(accuracy)+'٪'}</b>
+     <span class="h80bar"><i style="width:${accuracy??0}%"></i></span>
+     <small>${count?'الصحيحة · '+ar(correct)+' من '+ar(count):'لم تُجب بعد'}</small>
+    </span>
+    <span>تغطية الدروس <b>${ar(sample)}٪</b>
+     <span class="h80bar"><i style="width:${sample}%"></i></span>
+     <small>بدأت ${ar(covered)} من ${ar(lessons)}</small>
+    </span>
+   </span>
+   <span class="readyExpand">تفاصيل الدروس والتدريب</span>
+  </summary>
+  <div class="readyLessons"></div>
+  <div class="h80line">
+   <button class="h80go" data-train>تدريب المادة</button>
+   <button data-errors>أخطاء المادة</button>
+   <button data-map>خريطة الدروس</button>
+  </div>
+ </details>`
+}
+
+async function readinessLessons(panel,subject){
+ panel.innerHTML='<p class="muted" role="status">جارٍ تحميل نتائج الدروس…</p>';
  try{
- const [h,index]=await Promise.all([rpc('ufuq_ex_hub80'),getIndex()]);if(!root.isConnected)return;
- const ordered=h.subjects.slice().sort((a,b)=>(a.readiness??-1)-(b.readiness??-1));
- root.innerHTML='<div class="h80head"><div><strong>خطة المراجعة</strong><small>ابدأ بأول مادة تحتاج إلى تدريب، ثم راجع أخطاءك. يظهر التقدير بعد ٥ أسئلة مختلفة لكل مادة.</small></div></div><details class="h80tile"><summary>كيف يُحسب المؤشر؟</summary>نأخذ دقة آخر إجابة لكل سؤال مختلف ونضربها في عامل يبدأ من ٣٥٪ ويزيد مع تغطية الدروس حتى ١٠٠٪. نحتسب لكل درس حتى ٣ أسئلة مختلفة من البنك، أو كل أسئلته إن كانت أقل. يساعدك المؤشر في التخطيط ولا يتنبأ بدرجة الامتحان.</details>'+ordered.map((v,j)=>{
- const n=v.correct+v.wrong,score=v.readiness,accuracy=n?Math.round(100*v.correct/n):null,icon=index[ME.grade].find(m=>m.s===v.s)?.icon||'📚';
- return '<section class="h80tile"><div class="h80top"><div><b>'+icon+' '+esc(v.name)+'</b><div class="muted">'+(n?'الدقة '+ar(accuracy)+'٪ · '+ar(n)+' سؤالًا مختلفًا':'ابدأ أول تدريب')+'</div></div><span class="h80ring" style="--tone:'+(score>=80?'#129670':score>=55?'#e9a433':'#da7652')+';--pct:'+(score||0)+'%"><span>'+(score==null?'—':ar(score)+'٪')+'</span></span></div><div class="h80bar"><i style="width:'+v.sample+'%"></i></div><small>بدأت '+ar(v.covered)+' من '+ar(v.lessons)+' درسًا · تغطية التدريب '+ar(v.sample)+'٪</small>'+(v.weak.length?'<h3>دروس تحتاج مراجعة</h3>'+v.weak.map((t,k)=>'<button class="h80record" data-plan="'+j+'" data-id="'+esc(v.weakids[k])+'">'+esc(t)+' ←</button>').join(''):'')+'<div class="h80line"><button class="h80go" data-plan="'+j+'">'+(v.fresh.length?'تدريب درس جديد':'تدريب المادة')+'</button><button data-journey="'+esc(v.s)+'">خريطة الدروس</button></div></section>'
- }).join('');
- root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const v=ordered[+b.dataset.plan];startRound(v.s,b.dataset.id?[b.dataset.id]:v.fresh.slice(0,1))});
- root.querySelectorAll('[data-journey]').forEach(b=>b.onclick=()=>journey80(b.dataset.journey))
- }catch{h80error(root,readiness80)}
+  const rows=await rpc('ufuq_ex_hub80',{p_s:subject});
+  if(!panel.isConnected)return;
+  if(!rows?.length){panel.textContent='لا تتوفر تفاصيل الدروس لهذه المادة.';return}
+  const review=[],partial=[],fresh=[],strong=[];
+  for(const row of rows){
+   if(!row.seen)fresh.push(row);
+   else if(row.seen<Math.min(3,row.total))partial.push(row);
+   else if(row.correct*5<row.seen*4)review.push(row);
+   else strong.push(row)
+  }
+  review.sort((a,b)=>a.correct/a.seen-b.correct/b.seen||b.seen-a.seen);
+  const groups=[
+   ['راجع أولًا',review,'دقّتك أقل من ٨٠٪ في هذه الدروس. ابدأ بالدرس الأقل دقّة.'],
+   ['أكمل التدريب',partial,'أجب عن أسئلة مختلفة في هذه الدروس لتكتمل تغطيتها.'],
+   ['لم تبدأ',fresh,'اختر درسًا جديدًا لزيادة تغطيتك للمادة.'],
+   ['نقاط القوة',strong,'بلغت دقّتك ٨٠٪ أو أكثر في هذه الدروس.']
+  ].filter(([,list])=>list.length);
+  panel.innerHTML='<div class="h80line" role="group" aria-label="تصفية الدروس">'+
+   groups.map(([title,list])=>'<button type="button">'+title+' · '+ar(list.length)+'</button>').join('')+
+   '</div><div class="readyRows"></div>';
+  const filters=panel.querySelectorAll('button'),result=panel.querySelector('.readyRows');
+  function showGroup(index){
+   filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
+   const [,list,hint]=groups[index];
+   result.innerHTML='<p class="muted">'+hint+'</p>'+list.map((row,i)=>{
+    const stats=row.seen?'الدقّة '+ar(Math.round(row.correct*100/row.seen))+'٪ · '+ar(row.correct)+' من '+ar(row.seen):'';
+    const action=row.seen<row.total?'تدرّب':row.correct<row.seen?'أخطاء المادة':'';
+    const label='<span><b dir="auto">'+esc(row.t)+'</b><small>'+stats+'</small></span>';
+    return action?'<button class="h80record" data-lesson="'+i+'">'+label+'<span>'+action+' ←</span></button>':'<div class="h80record">'+label+'</div>'
+   }).join('');
+   result.querySelectorAll('[data-lesson]').forEach(button=>{
+    const row=list[button.dataset.lesson];
+    button.onclick=()=>row.seen<row.total?startRound(subject,[row.id]):book80('open',subject)
+   })
+  }
+  filters.forEach((button,i)=>button.onclick=()=>showGroup(i));
+  showGroup(0)
+ }catch{h80error(panel,()=>readinessLessons(panel,subject))}
+}
+
+async function readiness80(back=hub80){
+ const root=hubFrame80('استعدادي للنهائي',back);
+ try{
+  const [h,index]=await Promise.all([rpc('ufuq_ex_hub80'),getIndex()]);
+  if(!root.isConnected)return;
+  const subjects=h.subjects.slice().sort((a,b)=>(a.readiness??101)-(b.readiness??101));
+  const measured=subjects.filter(v=>v.readiness!=null);
+  const average=measured.length?Math.round(measured.reduce((sum,v)=>sum+v.readiness,0)/measured.length):null;
+  const icons=new Map(index[ME.grade].map(s=>[s.s,s.icon]));
+  root.innerHTML=`<div class="h80head readyHead">
+   <div><strong>${average==null?'ابدأ قياس استعدادك':'متوسط الاستعداد'}</strong>
+    <small>${average==null?'أجب عن ٥ أسئلة مختلفة في أي مادة ليظهر تقديرك.':'المواد المشمولة · '+ar(measured.length)+' من '+ar(subjects.length)}</small>
+   </div>
+   ${average==null?'':'<span class="h80ring" style="--tone:#ffd581;--pct:'+average+'%"><span>'+ar(average)+'٪</span></span>'}
+  </div>
+  <details class="readyHelp"><summary>كيف يُحسب المؤشر؟</summary>
+   <p>بعد ٥ أسئلة مختلفة في المادة، نحسب الدقّة من آخر إجابة لكل سؤال، بما فيها أسئلة الامتحانات واختبارات المشاهد. تكرار السؤال لا يزيد عدد الأسئلة.</p>
+   <p>تكتمل تغطية الدرس بحلّ ٣ أسئلة مختلفة من البنك، أو كل أسئلته إن كانت أقل. نضرب الدقّة في عامل يبدأ من ٣٥٪ ويزداد مع التغطية حتى ١٠٠٪.</p>
+   <p>المتوسط يشمل المواد التي ظهر تقديرها فقط، ولكل مادة الوزن نفسه. المؤشر يساعدك على اختيار ما تراجعه، ودرجة الامتحان الفعلية قد تختلف.</p>
+  </details>
+  ${subjects.map(v=>readinessCard(v,icons.get(v.s)||'📚')).join('')}`;
+  root.querySelectorAll('.readySubject').forEach((card,i)=>{
+   const subject=subjects[i].s;
+   card.querySelector('[data-train]').onclick=()=>startRound(subject);
+   card.querySelector('[data-errors]').onclick=()=>book80('open',subject);
+   card.querySelector('[data-map]').onclick=()=>journey80(subject);
+   card.ontoggle=()=>{
+    if(!card.open)return;
+    card.ontoggle=null;
+    readinessLessons(card.querySelector('.readyLessons'),subject)
+   }
+  })
+ }catch{h80error(root,()=>readiness80(back))}
 }
 const date80=t=>new Date(t).toLocaleDateString('ar-OM',{timeZone:'Asia/Muscat',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 async function book80(tab='open',sub='',page=0){
