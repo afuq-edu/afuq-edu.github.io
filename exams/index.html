@@ -359,7 +359,7 @@ audio{width:100%;margin-top:8px}
 .readyName{flex:1;min-width:0}
 .readyName small,.readyMetrics small{display:block;color:#476676;font-size:13px;font-weight:500}
 .readyMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0;font-size:14px}
-.readyMetrics b{color:#08695f;white-space:nowrap}
+.readyMetrics b{display:block;color:#08695f;white-space:nowrap}
 .readyMetrics .h80bar{display:block;margin:4px 0}
 .readyMetrics>span+span .h80bar i{background:#3d7eb4}
 .readyExpand{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e5efed;color:#08695f;font-size:14px;padding-top:9px}
@@ -2199,33 +2199,33 @@ async function hub80(){
  }catch{if(root.isConnected)$('#h80line').textContent='تعذّر تحديث ملخصك، اختر مسارًا للمحاولة.'}
 }
 function readinessCard(subject,icon){
- const {name,readiness,correct,wrong,sample,covered,lessons}=subject;
- const count=correct+wrong;
- const accuracy=count?Math.round(correct*100/count):null;
- const status=readiness==null?'أسئلة جديدة مطلوبة للتقدير · '+ar(5-count):
+ const {name,readiness,scene_done,scene_total,answered,exercises,finished,lessons}=subject;
+ const status=readiness==null?'بانتظار إكمال المادة':
    readiness>=80?'استعداد مرتفع':readiness>=55?'استعداد متوسط':'تحتاج إلى تدريب';
  const color=readiness>=80?'#128663':readiness>=55?'#c17b10':'#cb6040';
+ function progress(title,done,total){
+  return `<span>${title} <b>${ar(done)} من ${ar(total)}</b>
+   <span class="h80bar"><i style="width:${total?100*done/total:0}%"></i></span>
+   <small>${done===total?'مكتمل ✓':'المتبقي · '+ar(total-done)}</small>
+  </span>`
+ }
  return `<details class="h80tile readySubject">
   <summary>
    <span class="h80top">
     <span class="readyName"><b>${esc(icon)} ${esc(name)}</b><small>${status}</small></span>
-    <span class="h80ring" style="--tone:${color};--pct:${readiness??0}%"><span>${readiness==null?'—':ar(readiness)+'٪'}</span></span>
+    ${readiness==null?'':'<span class="h80ring" style="--tone:'+color+';--pct:'+readiness+'%"><span>'+ar(readiness)+'٪</span></span>'}
    </span>
    <span class="readyMetrics">
-    <span>دقّة الإجابات <b>${accuracy==null?'—':ar(accuracy)+'٪'}</b>
-     <span class="h80bar"><i style="width:${accuracy??0}%"></i></span>
-     <small>${count?'الصحيحة · '+ar(correct)+' من '+ar(count):'لم تُجب بعد'}</small>
-    </span>
-    <span>تغطية الدروس <b>${ar(sample)}٪</b>
-     <span class="h80bar"><i style="width:${sample}%"></i></span>
-     <small>بدأت ${ar(covered)} من ${ar(lessons)}</small>
-    </span>
+    ${progress('المشاهد واختباراتها',scene_done,scene_total)}
+    ${progress('تمارين البنك',answered,exercises)}
    </span>
+   <span class="muted">دروس البنك المكتملة · ${ar(finished)} من ${ar(lessons)}</span>
    <span class="readyExpand">تفاصيل الدروس والتدريب</span>
   </summary>
   <div class="readyLessons"></div>
   <div class="h80line">
-   <button class="h80go" data-train>تدريب المادة</button>
+   <button class="h80go" data-scenes>مشاهد المادة</button>
+   <button data-train>تدريب المادة</button>
    <button data-errors>أخطاء المادة</button>
    <button data-map>خريطة الدروس</button>
   </div>
@@ -2241,15 +2241,15 @@ async function readinessLessons(panel,subject){
   const review=[],partial=[],fresh=[],strong=[];
   for(const row of rows){
    if(!row.seen)fresh.push(row);
-   else if(row.seen<Math.min(3,row.total))partial.push(row);
+   else if(row.seen<row.total)partial.push(row);
    else if(row.correct*5<row.seen*4)review.push(row);
    else strong.push(row)
   }
   review.sort((a,b)=>a.correct/a.seen-b.correct/b.seen||b.seen-a.seen);
   const groups=[
-   ['راجع أولًا',review,'دقّتك أقل من ٨٠٪ في هذه الدروس. ابدأ بالدرس الأقل دقّة.'],
    ['أكمل التدريب',partial,'أجب عن أسئلة مختلفة في هذه الدروس لتكتمل تغطيتها.'],
    ['لم تبدأ',fresh,'اختر درسًا جديدًا لزيادة تغطيتك للمادة.'],
+   ['راجع أخطاءك',review,'دقّتك أقل من ٨٠٪ في هذه الدروس. ابدأ بالدرس الأقل دقّة.'],
    ['نقاط القوة',strong,'بلغت دقّتك ٨٠٪ أو أكثر في هذه الدروس.']
   ].filter(([,list])=>list.length);
   panel.innerHTML='<div class="h80line" role="group" aria-label="تصفية الدروس">'+
@@ -2260,7 +2260,7 @@ async function readinessLessons(panel,subject){
    filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
    const [,list,hint]=groups[index];
    result.innerHTML='<p class="muted">'+hint+'</p>'+list.map((row,i)=>{
-    const stats=row.seen?'الدقّة '+ar(Math.round(row.correct*100/row.seen))+'٪ · '+ar(row.correct)+' من '+ar(row.seen):'';
+    const stats=row.seen<row.total?'تمارين متبقية · '+ar(row.total-row.seen):'الصحيحة · '+ar(row.correct)+' من '+ar(row.total);
     const action=row.seen<row.total?'تدرّب':row.correct<row.seen?'أخطاء المادة':'';
     const label='<span><b dir="auto">'+esc(row.t)+'</b><small>'+stats+'</small></span>';
     return action?'<button class="h80record" data-lesson="'+i+'">'+label+'<span>'+action+' ←</span></button>':'<div class="h80record">'+label+'</div>'
@@ -2282,22 +2282,25 @@ async function readiness80(back=hub80){
   if(!root.isConnected)return;
   const subjects=h.subjects.slice().sort((a,b)=>(a.readiness??101)-(b.readiness??101));
   const measured=subjects.filter(v=>v.readiness!=null);
-  const average=measured.length?Math.round(measured.reduce((sum,v)=>sum+v.readiness,0)/measured.length):null;
+  const allDone=subjects.length>0&&measured.length===subjects.length;
+  const average=allDone?Math.floor(measured.reduce((sum,v)=>sum+v.readiness,0)/subjects.length):null;
   const icons=new Map(index[ME.grade].map(s=>[s.s,s.icon]));
   root.innerHTML=`<div class="h80head readyHead">
-   <div><strong>${average==null?'ابدأ قياس استعدادك':'متوسط الاستعداد'}</strong>
-    <small>${average==null?'أجب عن ٥ أسئلة مختلفة في أي مادة ليظهر تقديرك.':'المواد المشمولة · '+ar(measured.length)+' من '+ar(subjects.length)}</small>
+   <div><strong>${average==null?'تقدّمك في المنهج':'متوسط الاستعداد'}</strong>
+    <small>المواد المكتملة · ${ar(measured.length)} من ${ar(subjects.length)}</small>
+    ${allDone?'':'<small>لتظهر نسبة استعدادك للمادة، أكمل كل مشاهدها واختباراتها وحلّ جميع تمارين البنك في كل درس.</small>'}
    </div>
    ${average==null?'':'<span class="h80ring" style="--tone:#ffd581;--pct:'+average+'%"><span>'+ar(average)+'٪</span></span>'}
   </div>
   <details class="readyHelp"><summary>كيف يُحسب المؤشر؟</summary>
-   <p>بعد ٥ أسئلة مختلفة في المادة، نحسب الدقّة من آخر إجابة لكل سؤال، بما فيها أسئلة الامتحانات واختبارات المشاهد. تكرار السؤال لا يزيد عدد الأسئلة.</p>
-   <p>تكتمل تغطية الدرس بحلّ ٣ أسئلة مختلفة من البنك، أو كل أسئلته إن كانت أقل. نضرب الدقّة في عامل يبدأ من ٣٥٪ ويزداد مع التغطية حتى ١٠٠٪.</p>
-   <p>المتوسط يشمل المواد التي ظهر تقديرها فقط، ولكل مادة الوزن نفسه. المؤشر يساعدك على اختيار ما تراجعه، ودرجة الامتحان الفعلية قد تختلف.</p>
+   <p>يكتمل المشهد بعد مشاهدته والإجابة عن أسئلة اختباره الخمسة. ويكتمل درس البنك بعد الإجابة عن جميع تمارينه المتاحة. تكرار السؤال يُحسب مرة واحدة.</p>
+   <p>بعد إكمال المادة، تقيس النسبة دقّة آخر إجابة لكل سؤال في التمارين واختبارات المشاهد والامتحانات التي حللتها. تظهر ١٠٠٪ عند صحّة جميع الإجابات.</p>
+   <p>يظهر المتوسط العام بعد إكمال جميع المواد، ولكل مادة الوزن نفسه.</p>
   </details>
   ${subjects.map(v=>readinessCard(v,icons.get(v.s)||'📚')).join('')}`;
   root.querySelectorAll('.readySubject').forEach((card,i)=>{
    const subject=subjects[i].s;
+   card.querySelector('[data-scenes]').onclick=()=>{studioTab=subject;go('scenes')};
    card.querySelector('[data-train]').onclick=()=>startRound(subject);
    card.querySelector('[data-errors]').onclick=()=>book80('open',subject);
    card.querySelector('[data-map]').onclick=()=>journey80(subject);
