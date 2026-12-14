@@ -722,7 +722,7 @@ async function viewAch(){
   app.innerHTML=`<div class="scr"><div class="top"><h3>🏅 إنجازاتي</h3></div><div class="wrap">
    <div class="card"><div class="row" style="justify-content:space-between"><b>${ar(n)} من ${ar(BT.length)} وسامًا</b><span class="chip ok">⭐ ${ar(ACHP)} نقطة</span></div>
     ${nx?`<div class="achbar"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13.5px">الوسام التالي «${bName(n)} – المستوى ${ar(bLv(n))}» عند ${ar(nx)} نقطة (باقي ${ar(nx-ACHP)})</div>`:'<div class="muted">أكملت كل الأوسمة! 🏆</div>'}
-    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد حتى ٥٠ نقطة أول مرة و٢٠ عند الإعادة.</div></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">نماذج الامتحانات: ١٠ نقاط لكل سؤال صحيح. بنك الأسئلة: ٣ نقاط للسؤال الجديد من أول مرة (ونقطتان بعد خطأ)، ونقطة للتكرار، وإتقان الدرس +٢٠ نقطة، وكل ٣٠ ثانية من الفيديوهات نقطة، واختبار المشهد ١٥٠ نقطة عند الإجابة عن الأسئلة الخمسة كلها بشكل صحيح أول مرة. ينقص من مكافأة المشهد ٢٠ نقطة لكل خطأ، ومكافأة الإعادة ٢٠ نقطة.</div></div>
    ${(()=>{const mc=mCount(),ni=MBT.findIndex(t=>t>mc);return `<h2 style="margin-top:14px">✅ أوسمة الإتقان <small class="muted" style="font-size:13px">دروسك المتقنة: ${ar(mc)}</small></h2>
    <div class="card muted" style="font-size:13.5px">الدرس يصبح <b>متقنًا</b> عندما تجيب صحيحًا من أول محاولة عن ٨٠٪ من أسئلته في جولة كاملة (+٢٠ نقطة)، و٩٥٪ = إتقان ذهبي 🌟 (+١٠). لا خصم للخطأ، ويمكنك إعادة الدرس متى شئت.${ni>=0?`<br>الوسام التالي عند ${ar(MBT[ni])} ${MBT[ni]===1?'درس متقن':'دروس متقنة'} (باقي ${ar(MBT[ni]-mc)}).`:''}</div>
    <div class="bgrid">${MBT.map((t,i)=>{const h=mc>=t;return `<div class="bdg ${h?'':'lock'}"><img src="img/bd/m${i+1}.webp" alt="" loading="lazy"><b>الإتقان ${BMT[i]}</b><small>${h?'✓ حصلت عليه':ar(t)+' '+(t===1?'درس متقن':'دروس')}</small></div>`}).join('')}</div>`})()}
@@ -1296,7 +1296,7 @@ async function playVideos(g,s,vid,title){
 }
 function vState(){}
 
-const SNOTE='شاهد الدرس وأجب عن ٥ أسئلة. أول مرة ١٠ نقاط لكل إجابة صحيحة حتى ٥٠ نقطة، وعند إعادة المشهد واختباره ٢٠ نقطة ثابتة.';
+const SNOTE='شاهد الدرس ثم أجب عن الأسئلة الخمسة. في المحاولة الأولى تكسب ١٥٠ نقطة إذا صحّت إجاباتك كلها، وتنقص المكافأة ٢٠ نقطة لكل إجابة خاطئة. عند إكمال المشهد واختباره مرة أخرى تكسب ٢٠ نقطة.';
 let SCN=null,studioSession=null,studioTab='';
 function stopScene(){const a=studioSession;studioSession=null;if(a)a.close()}
 async function getScenes(){if(!SCN)SCN=await (await fetch('data/scenes.json?v=72')).json();return SCN}
@@ -1332,7 +1332,7 @@ function studioList(s,L,done){
  for(const x of L){
  if(unit!==x.u){unit=x.u;out+='<h3>'+esc(unit)+'</h3>'}
  const ok=Number.isInteger(done[x.k]);
- out+='<button class="vx '+(ok?'passed82':'')+'" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · أفضل نتيجة '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ٥٠ نقطة')+'</small></span></button>'
+ out+='<button class="vx '+(ok?'passed82':'')+'" data-scn="'+x.k+'" data-s="'+s.s+'"><span class="pl">'+(ok?'✓':s.icon)+'</span><span>'+esc(x.t)+'<small>'+(ok?'مكتمل · أفضل نتيجة '+ar(done[x.k])+' / ٥':LS.get(studentKey(x.k),0)?'تابع من حيث توقفت':'نحو '+ar(Math.ceil(x.d/60))+' د · حتى ١٥٠ نقطة')+'</small></span></button>'
  }
  return medal82(s,L,done)+out
 }
