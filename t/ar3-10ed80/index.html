@@ -99,6 +99,28 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
 @media(max-width:420px){main,header{padding-inline:10px}.quick{gap:16px 10px}nav button{font-size:15px}.btn{font-size:13px}.top p{font-size:13px}.q b{font-size:16px}.q i{width:52px;height:50px;font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
 @media(prefers-color-scheme:dark){:root{--bg:#17152b;--card:#262340;--ink:#faf8ff;--muted:#ccc9df;--line:#494365;--brand:#bdaaff;--b2:#ffcb84;--b3:#ff9cc1}body,#reg{background:var(--bg)}.q,nav button,.unit,.box,.btn{background:var(--card);box-shadow:0 5px #100d20}.btn.done{background:#087755}}
+
+nav{grid-template-columns:repeat(6,1fr);gap:12px 8px}
+nav button{font-size:16px}
+button.q{text-align:right;color:inherit}
+.quick .q:nth-child(-n+2){grid-column:span 3}
+.quick .q:nth-child(n+3){grid-column:span 2}
+.quick{grid-template-columns:repeat(6,1fr)}
+.catalog{margin:24px 0}
+.catalog h2{font-size:24px}
+.catalog input{background:var(--card);width:100%;padding:12px 18px;border:1px solid var(--line);border-radius:16px}
+.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tile{background:var(--card);border:1px solid var(--line);box-shadow:0 5px #7763bc30;border-radius:20px;display:flex;flex-direction:column;gap:12px;padding:18px}
+.tile strong{font-size:18px;display:flex;align-items:center;gap:10px}
+.tile em{font-size:28px;font-style:normal;background:#eeeaff;border-radius:14px;padding:4px 9px;box-shadow:0 4px #dad1ff}
+.tile small{color:var(--muted);font-size:14px}
+.tile .acts{margin-top:auto;display:flex;gap:10px}
+.tile .btn{flex:1}
+.tile .play{color:white;background:linear-gradient(#16867c,#096459);box-shadow:0 4px #064a42;border:0}
+.catalog h3{margin:28px 0 12px}
+@media(max-width:920px){nav{grid-template-columns:repeat(3,1fr);gap:12px 6px}nav button{font-size:14px;padding:10px 2px}}
+@media(max-width:680px){.collection{grid-template-columns:1fr}.quick .q:nth-child(n+3){grid-column:span 3}.quick .q:last-child{grid-column:span 6}.les .acts .cp{grid-column:span 2}}
+@media(max-width:370px){nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -180,24 +202,24 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
 <main inert>
   <nav role="tablist" aria-label="محتوى المنصة">
 <button role="tab">أدوات المعلمة</button>
+<button role="tab">عروض</button>
+<button role="tab">ألعاب</button>
 <button role="tab">المراجعة</button>
 <button role="tab">الحياة من حولي</button>
 <button role="tab">علوم واكتشافات</button>
 </nav>
 <section id="tools">
   <div class="quick">
-    <a class="q" style="--c:var(--brand)" href="/3/arabic/interactive/"><i>🎬</i><b>العرض التفاعلي</b><span>كل الدروس مع ملاحظات المعلم</span></a>
-    <a class="q" style="--c:var(--b3)" href="/3/arabic/slides/"><i>📊</i><b>عروض باور بوينت</b><span>عروض أحب لغتي</span></a>
-    <a class="q" style="--c:var(--b2)" href="/afuq/3/arabic/games/"><i>🎮</i><b>كل الألعاب والأنشطة</b><span>ألعاب جميع الدروس</span></a>
+    <button class="q" style="--c:var(--brand)" data-tab="1"><i>🎬</i><b>عروض</b><span>عروض الدروس العشرين</span></button>
+    <button class="q" style="--c:#087c70" data-tab="2"><i>🎮</i><b>ألعاب تعليمية تفاعلية</b><span>٣٧٤ لعبة ونشاطًا لجميع الدروس</span></button>
     <a class="q" style="--c:#2F6FB3" href="/3/arabic/explorer/"><i>🌴</i><b>واحة لغتي</b><span>أنشطة تفاعلية</span></a>
     <a class="q" style="--c:#7B4FC2" href="/3/arabic/kahoot/"><i>🏆</i><b>مسابقات كاهوت</b><span>مسابقة المجموعات</span></a>
     <a class="q" style="--c:var(--ok)" href="/3/arabic/harvest/"><i>🌾</i><b>حصاد الوحدات</b><span>مراجعة كل محور</span></a>
   </div>
 
-  <div class="tip"><b>طريقة الاستعمال:</b> لكل درس «العرض التفاعلي» للشرح داخل الصف، و«باور بوينت» إن وُجد، و«ألعاب الدرس» للعب مع التلاميذ.
-  زر «🔗 رابط للطلاب» ينسخ رابط ألعاب الدرس فتلصقينه في منصة نور، ويفتحه التلاميذ مباشرة بلا اشتراك.</div>
-
   </section>
+  <section class="catalog"></section>
+  <section class="catalog"></section>
   <div id="units"></div>
 </main>
 <footer>منصة أفق التعليمية · للتواصل 76506037</footer>
@@ -228,8 +250,7 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
       u.l.forEach(function(l){
         var id=l[0], g='/afuq/3/arabic/games/?l='+id;
         h+='<div class="les"><div class="t"><b>'+esc(l[1])+'</b><span>'+l[2]+' لعبة ونشاط</span></div><div class="acts">'+
-          '<a class="btn i" href="/3/arabic/interactive/?l='+id+'">🎬 العرض التفاعلي</a>'+
-          (l[3]?'<a class="btn s" href="/3/arabic/slides/#u'+l[3]+'">📊 باور بوينت</a>':'')+
+          '<button class="btn i" data-tab="1" data-lesson="'+id+'">🎬 عروض</button>'+
           '<a class="btn g" href="'+g+'">🎮 ألعاب الدرس</a>'+
           '<button class="btn cp" type="button" data-u="'+ORIGIN+g+'">🔗 رابط للطلاب</button></div></div>';
       });
@@ -241,7 +262,7 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
   }
   function copy(t,b){
     var lab=b.textContent;function ok(){b.textContent='✔ تم النسخ';b.classList.add('done');setTimeout(function(){b.textContent=lab;b.classList.remove('done')},1800)}
-    function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){prompt('انسخي الرابط:',t)}a.remove()}
+    function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{if(!document.execCommand('copy'))throw Error();ok()}catch(e){prompt('انسخي الرابط:',t)}a.remove()}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cp');if(b)copy(b.dataset.u,b)});
@@ -308,16 +329,36 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
   });
 
   render();
+  const gamesInfo={"L01": ["🕊️", "اكتشاف · اختبار · ترتيب · ألغاز · بالونات · صح أو خطأ · تصنيف · مقارنة · تركيب · أكمل الفراغ · صناديق · عجلة الحظ · مطابقة · سباق · ذاكرة"], "L02": ["👂", "تصنيف · عجلة الحظ · صح أو خطأ"], "L03": ["🎒", "صح أو خطأ · اختبار · سباق"], "L04": ["📗", "صح أو خطأ · اكتشاف · اختبار · مطابقة · بالونات · ذاكرة · تركيب · تصنيف · عجلة الحظ · أكمل الفراغ · سباق · تتبّع · ترتيب"], "L05": ["🏡", "اختبار · مطابقة · تصنيف · تركيب · ترتيب · ذاكرة · عجلة الحظ · صح أو خطأ · سباق"], "L06": ["📚", "مطابقة · تصنيف · عجلة الحظ · تركيب · ألغاز · ترتيب · صح أو خطأ · صناديق · اختبار · ذاكرة · سباق"], "L07": ["🍬", "تصنيف · اكتشاف · ترتيب · اختبار · صح أو خطأ · مطابقة · ذاكرة · عجلة الحظ · تركيب · أكمل الفراغ · صناديق · بالونات · تتبّع"], "L08": ["🐦", "صح أو خطأ · اختبار · عجلة الحظ · مطابقة · ترتيب · ألغاز · ذاكرة · تركيب · تصنيف · أكمل الفراغ · سباق · بالونات · صناديق · تتبّع"], "L09": ["🌟", "عجلة الحظ · تصنيف · صناديق · صح أو خطأ · سباق · تركيب · اختبار"], "L10": ["🔁", "اكتشاف · صح أو خطأ · عجلة الحظ · ترتيب · مطابقة · سباق · ذاكرة · تصنيف · بالونات · تركيب · صناديق · اختبار · تتبّع"], "L11": ["💡", "ترتيب · صح أو خطأ · عجلة الحظ · تصنيف"], "L12": ["⚕️", "اختبار · مطابقة · عجلة الحظ · تصنيف"], "L13": ["⛵", "تصنيف · اكتشاف · اختبار · صح أو خطأ · ترتيب · مطابقة · عجلة الحظ · مقارنة · أكمل الفراغ · صناديق · تركيب · بالونات · سباق · ذاكرة · تتبّع"], "L14": ["✏️", "اختبار · مطابقة · ترتيب · ذاكرة · تركيب · عجلة الحظ · صح أو خطأ · سباق"], "L15": ["📚", "تصنيف · مطابقة · تركيب · عجلة الحظ · صح أو خطأ · ألغاز · ترتيب · اختبار · ذاكرة · سباق"], "L16": ["📄", "تصنيف · اكتشاف · مطابقة · صح أو خطأ · اختبار · ترتيب · عجلة الحظ · مقارنة · أكمل الفراغ · سباق · صناديق · بالونات · ذاكرة · تتبّع"], "L17": ["💻", "اختبار · مطابقة · ترتيب · تصنيف · عجلة الحظ · صناديق · تركيب · أكمل الفراغ · صح أو خطأ · سباق · ذاكرة · بالونات · تتبّع"], "L18": ["🌟", "عجلة الحظ · صناديق · تصنيف · سباق"], "L19": ["🔁", "ذاكرة · اكتشاف · اختبار · مطابقة · سباق · تصنيف · بالونات · تتبّع · ترتيب · صناديق · صح أو خطأ"], "L20": ["🏆", "تصنيف · مطابقة · ذاكرة · سباق · تركيب · اختبار · بالونات · تتبّع · صناديق"]};
+  const normalize=t=>t.normalize('NFD').replace(/[ً-ٰٟـ]/g,'').replace(/ى/g,'ي').trim();
+  const catalogs=Array.from(document.querySelectorAll('.catalog'));
+  catalogs.forEach((panel,k)=>{
+    const title=k?'ألعاب تعليمية تفاعلية':'عروض';
+    panel.innerHTML='<h2>'+title+'</h2><input type="search" placeholder="ابحثي باسم الدرس" aria-label="البحث في '+title+'">'+
+    UNITS.map(u=>'<section><h3>'+esc(u.t)+'</h3><div class="collection">'+u.l.map(([id,name,count,slide])=>{
+      const [icon,types]=gamesInfo[id],url='/afuq/3/arabic/games/?l='+id;
+      const buttons=k?'<a class="btn play" href="'+url+'">🎮 ابدئي اللعب</a><button class="btn cp" data-u="'+ORIGIN+url+'">🔗 رابط للطلاب</button>':
+      '<a class="btn i" href="/3/arabic/interactive/?l='+id+'">▶ عرض الدرس</a>'+(slide?'<a class="btn s" href="/3/arabic/slides/#u'+slide+'">باوربوينت</a>':'');
+      return '<article class="tile" tabindex="-1" data-id="'+id+'"><strong><em>'+icon+'</em>'+esc(name)+'</strong>'+
+        (k?'<small>عدد الأنشطة: '+count.toLocaleString('ar-EG')+' · '+types+'</small>':'')+'<div class="acts">'+buttons+'</div></article>';
+    }).join('')+'</div></section>').join('')+'<p hidden role="status">لم نجد درسًا بهذا الاسم. جرّبي كلمة أخرى.</p>';
+    const input=panel.querySelector('input');
+    input.oninput=()=>{
+      panel.querySelectorAll('article').forEach(card=>card.hidden=!normalize(card.querySelector('strong').textContent).includes(normalize(input.value)));
+      panel.querySelectorAll('section').forEach(group=>group.hidden=!group.querySelector('article:not([hidden])'));
+      panel.querySelector('p').hidden=!!panel.querySelector('article:not([hidden])');
+    };
+  });
   const tabs=Array.from(document.querySelectorAll('[role=tab]'));
-  const panels=[document.getElementById('tools'),...document.querySelectorAll('.unit')];
+  const panels=[document.getElementById('tools'),...catalogs,...document.querySelectorAll('.unit')];
   function selectTab(index){
     tabs.forEach((tab,i)=>{
       tab.tabIndex=i===index?0:-1;
       tab.setAttribute('aria-selected',String(i===index));
       panels[i].hidden=i!==index;
     });
-    if(index) panels[index].open=true;
-    try{sessionStorage.setItem('ar3-tab-'+CODE,index)}catch(e){}
+    if(index>2) panels[index].open=true;
+    try{sessionStorage.setItem('ar3-nav-'+CODE,index)}catch(e){}
   }
   tabs.forEach((tab,i)=>{
     tab.id='tab'+i;
@@ -327,12 +368,20 @@ nav button:active,.btn:active,.q:active,.box button:active{transform:translateY(
     tab.setAttribute('aria-controls',panel.id);
     tab.onclick=()=>selectTab(i);
     tab.onkeydown=e=>{
-      const next={ArrowLeft:(i+1)%4,ArrowRight:(i+3)%4,Home:0,End:3}[e.key];
+      const next={ArrowLeft:(i+1)%6,ArrowRight:(i+5)%6,Home:0,End:5}[e.key];
       if(typeof next==='number'){e.preventDefault();selectTab(next);tabs[next].focus()}
     };
   });
+  document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{
+    const i=Number(button.dataset.tab),panel=panels[i],input=panel.querySelector('input');
+    input.value='';input.oninput();selectTab(i);
+    if(button.dataset.lesson){
+      const card=panel.querySelector('[data-id="'+button.dataset.lesson+'"]');
+      card.focus({preventScroll:true});card.scrollIntoView({block:'center'});
+    }else{tabs[i].focus();tabs[i].closest('nav').scrollIntoView({block:'start'})}
+  });
   let saved=0;
-  try{saved=Number(sessionStorage.getItem('ar3-tab-'+CODE))}catch(e){}
+  try{saved=Number(sessionStorage.getItem('ar3-nav-'+CODE))}catch(e){}
   selectTab(tabs[saved]?saved:0);
   start();
 })();
