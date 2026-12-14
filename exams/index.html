@@ -1525,20 +1525,20 @@ function comparison97(text,option=false){
  const s=String(text??'');
  if(option&&Object.prototype.hasOwnProperty.call(signs97,s.trim()))return '<bdi dir="ltr" class="sign97">'+esc(s.trim())+'</bdi> '+signs97[s.trim()];
  if(!/[<>≤≥☐□⁻]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(s))return esc(s);
- const formula=/^(?:[أابجدسصعفلنهمكحرتقيطهـ]|جا|جتا|ظا|جـ|أجـ|ءس|ءص|صفر|البسط|المقام|الوسط|الوسيط|العدد|طن|كغم|المضاعفات|العوامل|[a-zA-Zπ]+)$/u;
- const tokens=s.match(/[\p{L}\p{M}]+|[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)*|\s+|./gu)||[];
+ const formula=/^(?:[أابجدسصعفلنهمكحرتقيطهـ]|جا|جتا|ظا|جـ|هـ|أجـ|ءس|ءص|حادة|منفرجة|منعكسة|الحد الأدنى|الحد الأعلى|صفر|البسط|المقام|الوسط|الوسيط|العدد|طن|كغم|المضاعفات|العوامل|[a-zA-Zπ]+)$/u;
+ const tokens=s.match(/الحد (?:الأدنى|الأعلى)|[\p{L}\p{M}]+|[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)*|\s+|./gu)||[];
  let out='',run='';
  function flush(){
   if(!run)return;
   const part=run.trim();
   if(/[<>≤≥☐□⁻]|[٠-٩0-9]\s*…\s*[٠-٩0-9]/u.test(part)){
-   const expr=esc(part).replace(/[ء-ي]+/gu,w=>'<bdi dir="rtl">'+w+'</bdi>');
+   const expr=esc(part).replace(/الحد (?:الأدنى|الأعلى)|[ء-ي]+/gu,w=>'<bdi dir="rtl">'+w+'</bdi>');
    out+=run.slice(0,run.indexOf(part))+'<bdi class="expr97" dir="ltr"><bdo dir="ltr">'+expr+'</bdo></bdi>'+run.slice(run.indexOf(part)+part.length)
   }else out+=esc(run);
   run=''
  }
  for(const t of tokens){
-  if(formula.test(t)||/^[\d٠-٩\s+−=÷×<>²³≤≥π°()⁄√^☐□⁻…′|%٪-]/u.test(t))run+=t;
+  if(formula.test(t)||/^[\d٠-٩\s+−=÷×<>²³≤≥π°()⁄√∛^☐□⁻…′|%٪-]/u.test(t))run+=t;
   else{flush();out+=esc(t)}
  }
  flush();return out
@@ -1632,7 +1632,7 @@ function studioSpeech(text){
  .replace(/(^|\s)كان (الطالب|المعلم|الدرس|الجو)(?=\s|$)/gu,'$1كانَ $2ُ')
  .replace(/(^|\s)لم (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَمْ $2ْ')
  .replace(/(^|\s)لن (يكتب|يذهب|يلعب|يفهم|يقرأ)(?=\s|$)/gu,'$1لَنْ $2َ');
- const t=grammar82(text.normalize('NFC')).replace(/[<>≤≥]/g,c=>' '+signs97[c]+' ').replace(/([٠-٩])([,٫])(?=[٠-٩])/g,'$1 فاصلة ').replace(/⁻/g,' سالب ').replace(/[☐□]|…(?=\s*[٠-٩0-9])/g,' فراغ ').replace(/([0-9٠-٩])([:٫])(?=[0-9٠-٩])/g,(_,digit,sep)=>digit+(sep===':'?'∶':'.')).replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/([0-9٠-٩])\s*−\s*(?=[0-9٠-٩])/g,'$1 ناقص ').replace(/[:؛—–_•|…\[\]{}()«»\-]/g,' ').replace(/[ء-يً-ْ]+/g,w=>dict[w]||w)
+ const t=grammar82(text.normalize('NFC')).replace(/[<>≤≥]/g,c=>' '+signs97[c]+' ').replace(/([٠-٩])([,٫])(?=[٠-٩])/g,'$1 فاصلة ').replace(/∛/g,' الجذر التكعيبي للعدد ').replace(/⁻/g,' سالب ').replace(/[☐□]|…(?=\s*[٠-٩0-9])/g,' فراغ ').replace(/([0-9٠-٩])([:٫])(?=[0-9٠-٩])/g,(_,digit,sep)=>digit+(sep===':'?'∶':'.')).replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/([0-9٠-٩])\s*−\s*(?=[0-9٠-٩])/g,'$1 ناقص ').replace(/[:؛—–_•|…\[\]{}()«»\-]/g,' ').replace(/[ء-يً-ْ]+/g,w=>dict[w]||w)
  .replace(/❌/g,' خطأ شائع ').replace(/✅/g,' الصواب ').replace(/⁄/g,' على ').replace(/√/g,' الجذر التربيعي ').replace(/π/g,' باي ')
  .replace(/\^\(([^)]+)\)/g,' أس $1 ').replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/×/g,' ضرب ').replace(/÷/g,' تقسيم ').replace(/=/g,' يساوي ').replace(/−/g,' ناقص ').replace(/\+/g,' زائد ').replace(/%|٪/g,' بالمئة ').replace(/___+/g,' … ').replace(/\s+([،.؟!])/g,'$1').replace(/[،؛]+/g,'،').replace(/[^\p{L}\p{M}\p{N}∶،,.؟?!'’\s]/gu,' ').replace(/\s+/g,' ');
  // Keep numbers, contractions and punctuation in the surrounding language run.
@@ -1770,7 +1770,7 @@ async function playScene(g,s,key){
  if(!live())return;
  let track=null,castData={};
  const originalChoices=[['الخلايا فقط','المواد الغذائية'],['القلب','الكبد'],['الضلوع','العمود الفقري'],['المعدة والأمعاء','الدماغ والكبد'],['هضم الطعام','تنقية الدم من الفضلات'],['ضخ الدم','هضم الطعام'],['الجمجمة','عظام الساق'],['القلب والرئتان','الدماغ والرئتان'],['ضخ الدم','تحريك المفاصل'],['في الصدر لضخ الدم','في الرأس للتحكم في الحركة'],['داخل الجمجمة','أمام القلب'],['إدخال الهواء إلى الجسم','ضخ الدم إلى الجسم'],['يزداد إخراج الفضلات','لا يحدث أي تغير'],['القلب والكبد','المعدة والكبد'],['كل عضو يعمل منفردًا','لا تتعاون الأعضاء إطلاقًا'],['نعم، لدى كل الحيوانات رئتان','نعم، لدى كل الحيوانات قلب كقلب الإنسان']];
- const castReady=fetch('data/cast82/'+key+'.json?v=97').then(r=>r.json()).then(data=>{castData=data}).catch(()=>{});
+ const castReady=fetch('data/cast82/'+key+'.json?v=98').then(r=>r.json()).then(data=>{castData=data}).catch(()=>{});
 
  try{
  if(key==='6-science-1'){
