@@ -47,3 +47,24 @@ assert(!ctx.comparison97('<img src=x>').includes('<img'));
 assert(ctx.verifiedFive99(Array(5).fill(['?', ['a','b']]),[0,0],[0,1,0,0,0],1));
 assert(!ctx.verifiedFive99(Array(5).fill(['?', ['a','b']]),[0,0],[0,1,0,0,0],2));
 console.log({total,pairs});
+// Numeric distractors must remain distinct even when written as decimals.
+function uniqueValues(options){
+ const values=options.map(s=>{
+  const [n,d='1']=s.replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[٫,]/g,'.').split(/[/⁄]/);
+  return Number(n)/Number(d);
+ });
+ assert(values.every(Number.isFinite),options.join(' '));
+ assert.equal(new Set(values).size,values.length,options.join(' '));
+}
+for(const [id,indices] of Object.entries({
+ 'b11-basicmath-1':[6,9],'b11-basicmath-6':[8],'b11-basicmath-12':[6,10,17],
+ 'b11-advmath-4':[4],'b11-advmath-5':[8],'b11-advmath-6':[10],'b11-advmath-21':[4,9],
+ 'b11-advmath-23':[12],'b11-advmath-26':[14],'b10-math-19':[4],'b9-math-14':[14],
+ 'b9-math-37':[25],'b7-math-14':[7,11],'b7-math-17':[81],'b7-math-20':[55],'b8-math-30':[30,37]
+})) for(const i of indices) uniqueValues(lessons.get(id)[i].o);
+for(const [id,start,end] of [['b9-math-13',25,27],['b8-math-12',29,33]]){
+ for(let i=start;i<=end;i++)assert.match(lessons.get(id)[i].q,/أبسط صورة/);
+}
+const scenes=JSON.parse(read('data/studio/8-math.json'));
+uniqueValues(scenes['8-math-14'].q[2][1]);
+uniqueValues(scenes['8-math-16'].q[3][1]);

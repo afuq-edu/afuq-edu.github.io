@@ -1504,7 +1504,7 @@ function vState(){}
 let curriculum96;
 async function lessonRef96(key,row,dialogue){
  if(!curriculum96){
-  const response=await fetch('data/curriculum96.json?v=97',{cache:'no-cache'});
+  const response=await fetch('data/curriculum96.json?v=100',{cache:'no-cache'});
   if(response.ok===false)throw Error('catalog');
   const data=await response.json();
   if(!data.books||!data.lessons)throw Error('catalog');
@@ -1795,7 +1795,7 @@ async function playScene(g,s,key){
  }
  let bookLink,original;
  try{
-  d=await lesson(file+'?v=97');
+  d=await lesson(file+'?v=100');
   if(key==='6-science-1')original=await (await fetch('data/scenes/6-science-0.json?v=96')).json();
   bookLink=await lessonRef96(key,d,original?.lines)
  }catch(e){
